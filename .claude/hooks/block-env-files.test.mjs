@@ -1,6 +1,8 @@
 // Runs the block-env-files hook as Claude Code does (JSON on stdin) and checks the exit
 // code: 2 blocks the tool call, 0 lets it through.
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,6 +52,12 @@ const cases = [
   ['Grep', { pattern: 'FAKE', glob: '*.test' }, BLOCKED],
   ['Grep', { pattern: 'FAKE', glob: '*.staging' }, BLOCKED],
   ['Grep', { pattern: 'FAKE', glob: '*.development' }, BLOCKED],
+  ['Grep', { pattern: 'FAKE', glob: '*.ts .env' }, BLOCKED],
+  ['Grep', { pattern: 'FAKE', glob: '*.ts,.env' }, BLOCKED],
+  ['Grep', { pattern: 'FAKE', glob: '*.ts *.local' }, BLOCKED],
+  ['Grep', { pattern: 'FAKE', glob: '*.preview' }, BLOCKED],
+  ['Grep', { pattern: 'FAKE', glob: '*.production.local' }, BLOCKED],
+  ['Grep', { pattern: 'FAKE', glob: '*.{ts,tsx} *.md' }, ALLOWED],
   ['Grep', { pattern: 'FAKE', glob: '*.test.ts' }, ALLOWED],
   ['Grep', { pattern: 'FAKE', glob: '*.ts' }, ALLOWED],
   ['Grep', { pattern: 'FAKE', glob: '**/*.{ts,tsx}' }, ALLOWED],
@@ -68,5 +76,18 @@ for (const [toolName, toolInput, expected] of cases) {
 for (const raw of ['not json', 'null', '42']) {
   test(`blocks unreadable input ${raw}`, () => {
     assert.equal(runHook(raw), BLOCKED);
+  });
+}
+
+for (const [name, target, expected] of [
+  ['blocks a symlink to an env file', '.env', BLOCKED],
+  ['allows a symlink to the example env file', '.env.example', ALLOWED],
+]) {
+  test(name, (t) => {
+    const dir = mkdtempSync(join(tmpdir(), 'env-hook-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, target), '');
+    symlinkSync(join(dir, target), join(dir, 'notes'));
+    assert.equal(call('Read', { file_path: join(dir, 'notes') }), expected);
   });
 }
