@@ -43,7 +43,7 @@ describe('LiveStatusCard', () => {
     const answer = fetchStub.getMockImplementation()!;
     fetchStub.mockImplementationOnce((url) => held.then(() => answer(url)));
     await fireEvent.press(screen.getByRole('button', { name: t.again }));
-    expect(screen.getByRole('button', { name: t.again })).toBeBusy();
+    await waitFor(() => expect(screen.getByRole('button', { name: t.again })).toBeBusy());
     release();
     await waitFor(() => expect(screen.getByText(t.live.status.ok)).toBeTruthy());
   });
