@@ -1,4 +1,4 @@
-// Manual check that the app refuses redirects on a real device (.claude/rules/security.md).
+// Manual check that the app refuses redirects on a real device (.claude/rules/mobile-architecture.md).
 // Stands in for the API on port 3000 and answers its health routes with a redirect to a healthy
 // answer. Stop the API first. Run: node apps/mobile/scripts/redirect-check.mjs
 import { createServer } from 'node:http';

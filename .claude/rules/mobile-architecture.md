@@ -25,9 +25,10 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - The timeout is 10 seconds, including while reading the body. (Claude)
     - Only paths that stay under the base URL are accepted. (Claude)
     - Expo's `fetch` is the one that handles the redirect option, so `EXPO_PUBLIC_USE_RN_FETCH`, which brings back React Native's, is never set. (Claude)
-    - The redirect check in `security.md` is run again after an Expo SDK upgrade. (Claude)
+    - The redirect check below is run again after an Expo SDK upgrade. (Claude)
     - A non-2xx body is parsed with the error contract, and errors never carry response text.
-    - Whether a device really rejects a redirect is an open item in `security.md`.
+    - Rejecting a redirect was checked on an Android phone on 2026-12-27; iOS is not checked.
+    - **To check again:** stop the API, run `node apps/mobile/scripts/redirect-check.mjs`, run `adb reverse tcp:3000 tcp:3000` with `EXPO_PUBLIC_API_URL=http://localhost:3000`, and tap "Check again" on both health cards. It passes if they can't reach the server and the script logs `/health/...` requests but none under `/redirected`.
 
 - **Decision:** A repository can name extra statuses whose body is parsed with the success schema. (user)
   - **Why:** `GET /health/ready` answers 503 with the health shape, which says what is down.

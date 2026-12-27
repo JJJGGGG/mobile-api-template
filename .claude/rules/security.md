@@ -57,10 +57,4 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 ## Open items
 
-- **Open:** It is not verified on a device that the app rejects a redirect.
-  - The API client passes `redirect: 'error'`, and a unit test proves it does. Expo SDK 58's `fetch` has Android code for that option, read but never run (Claude); iOS has not been looked at.
-  - **Check on an Android phone over USB:**
-    1. Stop the API, then run `node apps/mobile/scripts/redirect-check.mjs`.
-    2. Run `adb reverse tcp:3000 tcp:3000`, with `EXPO_PUBLIC_API_URL=http://localhost:3000`, and open the app.
-    3. It passes if both health cards show that the server can't be reached, and the script logs `/health/...` requests but none under `/redirected`.
-  - Close this item when the check passes. A version `redirect-followed` on screen means it failed: stop and fix the client.
+None.
