@@ -1,0 +1,67 @@
+# apps/mobile
+
+The Expo (React Native) app: Expo SDK 58, expo-router, react-native-paper, TanStack Query and React Compiler. The decisions are in `.claude/rules/mobile-architecture.md`, `expo.md`, `react-compiler.md` and `ui/`; the project-wide ones in `.claude/rules/project-decisions.md`.
+
+## Commands
+
+From the repo root, add `-w @myapp/mobile`, or run them from this folder:
+
+- `npm run lint`, `npm run typecheck`, `npm test`.
+- `npm run android`: builds and installs the development build (`expo run:android`), then starts Metro. It needs the Android SDK and a device or emulator, and the first build takes several minutes. `npm run android:arm64` builds for one architecture only, which is faster for a phone.
+- `npm run ios`: the same on iOS, which needs Xcode. Nothing has been checked on iOS.
+- `npm start`: starts Metro only, for a development build that is already installed.
+
+The app runs as a development build, **not in Expo Go**. `android/` and `ios/` are generated and gitignored. An existing one is not regenerated, so after a change to `app.json` or to a config plugin, run `npx expo prebuild --clean`, which deletes and rebuilds them.
+
+## API URL
+
+Copy `.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL`. `src/config/env.ts` validates it, and the app shows a configuration error if it is missing or invalid. Restart Metro with `npx expo start --clear` after a change, because the value is inlined into the bundle.
+
+| Where the app runs | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Phone over USB or wireless adb | `http://localhost:3000`, with `adb reverse tcp:3000 tcp:3000` |
+| Android emulator | `http://10.0.2.2:3000` |
+
+`http:` is accepted only in development builds; a release build needs `https:`. Never put a secret behind `EXPO_PUBLIC_`: it ends up in the app bundle.
+
+## Architecture
+
+```
+src/app/            expo-router routes: composition only, one component per file
+src/features/       model, repository (+ fake), service, hooks, components, index
+src/api/            the typed API client
+src/components/ui/  the design system's primitives
+src/components/app/ app infrastructure built on them
+src/hooks/          app-wide providers and query keys
+src/theme/ src/i18n/ src/config/ src/domain/ src/utils/
+plugins/            local Expo config plugins
+__tests__/          screen-level flow tests
+```
+
+## UI
+
+The design system is in `docs/design-system.md`, with the sample for bottom sheets; the rules are in `.claude/rules/ui/`.
+
+- Build screens from `@/components/ui`. Text goes through `AppText` and copy through `useT()`.
+- Take colors and elevation from `useTokens()`, and everything else from `@/theme`:
+
+  ```tsx
+  const { color } = useTokens();
+  return <View style={[styles.box, { backgroundColor: color.surface.default }]} />;
+  // in StyleSheet.create: box: { padding: space[4], borderRadius: radius.md }
+  ```
+
+- Open a route with `href` on a `Button` or `Pressable`, or with `router`, always with a literal app path.
+- In release builds, a link from outside the app opens only Home, unless `src/utils/links/incoming-link.ts` lists it.
+
+## Changing the visual identity
+
+Edit token values in `src/theme/` (`colors.ts`, `tokens.ts`, `icons.ts`), then run `npm test`, which fails if a pair in `contrast.test.ts` falls below WCAG AA or if Paper keeps a default color.
+
+What token values don't cover:
+
+- **Splash color:** `backgroundColor` of `expo-splash-screen` in `app.json` is set by hand, and ships as a sample blue to adapt. It needs `npx expo prebuild --clean`.
+- The app icon and splash image are the files in `assets/images/`.
+- A custom font needs its files, loading with `expo-font` before the first render, and its name in `fontFamily`. Android may need one family per weight.
+- A new layout means editing components.
+- Dark mode: add `dark` to `ColorScheme` and a color set in `colors.ts`, pick it in `useTokens()` with `useColorScheme()`, build `paper-theme.ts` and `navigation-theme.ts` from their dark bases, and set `userInterfaceStyle` in `app.json` to `automatic`.

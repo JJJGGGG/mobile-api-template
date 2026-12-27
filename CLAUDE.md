@@ -20,10 +20,10 @@ A new workspace has `lint`, `typecheck` and `test` scripts.
 
 ## Repository map <!-- adapt -->
 
-- `apps/mobile/`: the Expo app, with expo-router (added in step 7).
+- `apps/mobile/`: the Expo app, with expo-router.
 - `apps/api/`: the NestJS API.
 - `packages/contracts/`: zod schemas shared by the app and the API.
-- `docs/`: longer documentation (contributing, security).
+- `docs/`: longer documentation (contributing, security, design system).
 - `.claude/rules/`: project decisions, code style, security and privacy rules.
 - `.claude/agents/`: the reviewer agents.
 - `.claude/hooks/`: the lint and env-file hooks, with their tests.

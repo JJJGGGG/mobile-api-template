@@ -41,6 +41,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - A feature that needs a link from outside, such as a widget or a shortcut, adds it to the list with the screen it opens.
     - The list holds fixed links only; a link with parameters, such as a sign-in callback, needs a change to the matching and its tests. (Claude)
     - The `redirects` and `rewrites` options of the `expo-router` plugin run before the list, so they stay unset. (Claude)
+    - An `adb` link to another route was blocked on an Android phone on 2026-12-27; iOS is not checked.
     - It covers release builds: a development build also has the launcher of `expo-dev-client`, which handles `exp+` links itself and was not checked. (Claude)
     - A blocked link opens Home when it launches the app and does nothing while the app is running. (Claude)
     - The links name the app's scheme, so an app changes them with the `scheme` in `app.json`.
@@ -76,5 +77,6 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 ## Open items
 
+- It is not checked on iOS that the app rejects a redirect; on Android it was (`mobile-architecture.md`).
 - iOS backup is not covered: iCloud and computer backups may include the app's data.
 - Not checked: recent Android 16 releases may add a `cross-platform-transfer` section to the extraction rules, for moving to iOS, which the plugin doesn't set.

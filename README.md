@@ -15,7 +15,7 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 ## Commands
 
-`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. The workspaces are `apps/api` and `packages/contracts`, the zod schemas that the API and the app share.
+`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. The workspaces are `apps/api`, `apps/mobile` and `packages/contracts`, the zod schemas that the API and the app share.
 
 ## Local database
 
@@ -47,6 +47,14 @@ Postgres takes the user, password and database name only when its volume is new,
 
 It starts without a database, and `GET /health/ready` answers 503 until it can reach one (see "Local database"). Health probes and the architecture are in [apps/api/CLAUDE.md](apps/api/CLAUDE.md).
 
+## Mobile
+
+1. Copy `apps/mobile/.env.example` to `apps/mobile/.env`.
+2. `npm run android -w @myapp/mobile` builds and installs the development build and starts Metro. It needs the Android SDK and a device or emulator.
+3. With the API on port 3000, a phone connected over adb reaches it after `adb reverse tcp:3000 tcp:3000`.
+
+The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Commands, architecture and the design system are in [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) and [docs/design-system.md](docs/design-system.md).
+
 ## Git hooks
 
 `npm install` sets them up with husky.
@@ -60,7 +68,6 @@ It starts without a database, and `GET /health/ready` answers 503 until it can r
 
 TODO, filled in by later steps:
 
-- Mobile: start and build (step 7).
 - Build variants, end-to-end tests, coverage and mutation tests (step 8).
 - Init script (step 10).
 
@@ -99,6 +106,7 @@ Every file to adapt ships as a placeholder version, never empty: change its cont
 - [ ] Product checks of the `security-reviewer` agent.
 - [ ] Product UI rules and the copy in `privacy-ui.md`.
 - [ ] Design identity tokens and the direction in `docs/design-system.md`.
+- [ ] Splash color in `apps/mobile/app.json`, the app icon and the splash image.
 - [ ] i18n languages.
 - [ ] Demo data, Storybook stories and Maestro flows.
 - [ ] Cloud: provider, infrastructure as code, account, regions, budget, throttling and `docs/deploy.md`.
