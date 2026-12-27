@@ -79,6 +79,22 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Implications:**
     - `GET /health/ready` sets its 503 without throwing, so it keeps the health shape.
 
+## Security
+
+- **Decision:** Every route is rate limited by default, and `GET /health/live` is exempt. (user)
+  - **Why:** A new route is protected without anyone remembering to.
+  - **Implications:**
+    - The limits come from `THROTTLE_LIMIT` and `THROTTLE_TTL_SECONDS`, 60 requests a minute for each route and client address by default. (Claude)
+    - The count is per instance and in memory, so it is best effort.
+
+- **Decision:** `trust proxy` is a hop count from config, 0 by default, never `true`. (user)
+  - **Why:** A client can write anything in `X-Forwarded-For`.
+  - **Implications:**
+    - Behind a load balancer with 0, all clients share one rate limit.
+
+- **Decision:** CORS is closed unless `CORS_ORIGINS` lists exact origins. (user)
+  - **Why:** No browser origin should reach the API by default.
+
 ## Health and configuration
 
 - **Decision:** `GET /health/live` never touches the database, and `GET /health/ready` checks it, answering 200 or 503. (user)

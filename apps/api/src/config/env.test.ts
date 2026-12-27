@@ -17,6 +17,23 @@ describe('loadEnv', () => {
       port: 3000,
       logLevel: 'info',
       db: { host: 'localhost', port: 5432, name: 'app', user: 'app', password: 'change-me', ssl: false },
+      corsOrigins: [],
+      trustProxyHops: 0,
+      throttle: { limit: 60, ttlMs: 60_000 },
+    });
+  });
+
+  it('reads the CORS origins, the proxy hops and the throttle limits', () => {
+    const settings = {
+      CORS_ORIGINS: 'https://a.example, http://localhost:8081',
+      TRUST_PROXY_HOPS: '2',
+      THROTTLE_LIMIT: '5',
+      THROTTLE_TTL_SECONDS: '10',
+    };
+    expect(loadEnv({ ...valid, ...settings })).toMatchObject({
+      corsOrigins: ['https://a.example', 'http://localhost:8081'],
+      trustProxyHops: 2,
+      throttle: { limit: 5, ttlMs: 10_000 },
     });
   });
 
@@ -35,6 +52,14 @@ describe('loadEnv', () => {
     ['DB_PORT', 'abc'],
     ['DB_SSL', 'yes'],
     ['DB_PASSWORD', ''],
+    ['CORS_ORIGINS', '*'],
+    ['CORS_ORIGINS', 'https://*.a.example'],
+    ['CORS_ORIGINS', 'https://a.example/path'],
+    ['CORS_ORIGINS', 'https://a.example/'],
+    ['TRUST_PROXY_HOPS', 'true'],
+    ['TRUST_PROXY_HOPS', '-1'],
+    ['THROTTLE_LIMIT', '0'],
+    ['THROTTLE_TTL_SECONDS', '0'],
   ])('refuses a wrong %s', (name, value) => {
     expect(() => loadEnv({ ...valid, [name]: value })).toThrow(EnvError);
   });

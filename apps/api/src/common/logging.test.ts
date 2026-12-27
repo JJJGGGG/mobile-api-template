@@ -52,15 +52,17 @@ describe('withoutErrorText', () => {
     ['a message with its stack trace', [{ context: 'A' }, 'hidden', 'Error: hidden\n    at x (y.js:1:1)']],
     ['a message with the trace as its context', [{ context: 'Error: hidden\n    at x (y.js:1:1)' }, 'hidden']],
     ['a string that Nest caught', [{ context: 'ExceptionHandler' }, 'hidden']],
+    ['a failure to listen', [{ context: 'NestApplication' }, 'listen EADDRINUSE']],
   ])('replaces the text of %s', (_name, args) => {
-    expect(withoutErrorText(args)[1]).toBe('Error');
+    expect(withoutErrorText(args, 50)[1]).toBe('Error');
   });
 
   it.each([
     ['a plain message', [{ context: 'A' }, 'started']],
+    ["Nest's own start message", [{ context: 'NestApplication' }, 'started']],
     ['an error with a text of our own', [{ err: error }, 'Request failed']],
   ])('keeps %s', (_name, args) => {
-    expect(withoutErrorText(args)).toEqual(args);
+    expect(withoutErrorText(args, 30)).toEqual(args);
   });
 });
 
@@ -68,6 +70,10 @@ describe('allowedFields', () => {
   it('keeps the listed fields and drops the rest', () => {
     const fields = { context: 'A', status: 500, detail: 'hidden', error: new Error('hidden') };
     expect(allowedFields(fields)).toEqual({ context: 'A', status: 500 });
+  });
+
+  it('drops a listed field of the wrong type', () => {
+    expect(allowedFields({ context: { email: 'hidden' }, status: 'hidden', responseTime: 'hidden' })).toEqual({});
   });
 
   it('drops a field that holds a stack trace', () => {

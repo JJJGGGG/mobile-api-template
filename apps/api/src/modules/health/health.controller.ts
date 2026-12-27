@@ -1,5 +1,6 @@
 import type { HealthLiveResponse, HealthReadyResponse } from '@myapp/contracts';
 import { Controller, Get, HttpStatus, Inject, Res } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { HealthService } from './health.service';
 
@@ -7,7 +8,9 @@ import { HealthService } from './health.service';
 export class HealthController {
   constructor(@Inject(HealthService) private readonly service: HealthService) {}
 
-  // For restarts: never touches the database, so a database outage restarts no container.
+  // For restarts: never touches the database, so a database outage restarts no container. Not rate
+  // limited: it is cheap, and it is what probes call.
+  @SkipThrottle()
   @Get('live')
   live(): HealthLiveResponse {
     return this.service.live();

@@ -41,9 +41,20 @@ export const serializers = {
       : { type: typeof error },
 };
 
-// The only fields a line may carry besides the request's. Anything else handed to a logger, such as
-// the properties of a thrown object, is dropped.
-const LOG_FIELDS = ['context', 'err', 'status', 'req', 'res', 'responseTime'];
+const isString = (value: unknown) => typeof value === 'string';
+const isNumber = (value: unknown) => typeof value === 'number';
+const isObject = (value: unknown) => typeof value === 'object';
+// The only fields a line may carry besides the request's, each with the type it must have. Anything
+// else handed to a logger, such as the properties of a thrown object, is dropped.
+const LOG_FIELDS: Record<string, (value: unknown) => boolean> = {
+  context: isString,
+  status: isNumber,
+  responseTime: isNumber,
+  // These three are reshaped by their serializers.
+  err: isObject,
+  req: isObject,
+  res: isObject,
+};
 // Nest logs what was thrown under these names, which can be a plain string.
 const NEST_ERROR_CONTEXTS = ['ExceptionHandler', 'ExceptionsHandler'];
 const ERROR_TEXT = 'Error';
@@ -51,7 +62,7 @@ const ERROR_TEXT = 'Error';
 const isStackTrace = (value: unknown): value is string => typeof value === 'string' && STACK_TRACE.test(value);
 
 export function allowedFields(fields: Record<string, unknown>): Record<string, unknown> {
-  const allowed = Object.entries(fields).filter(([key, value]) => LOG_FIELDS.includes(key) && !isStackTrace(value));
+  const allowed = Object.entries(fields).filter(([key, value]) => LOG_FIELDS[key]?.(value) && !isStackTrace(value));
   return Object.fromEntries(allowed);
 }
 
@@ -64,8 +75,14 @@ function withTraceAsError(fields: Record<string, unknown>, rest: unknown[]): unk
   return [{ ...fields, err: fields.err ?? error }, ERROR_TEXT];
 }
 
+// The text is an error's own when Nest logs what was thrown, or a failure to listen.
+function isErrorText(context: unknown, level: number): boolean {
+  if (context === 'NestApplication') return level >= pino.levels.values.error!;
+  return NEST_ERROR_CONTEXTS.includes(String(context));
+}
+
 // Pino uses an error's message as the line's text, so the text of an error line is replaced.
-export function withoutErrorText(args: unknown[]): unknown[] {
+export function withoutErrorText(args: unknown[], level: number): unknown[] {
   const [first, ...rest] = args;
   if (first instanceof Error) return [{ err: first }, ERROR_TEXT];
   const fields = (typeof first === 'object' ? { ...first } : {}) as Record<string, unknown>;
@@ -73,7 +90,7 @@ export function withoutErrorText(args: unknown[]): unknown[] {
   if (traced) return traced;
   // Nest passes an explicit undefined when it has no stack to add.
   if ('err' in fields && typeof rest[0] !== 'string') return [first, ERROR_TEXT];
-  return NEST_ERROR_CONTEXTS.includes(String(fields.context)) ? [first, ERROR_TEXT] : args;
+  return isErrorText(fields.context, level) ? [first, ERROR_TEXT] : args;
 }
 
 function genReqId(_req: IncomingMessage, res: ServerResponse): string {
@@ -98,8 +115,8 @@ export function createHttpLogging(level: AppConfig['logLevel'], stream: Destinat
       serializers,
       formatters: { log: allowedFields },
       hooks: {
-        logMethod(args, method) {
-          method.apply(this, withoutErrorText(args) as Parameters<LogFn>);
+        logMethod(args, method, level) {
+          method.apply(this, withoutErrorText(args, level) as Parameters<LogFn>);
         },
       },
     },

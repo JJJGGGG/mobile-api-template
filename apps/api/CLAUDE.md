@@ -19,6 +19,7 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 
 - Don't use `/health/ready` for liveness: a database outage would restart every API container. A platform with a single probe that restarts containers uses `/health/live`.
 - Anything that polls `/health/ready` keeps a database that pauses when idle awake, and running up cost.
+- `/health/ready` is rate limited, `/health/live` is not.
 - `/health/ready` can take about 6 seconds to fail (a 3 second connection timeout, then a 3 second query timeout), so give the probe a longer timeout.
 
 ## Architecture
@@ -44,11 +45,17 @@ scripts/                 esbuild bundle, build and dev scripts
 
 - Every request gets a new id, sent back in `X-Request-Id`, in every log line written during the request and in error bodies. An id sent by the client is ignored.
 - Never log bodies, headers, query strings or error messages. The serializers and `LOG_FIELDS` in `src/common/logging.ts` are allowlists: an unlisted field is dropped, so extend them deliberately.
-- An error is logged with its class and stack frames only. A message you write yourself is kept, so never build one from request or database data.
+- An error is logged with its class and stack frames only. A message you write yourself is kept, so never build one from request or database data, and never pass data as a format argument (`%o`, `%j`, `%s`).
 - A successful `GET /health/live` is not logged; its failures and every other request are.
 - Don't put a secret or personal data in a route path: paths are logged.
 - Errors leave as the `ErrorResponse` contract. Throw Nest `HttpException`s; don't build error bodies by hand.
 - HTTP setup goes in `configureApp`, which `createApp` and the e2e tests share.
+
+## Security
+
+- Helmet on every response. CORS is closed unless `CORS_ORIGINS` lists origins.
+- Every route is rate limited (`THROTTLE_LIMIT` per `THROTTLE_TTL_SECONDS`, per route and client address) unless it has `@SkipThrottle()`. The count is per instance, and it misses unknown paths (404), rejected bodies (400, 413) and CORS preflights, so put a limit in front if you need a real one.
+- **`TRUST_PROXY_HOPS`:** set it to the number of proxies in front of the API. Left at 0 behind a load balancer, all clients share one limit, and readiness probes through it can get a 429. Set too high, a client can choose its own address.
 
 ## Environment
 
