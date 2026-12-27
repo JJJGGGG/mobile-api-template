@@ -1,0 +1,69 @@
+# MyApp
+
+This is the README of a template repository. It scaffolds a new app: an Expo mobile app and a NestJS API in one npm-workspaces monorepo. Replace this file in every app created from it.
+
+Status: the template is being built. Parts marked "added in step N" don't exist yet.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/), the version in `.nvmrc`, and npm.
+- [gitleaks](https://github.com/gitleaks/gitleaks), for the pre-commit hook (added in step 3); see [docs/security.md](docs/security.md).
+- [Docker](https://docs.docker.com/get-docker/), for local Postgres and the API (added in step 6).
+- [Android Studio](https://developer.android.com/studio), for the Android SDK and emulator.
+- Xcode, only for iOS.
+
+## Commands
+
+`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. For now the only workspace is a stub whose scripts do nothing.
+
+TODO, filled in by later steps:
+
+- Git hooks setup (step 3).
+- API: run, test and build (step 5).
+- Local database and API with Docker Compose (step 6).
+- Mobile: start and build (step 7).
+- Build variants, end-to-end tests, coverage and mutation tests (step 8).
+- Init script (step 10).
+
+## Placeholders
+
+The template uses valid sample values, so everything builds and tests before any renaming. The init script (added in step 10) replaces them.
+
+| What | Sample value |
+|---|---|
+| Display name | `MyApp` |
+| Slug and package name | `myapp` |
+| npm scope | `@myapp` |
+| iOS bundle id and Android package | `com.example.myapp` |
+| URL scheme | `myapp` |
+
+Several values share the text `myapp`, but each one has its own rules and must be derived separately. For example, a slug may contain hyphens and an Android package name may not.
+
+## Creating an app
+
+1. Create a private repository from this template.
+2. Run the init script (added in step 10).
+3. Go through the checklist below.
+4. In the GitHub settings, turn on Dependabot alerts and security updates. A ruleset, secret scanning, push protection and CodeQL need a paid plan on a private repository, so they become a card.
+5. Create the Jira project and the cards.
+
+## Adapt per app
+
+Every file to adapt ships as a placeholder version, never empty: change its content to fit the app.
+
+- [ ] Name and identifiers (see "Placeholders").
+- [ ] README: replace this one. No `LICENSE` file while the repository is private; say "All rights reserved".
+- [ ] `.env.example` values. For paid services, use development keys with a spending cap.
+- [ ] `CLAUDE.md` and `.claude/rules/project-decisions.md`.
+- [ ] Product checks of the `security-reviewer` agent.
+- [ ] Product UI rules and the copy in `privacy-ui.md`.
+- [ ] Design identity tokens and the direction in `docs/design-system.md`.
+- [ ] i18n languages.
+- [ ] Demo data, Storybook stories and Maestro flows.
+- [ ] Cloud: provider, infrastructure as code, account, regions, budget, throttling and `docs/deploy.md`.
+- [ ] GitHub settings.
+- [ ] Jira project and these 4 cards:
+  - Ruleset, secret scanning and CodeQL, for when the repository is on a paid plan.
+  - App identity.
+  - Evals, if the app has an AI agent.
+  - Pin model downloads, if the app downloads models.
