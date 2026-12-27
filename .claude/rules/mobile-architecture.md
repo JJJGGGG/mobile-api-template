@@ -1,0 +1,88 @@
+---
+paths:
+  - "apps/mobile/**"
+---
+# Mobile architecture
+
+Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes in `src/app/` compose features: they may call a feature's public hooks and pass the results to its components; no logic, no data access.
+
+## Layers
+
+- **Decision:** Code is organized feature-first: each domain lives in `src/features/<domain>/` with `model`, `repository`, `repository.fake`, `service`, `hooks`, `components` and an `index.ts` public API. (user)
+  - **Why:** Grouping by domain keeps each change inside one folder; top-level layer folders scatter one domain across the tree.
+  - **Implications:**
+    - `eslint-plugin-boundaries` and file-level lint rules in `apps/mobile/eslint.config.mjs` enforce the folders and import directions.
+    - `scripts/lint-bans.test.ts` proves the rules fire.
+
+- **Decision:** `repository.ts` is the only file of a feature that reaches the API, through the one client in `src/api/`, which parses every response with `@myapp/contracts`. (user)
+  - **Why:** One place per feature for data access keeps services testable with a fake, and raw JSON is never trusted.
+  - **Implications:**
+    - Only repository files import `src/api/`, plus `src/hooks/api-client.tsx` (below).
+
+- **Decision:** `src/hooks/api-client.tsx` creates the app's one API client and hands it to feature hooks through `useApiClient()`. (Claude)
+  - **Why:** Feature hooks need a client to build their repository, and without a services container this is the smallest way to give it to them.
+
+- **Decision:** TanStack Query is the only way React reads and writes data. (user)
+  - **Why:** It gives loading and error state, caching and refetching in one tool, instead of `useEffect` data hooks.
+  - **Implications:**
+    - UI gets data only through feature hooks, and components never import `@tanstack/*`.
+    - A write invalidates the query keys it changes.
+
+- **Decision:** `hooks.ts` builds its feature's service from its repository; there is no services container. (Claude)
+  - **Why:** With few features a container and a provider only add files.
+  - **Implications:**
+    - `hooks.ts` may import its own `repository.ts` and `service.ts`; components may not.
+
+- **Decision:** Features depend on each other in one direction, through `index.ts` only (or `model.ts` from pure code). (user)
+  - **Why:** Event buses between features hide dependencies instead of removing cycles.
+  - **Implications:**
+    - A dependency is allowed only when `featureDependencies` in `eslint.config.mjs` lists it. (Claude)
+    - If two features need each other, stop and ask: the shared part belongs in `domain/`, or they are one feature.
+
+- **Decision:** Route files in `src/app` declare one component, the default-exported screen or layout. (user)
+  - **Why:** Routes stay composition only, and their pieces can be tested without the router.
+  - **Implications:**
+    - `react/no-multi-comp` enforces the one-component part.
+
+## Guards
+
+- **Decision:** `src/api/client.ts` is the only code in `src/` that reaches the network. (user)
+  - **Why:** Timeouts, redirects and response parsing are then decided in one place.
+  - **Implications:**
+    - Lint bans `fetch`, `XMLHttpRequest`, `WebSocket` and `expo/fetch` everywhere else in `src/`. (Claude)
+    - `src/` holds TypeScript files only, because the bans read no other kind. (Claude)
+
+- **Decision:** Links open only through `src/components/ui/external-link.tsx`, routes are literal app paths, and literal colors and sizes live only in `src/theme/`. (user)
+  - **Why:** User text never becomes a link, and the look changes in one place.
+  - **Implications:**
+    - `scripts/lint-bans.js` holds these bans; they catch accidents, not deliberate evasion.
+
+## Dev flag (temporary)
+
+- **Decision:** `src/config/build.ts` is the only file that reads `__DEV__`, until build variants replace it in step 8 of the template's setup. (user)
+  - **Why:** Release builds require `https`, and local development needs `http` before variants exist.
+  - **Implications:**
+    - The `http`/`https` choice is in `src/config/transport-policy.ts`.
+    - Lint rejects `__DEV__` elsewhere in `src/`.
+    - Step 8 gives every variant a shared replacement of the transport policy that allows local `http`; only a build with no variant requires `https`. (user)
+    - Step 8 makes `npm start` run the dev variant, and removes the `__DEV__` exception and its lint rule. (user)
+
+## Inside a feature
+
+- `model.ts`: domain types and pure functions. No React, no expo-*, no I/O.
+- `repository.ts`: the only file that imports `src/api/`. Exports an interface and a factory. Returns models. No business rules.
+- `repository.fake.ts`: in-memory implementation of the interface, for tests.
+- `service.ts`: business rules, one method per use case, named as a user would say it. Receives repositories, the clock and id generation as parameters. Imports the repository interface with `import type` only.
+- `hooks.ts`: TanStack Query. A query hook calls one service method; a mutation hook calls one and invalidates every key it affects. Keys come from `src/hooks/queryKeys.ts`. No business logic.
+- `components/`: render and handle events. Data from the feature's hooks only.
+- `index.ts`: the public API. Outside the feature, import only from `index.ts` (or `model.ts` from pure code). Never import the feature's own `index.ts` from inside it.
+
+## Shared code
+
+- `src/api/`: the API client and its error classes.
+- `src/domain/`: shared kernel, pure and small. Every folder may import it.
+- `src/components/ui/`: the design system and app-shell components. It reads no data.
+- `src/hooks/`: app-wide providers and `queryKeys.ts`.
+- `src/utils/`: platform adapters and their pure helpers.
+- `src/theme/`, `src/i18n/`, `src/config/`: tokens, copy, validated settings.
+- Screen-level flow tests live in `__tests__/` at the app root, because expo-router treats test files in `src/app/` as routes. Component tests live next to the component.
