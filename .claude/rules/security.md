@@ -29,7 +29,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
   - **Why:** Claude Code already applies `Read` rules to commands such as `cat .env`, and Bash patterns blocked harmless commands.
   - **Implications:**
     - `**/.env*` and `**/*.env` cover env files such as `.env.local` and `prod.env`, and `!**/.env.example`, listed after them, carves the example out.
-    - The env hook `.claude/hooks/block-env-files.mjs` blocks file tools on the same files; its Grep `glob` check relies on `SAMPLE_ENV_NAMES`, so a new env file name is added there.
+    - The env hook `.claude/hooks/block-env-files.mjs` blocks file tools on the same files; it also blocks any Grep `glob` that is not a simple source-file glob, so a new file type is added to its `SOURCE_EXTENSIONS`.
     - The hook runs with `onFailure: "block"`, so a crash or timeout blocks the call; this needs Claude Code 2.1.295 or later.
     - Never read env files through the shell, even where nothing blocks the command.
     - Restart Claude Code after changing `.claude/settings.json` or `.claude/agents/`, so the change is sure to be loaded.
@@ -51,4 +51,4 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 ## Open items
 
-- The env hook tests a Grep `glob` against a fixed list of env file names, so a glob such as `secrets.*` passes it even though it matches `secrets.env`; whether the deny rules still exclude that file from the search has not been verified. Not fixed and not accepted yet.
+None.
