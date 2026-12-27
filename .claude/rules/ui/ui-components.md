@@ -23,7 +23,7 @@ In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`),
 
 | Primitive | What it is |
 |---|---|
-| `AppText` | Text, with `variant` (type role) and `tone`. |
+| `AppText` | Text, with `variant` (type role), `tone`, `strong` and `numeric`. |
 | `Icon` | Only the names in `theme/icons.ts`; size and tone from tokens. |
 | `Pressable` | A tappable thing that doesn't look like a button; `accessibilityRole` `button` or `link` is required, and exactly one of `onPress` or `href`. |
 | `Button` | `primary`, `secondary`, `tertiary` or `destructive`; icon, loading, disabled, hint; exactly one of `onPress` or `href`. |

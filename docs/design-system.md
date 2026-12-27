@@ -36,7 +36,9 @@ The values live in `apps/mobile/src/theme/`, not here.
 | `background`, `surface`, `text`, `action`, `border`, `status`, `shadow`, `scrim`, `noFill` | Every color, by role | `colors.ts` |
 | `space` | A 4pt scale: gaps and padding | `tokens.ts` |
 | `radius`, `borderWidth` | Corners and lines | `tokens.ts` |
-| `type`, `fontFamily`, `compactMaxFontScale` | Type roles, the font, and the cap for badges and chips | `tokens.ts` |
+| `type` | The roles `display`, `title`, `heading`, `body`, `label` and `caption` | `tokens.ts` |
+| `emphasisWeight`, `numericVariant` | What `AppText`'s `strong` and `numeric` add to any role | `tokens.ts` |
+| `fontFamily`, `compactMaxFontScale` | The font, and the cap for badges and chips | `tokens.ts` |
 | `iconSize`, `blockSize`, `minTouchTarget` | Sizes | `tokens.ts` |
 | `elevationFor`, `pulse`, `dialogBodyShare` | Shadows, the skeleton's fade, how tall a dialog's content gets | `tokens.ts` |
 | `icons` | The icons, named by what they mean | `icons.ts` |

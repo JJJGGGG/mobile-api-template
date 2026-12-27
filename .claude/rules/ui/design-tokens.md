@@ -33,6 +33,13 @@ The token roles and what an app adapts: `docs/design-system.md`.
   - **Implications:**
     - A new role is added to `src/theme/colors.ts` and to the pairs in `src/theme/contrast.test.ts`.
 
+- **Decision:** The type roles are `display`, `title`, `heading`, `body`, `label` and `caption`, and `AppText` adds `strong` and `numeric` to any of them. (user)
+  - **Why:** Emphasis and tabular numbers apply to any role, so they are not roles of their own.
+  - **Implications:**
+    - `strong` is the `emphasisWeight` token, never a free-form weight.
+    - `numeric` is tabular numbers; no role has them by itself.
+    - On Android, `emphasisWeight` is 500 and `display`, `title` and `heading` are 700, so `strong` makes those three lighter. (Claude)
+
 - **Decision:** Spacing uses a 4pt scale.
   - **Why:** A single base unit keeps gaps and alignments consistent.
   - **Implications:**

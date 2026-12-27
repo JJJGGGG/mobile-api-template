@@ -58,14 +58,18 @@ export const fontFamily: string | undefined = undefined;
 
 // Roboto has no 600 weight, so semibold roles map to 700 or 500 on Android.
 const semibold: TextStyle['fontWeight'] = Platform.OS === 'ios' ? '600' : '700';
-const emphasis: TextStyle['fontWeight'] = Platform.OS === 'ios' ? '600' : '500';
+
+/** The weight of AppText's `strong`, on any role. */
+export const emphasisWeight: TextStyle['fontWeight'] = Platform.OS === 'ios' ? '600' : '500';
+
+/** Digits of one width, for AppText's `numeric`: numbers that change or line up don't shift. */
+export const numericVariant: TextStyle['fontVariant'] = ['tabular-nums'];
 
 export const type = {
-  display: { fontFamily, fontSize: 32, lineHeight: 40, fontWeight: semibold, fontVariant: ['tabular-nums'] },
+  display: { fontFamily, fontSize: 32, lineHeight: 40, fontWeight: semibold },
   title: { fontFamily, fontSize: 22, lineHeight: 28, fontWeight: semibold },
   heading: { fontFamily, fontSize: 17, lineHeight: 22, fontWeight: semibold },
   body: { fontFamily, fontSize: 16, lineHeight: 22, fontWeight: '400' },
-  bodyStrong: { fontFamily, fontSize: 16, lineHeight: 22, fontWeight: emphasis },
   label: { fontFamily, fontSize: 14, lineHeight: 20, fontWeight: '500' },
   caption: { fontFamily, fontSize: 12, lineHeight: 16, fontWeight: '400' },
 } satisfies Record<string, TextStyle>;

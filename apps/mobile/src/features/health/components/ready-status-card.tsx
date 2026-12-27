@@ -12,7 +12,7 @@ export function ReadyStatusCard() {
     <HealthCard title={t.health.ready.title} query={query}>
       {data && (
         <>
-          <AppText variant="bodyStrong" tone={data.status === 'ok' ? 'success' : 'danger'}>
+          <AppText strong tone={data.status === 'ok' ? 'success' : 'danger'}>
             {t.health.ready.status[data.status]}
           </AppText>
           <AppText tone="secondary">{t.health.ready.database[data.checks.database]}</AppText>

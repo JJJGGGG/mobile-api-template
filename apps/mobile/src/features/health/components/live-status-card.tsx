@@ -12,7 +12,7 @@ export function LiveStatusCard() {
     <HealthCard title={t.health.live.title} query={query}>
       {data && (
         <>
-          <AppText variant="bodyStrong" tone={data.status === 'ok' ? 'success' : 'danger'}>
+          <AppText strong tone={data.status === 'ok' ? 'success' : 'danger'}>
             {t.health.live.status[data.status]}
           </AppText>
           <AppText tone="secondary">{`${t.health.version}: ${data.version}`}</AppText>
