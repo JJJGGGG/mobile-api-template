@@ -8,7 +8,7 @@ import type { Tone } from './tone';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
 
-type ButtonProps = {
+export type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: ButtonVariant;

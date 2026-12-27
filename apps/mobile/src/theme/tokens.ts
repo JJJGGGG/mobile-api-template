@@ -40,6 +40,16 @@ export const blockSize = {
   full: '100%',
 } as const;
 
+/** The fade of a placeholder block: how far it goes, and how long one way takes. */
+export const pulse = {
+  opaque: 1,
+  faded: 0.4,
+  halfMs: 800,
+} as const;
+
+/** The share of the window's height that a dialog's content may take before it scrolls. */
+export const dialogBodyShare = 0.6;
+
 /** Minimum touch target: 44pt on iOS, 48dp on Android. */
 export const minTouchTarget = Platform.OS === 'ios' ? 44 : 48;
 
