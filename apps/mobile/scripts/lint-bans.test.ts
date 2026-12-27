@@ -24,6 +24,12 @@ const NO_CLIENT = /never from the API client/;
 const SERVICE_DATA = /repositories passed in/;
 const REPOSITORY_ONLY = /only talks to the API client/;
 const NO_COMPONENTS = /does not import components/;
+const PRIMITIVES = /Build UI from our primitives/;
+const appComponent = 'src/components/app/example.tsx';
+const layout = 'src/app/_layout.tsx';
+const paperTheme = 'src/theme/paper-theme.ts';
+const fromPaper = (name: string) => `import { ${name} } from 'react-native-paper';\nexport const used = ${name};`;
+const fromNative = (name: string) => `import { ${name} } from 'react-native';\nexport const used = ${name};`;
 
 const route = 'src/app/example.tsx';
 const clientHook = "import { useApiClient } from '@/hooks/api-client';\nexport const used = useApiClient;";
@@ -126,6 +132,37 @@ const rejected: Rejected[] = [
   ['the API layer importing a component', 'src/api/example.ts', imports('@/components/ui/button'), /no policy allowing/],
   ['a primitive importing an app component', ui, imports('@/components/app/screen'), /no policy allowing/],
   ['an app component importing a feature', 'src/components/app/example.tsx', imports('@/features/health'), /no policy allowing/],
+  ['React Native Pressable', feature, fromNative('Pressable'), PRIMITIVES],
+  ['React Native Button', feature, fromNative('Button'), PRIMITIVES],
+  ['React Native TextInput', feature, fromNative('TextInput'), PRIMITIVES],
+  ['React Native Modal', feature, fromNative('Modal'), PRIMITIVES],
+  ['React Native Text', feature, fromNative('Text'), PRIMITIVES],
+  ['React Native Image', feature, fromNative('Image'), PRIMITIVES],
+  ['React Native Switch', feature, fromNative('Switch'), PRIMITIVES],
+  ['React Native ActivityIndicator', feature, fromNative('ActivityIndicator'), PRIMITIVES],
+  ['React Native TouchableOpacity', feature, fromNative('TouchableOpacity'), PRIMITIVES],
+  ['Paper in a feature', feature, fromPaper('Button'), PRIMITIVES],
+  ['Paper in a route', route, fromPaper('Card'), PRIMITIVES],
+  ['Paper in an app component', appComponent, fromPaper('Portal'), PRIMITIVES],
+  ['Paper in a .ts file', logic, fromPaper('MD3Colors'), PRIMITIVES],
+  ['a deep Paper import', feature, imports('react-native-paper/lib/commonjs/components/Button'), PRIMITIVES],
+  ['a Paper re-export', feature, "export { Button } from 'react-native-paper';", PRIMITIVES],
+  ['Paper through require', feature, "export const paper = require('react-native-paper');", PRIMITIVES],
+  ['Paper through import()', feature, "export const load = () => import('react-native-paper');", PRIMITIVES],
+  ['vector icons', feature, "import Icons from '@expo/vector-icons/MaterialCommunityIcons';\nexport const used = Icons;", PRIMITIVES],
+  ['a React Native re-export of Text', feature, "export { Text } from 'react-native';", PRIMITIVES],
+  ['Text as a member of require', feature, "export const used = require('react-native').Text;", PRIMITIVES],
+  ['Text destructured from require', feature, "export const { Text } = require('react-native');", PRIMITIVES],
+  ['another Paper name in the root layout', layout, fromPaper('Button'), PRIMITIVES],
+  ['React Native Text in the root layout', layout, fromNative('Text'), PRIMITIVES],
+  ['another Paper name in the Paper theme', paperTheme, fromPaper('Button'), PRIMITIVES],
+  ['a Paper namespace in the root layout', layout, "import * as Paper from 'react-native-paper';\nexport const all = Paper;", PRIMITIVES],
+  ['a Paper default import in the Paper theme', paperTheme, imports('react-native-paper').replace('{ thing }', 'thing'), PRIMITIVES],
+  ['Paper through import =', feature, "import paper = require('react-native-paper');\nexport const all = paper;", PRIMITIVES],
+  ['React Native through import =', feature, "import native = require('react-native');\nexport const all = native;", PRIMITIVES],
+  ['React Native through import()', feature, "export const load = () => import('react-native');", PRIMITIVES],
+  ['a React Native star re-export', ui.replace('components/ui', 'components/app'), "export * from 'react-native';", PRIMITIVES],
+  ['a React Native star re-export, as a link too', feature, "export * from 'react-native';", LINK],
   ['a file outside the architecture', 'src/misc/example.ts', 'export const one = 1;', /does not belong to any/],
   ['two components in a route file', 'src/app/example.tsx', 'const A = () => <View />;\nexport default function B() {\n  return <A />;\n}', /one React component/],
 ];
@@ -142,6 +179,14 @@ const allowed: Allowed[] = [
   ['Linking in a test', 'src/components/ui/example.test.tsx', linking],
   ['__DEV__ in the build config', 'src/config/build.ts', 'export const dev = __DEV__;'],
   ['an app component importing a primitive', 'src/components/app/example.tsx', imports('@/components/ui/button')],
+  ['Paper in a primitive', ui, fromPaper('Button')],
+  ['React Native Text in a primitive', ui, fromNative('Text')],
+  ['React Native layout views in a feature', feature, "import { FlatList, ScrollView, View } from 'react-native';\nexport const all = [FlatList, ScrollView, View];"],
+  ['a React Native type in a feature', feature, "import type { TextStyle, TextProps } from 'react-native';\nexport type Used = [TextStyle, TextProps];"],
+  ['a Paper type in a feature', feature, "import type { MD3Theme } from 'react-native-paper';\nexport type Used = MD3Theme;"],
+  ['a Paper type in the root layout', layout, "import type { MD3Theme } from 'react-native-paper';\nexport type Used = MD3Theme;"],
+  ['the provider in the root layout', layout, fromPaper('PaperProvider')],
+  ['the theme functions in the Paper theme', paperTheme, fromPaper('configureFonts')],
   ['a feature through its index in a route', route, imports('@/features/health')],
   ['a feature model in a route folder', 'src/app/example.ts', imports('@/features/health/model')],
   ['fetch in the API client', 'src/api/client.ts', request],

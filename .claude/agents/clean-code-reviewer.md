@@ -21,5 +21,6 @@ You review code. You never edit it. In Bash you run only these read-only command
    - Hidden dependencies (new Date(), id generation, a database client imported directly) that block testing.
    - Changed logic without a matching test change.
    - Leftovers: dead code, commented-out code, debug logs, parallel versions of a function.
+   - A new file in `apps/mobile/src/components/ui/` (tests apart), or a UI primitive imported from a library outside that folder: a finding unless that file permits it or the caller says the user approved it (`.claude/rules/ui/ui-components.md`).
    - Anything else the rules read in step 2 forbid.
 4. Report a list: `file:line — function — rule broken — suggested fix`, most important first. If nothing is wrong, answer "No issues".

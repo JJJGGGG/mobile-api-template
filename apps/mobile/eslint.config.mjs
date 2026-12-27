@@ -6,7 +6,7 @@ import boundaries from 'eslint-plugin-boundaries';
 import base from '../../eslint.config.base.mjs';
 import lintBans from './scripts/lint-bans.js';
 
-const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans } = lintBans;
+const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans, uiBans } = lintBans;
 
 // Which features each feature may import, through their index.ts or model.ts. Keep it one-way:
 // { orders: ['users'] } lets orders import users.
@@ -247,16 +247,39 @@ export default defineConfig(
     rules: restrict(noApi, noClientHook),
   },
 
-  // Network, links, literal style values and the dev flag. Flat config replaces a rule's options
-  // per file block, so every block lists all its selectors.
+  // Network, links, literal style values, UI libraries and the dev flag. Flat config replaces a
+  // rule's options per file block, so every block lists all its selectors.
   // .ts files are checked for colors only: size bans would flag plain numbers in logic
-  { files: ['src/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans) },
-  { files: ['src/theme/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans) },
+  { files: ['src/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans, ...uiBans()) },
+  { files: ['src/theme/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...uiBans()) },
   // Components never hold literal style values; they live in src/theme/
-  { files: ['src/**/*.tsx'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans) },
-  { files: [EXTERNAL_LINKS_WRAPPER], rules: restrictSyntax(...devFlagBans, ...networkBans, ...tokenBans) },
-  { files: ['src/config/build.ts'], rules: restrictSyntax(...linkingBans, ...networkBans, ...colorBans) },
-  { files: [CLIENT], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...colorBans) },
+  { files: ['src/**/*.tsx'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans, ...uiBans()) },
+  // The primitives are where the UI libraries are imported
+  { files: ['src/components/ui/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans) },
+  { files: ['src/components/ui/**/*.tsx'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans) },
+  // The two files outside them that need a UI library, each limited to what it imports
+  {
+    files: ['src/theme/paper-theme.ts'],
+    rules: restrictSyntax(
+      ...devFlagBans,
+      ...linkingBans,
+      ...networkBans,
+      ...uiBans({ 'react-native-paper': ['configureFonts', 'MD3LightTheme', 'MD3Theme'] }),
+    ),
+  },
+  {
+    files: ['src/app/_layout.tsx'],
+    rules: restrictSyntax(
+      ...devFlagBans,
+      ...linkingBans,
+      ...networkBans,
+      ...tokenBans,
+      ...uiBans({ 'react-native-paper': ['PaperProvider'], '@expo/vector-icons/MaterialCommunityIcons': ['default'] }),
+    ),
+  },
+  { files: [EXTERNAL_LINKS_WRAPPER], rules: restrictSyntax(...devFlagBans, ...networkBans, ...tokenBans, ...uiBans()) },
+  { files: ['src/config/build.ts'], rules: restrictSyntax(...linkingBans, ...networkBans, ...colorBans, ...uiBans()) },
+  { files: [CLIENT], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...colorBans, ...uiBans()) },
   { files: ['src/**/*.{ts,tsx}'], ignores: [CLIENT], rules: { 'no-restricted-globals': ['error', ...networkGlobals] } },
   // Tests state expected values, spy on Linking, stub fetch and may set __DEV__
   {

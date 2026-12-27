@@ -1,5 +1,5 @@
-// no-restricted-syntax selectors for the design tokens, for opening links and for the __DEV__ flag
-// (.claude/rules/mobile-architecture.md). eslint.config.mjs decides which files get which.
+// no-restricted-syntax selectors for the design tokens, the UI primitives, opening links and the
+// __DEV__ flag (.claude/rules/mobile-architecture.md, .claude/rules/ui/ui-components.md). eslint.config.mjs decides which files get which.
 // They catch accidents, not deliberate evasion: a value held in a variable passes.
 
 // The one component allowed to open anything outside the app.
@@ -93,10 +93,52 @@ const networkBans = banAll(NETWORK_MESSAGE, [
   "CallExpression[callee.name='require'][arguments.0.value=/^expo\\x2Ffetch$/]",
 ]);
 
+// Only src/components/ui/ draws with a UI library. React Native's View, ScrollView and FlatList
+// stay free. `import type` draws nothing, so it passes.
+const UI_MESSAGE = 'Build UI from our primitives in @/components/ui; only they import UI libraries.';
+const uiLibraries = '/^(react-native-paper|@expo\\x2Fvector-icons|react-native\\x2FLibraries)(\\x2F|$)/';
+const uiNames = '/^(Pressable|Button|TextInput|Modal|Text|Image|Switch|ActivityIndicator|Touchable\\w*)$/';
+
+/**
+ * The UI bans. `allowed` names what one file may still import: { 'module': ['ImportedName'] },
+ * where 'default' stands for the default import.
+ */
+function uiBans(allowed = {}) {
+  const exempt = Object.keys(allowed)
+    .map((source) => `:not([source.value='${source}'])`)
+    .join('');
+  const otherNames = Object.entries(allowed).flatMap(([source, names]) => {
+    const from = `ImportDeclaration[importKind!='type'][source.value='${source}']`;
+    const others = names.includes('default') ? [] : [`${from} > ImportDefaultSpecifier`];
+    return [
+      ...others,
+      `${from} > ImportNamespaceSpecifier`,
+      `${from} > ImportSpecifier[imported.name!=/^(${names.join('|')})$/][importKind!='type']`,
+    ];
+  });
+  return banAll(UI_MESSAGE, [
+    `ImportDeclaration[importKind!='type'][source.value=${uiLibraries}]${exempt}`,
+    ...otherNames,
+    `:matches(ExportNamedDeclaration, ExportAllDeclaration)[exportKind!='type'][source.value=${uiLibraries}]`,
+    `ImportExpression[source.value=${uiLibraries}]`,
+    `CallExpression[callee.name='require'][arguments.0.value=${uiLibraries}]`,
+    `TSExternalModuleReference > Literal[value=${uiLibraries}]`,
+    `ImportDeclaration[source.value='react-native'][importKind!='type'] > ImportSpecifier[imported.name=${uiNames}][importKind!='type']`,
+    "ImportDeclaration[source.value='react-native'][importKind!='type'] > ImportNamespaceSpecifier",
+    `ExportNamedDeclaration[source.value='react-native'] > ExportSpecifier[local.name=${uiNames}]`,
+    // Not the link ban's selector as written: of two equal selectors, only the last one reports.
+    "ExportAllDeclaration[source.value='react-native'][exportKind!='type']",
+    `MemberExpression[object.callee.name='require'][object.arguments.0.value='react-native'][property.name=${uiNames}]`,
+    `VariableDeclarator[init.callee.name='require'][init.arguments.0.value='react-native'] > ObjectPattern > Property[key.name=${uiNames}]`,
+    "ImportExpression[source.value='react-native']",
+    "TSExternalModuleReference > Literal[value='react-native']",
+  ]);
+}
+
 // Temporary: build variants (step 8) remove the one __DEV__ read, and this ban with it.
 const devFlagBans = banAll('Only src/config/build.ts reads __DEV__.', [
   "Identifier[name='__DEV__']",
   "Literal[value='__DEV__']",
 ]);
 
-module.exports = { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans };
+module.exports = { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans, uiBans };

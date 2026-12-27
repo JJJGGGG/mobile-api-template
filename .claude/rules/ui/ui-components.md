@@ -1,0 +1,74 @@
+---
+name: ui-components
+description: UI is built only from our primitives; the list of them and what may be used besides.
+paths:
+  - "apps/mobile/src/**/*.{ts,tsx}"
+---
+
+# UI components
+
+- **Decision:** Build UI only from our primitives in `@/components/ui`; never use a UI primitive that we didn't define (from react-native-paper, React Native or any other library) unless the user permits it, and never add a new primitive unless the user permits it. (user)
+  - **Why:** Tokens and accessibility are then decided in one place.
+  - **Implications:**
+    - If a primitive seems to be missing, stop and ask the user.
+    - Lint rejects `react-native-paper`, `@expo/vector-icons`, and React Native's `Pressable`, `Button`, `TextInput`, `Modal`, `Text`, `Image`, `Switch`, `ActivityIndicator` and `Touchable*` outside `src/components/ui/`.
+    - `src/app/_layout.tsx` and `src/theme/paper-theme.ts` may import only what they need to set up Paper.
+    - Lint doesn't see every UI element, such as `Animated.Text`; the rule covers it all the same. (Claude)
+    - What the section "What may be used besides" permits is not a finding.
+    - Apps may change the primitives.
+
+## The primitives
+
+In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`), with typed props, tokens only and a test.
+
+| Primitive | What it is |
+|---|---|
+| `AppText` | Text, with `variant` (type role) and `tone`. |
+| `Icon` | Only the names in `theme/icons.ts`; size and tone from tokens. |
+| `Pressable` | A tappable thing that doesn't look like a button; `accessibilityRole` `button` or `link` is required. |
+| `Button` | `primary`, `secondary`, `tertiary` or `destructive`; icon, loading, disabled, hint. |
+| `IconButton` | An icon alone, with a required `accessibilityLabel`; `selected`. |
+| `TextField` | Label, helper, error. |
+| `Select` | A field that opens a menu: `options`, `value`, `onChange`, helper, error. |
+| `Switch`, `Checkbox`, `Radio` | A labelled control, pressable as a whole row. |
+| `Spinner` | Indeterminate loading, with an `accessibilityLabel`. |
+| `ProgressBar` | Determinate with `progress`, indeterminate without. |
+| `Skeleton` | A pulsing placeholder; still while the system's reduce-motion setting is on. |
+| `Badge` | A count, or a dot; `accessibilityLabel` required. |
+| `Chip` | A short tag, selectable or not. |
+| `Image` | A bundled or on-device image, with required `alt`. |
+| `Card`, `Divider` | A surface, and a line. |
+| `Stack` | A column or row, with `gap` and `padding` from the space scale. |
+| `Dialog` | Title, message or children, and actions drawn as `Button`s. |
+
+The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost`, the field, control row and tone helpers) are internal to it, except that the root layout places `PortalHost`.
+
+## What may be used besides
+
+- **Decision:** `View`, `ScrollView` and `FlatList` are allowed outside `ui/`, `Stack` being preferred to `View`, and expo-router's `Link` is allowed only around our `Pressable` or `Button`. (user)
+  - **Why:** No primitive replaces scrolling and lists, and `Link` draws nothing of its own with `asChild`.
+  - **Implications:**
+    - Lint doesn't check what a `Link` wraps. (Claude)
+
+## Patterns and labels
+
+- **Decision:** The template has no patterns (list rows, banners, empty or error states) and no product components; each app builds its own on the primitives. (user)
+  - **Why:** A pattern depends on the product.
+- **Decision:** `Button` is built on Paper's `TouchableRipple`, so a label that doesn't fit wraps. (user)
+  - **Why:** Large system text and translations must not cut a button's label.
+  - **Implications:**
+    - `IconButton` has no label to wrap and stays Paper's.
+- **Decision:** Keep button and chip labels short. (user)
+  - **Why:** A long label wraps a button and cuts a chip.
+  - **Implications:**
+    - A chip's label may stay on one line, as Paper draws it.
+- **Decision:** `Select` draws its own rows inside Paper's `Menu`, so a long option label wraps. (Claude)
+  - **Why:** Paper's `Menu.Item` cuts a label to one line.
+- **Decision:** `Dialog` is Paper's `Dialog`. (user)
+  - **Why:** It is the maintained component for it.
+  - **Implications:**
+    - Its backdrop is labelled "Close modal" in English, because Paper's `Dialog` has no prop for that label. (Claude)
+- **Decision:** `Checkbox` and `Radio` use Paper's Android style on both platforms. (Claude)
+  - **Why:** Paper's iOS style draws nothing while unchecked.
+- **Decision:** `Image` takes only bundled and on-device files. (Claude)
+  - **Why:** Only `src/api/client.ts` reaches the network; remote images would be the user's decision.
