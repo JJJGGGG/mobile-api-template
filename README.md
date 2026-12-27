@@ -9,12 +9,13 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 - [Node.js](https://nodejs.org/), the version in `.nvmrc`, and npm.
 - [gitleaks](https://github.com/gitleaks/gitleaks), for the pre-commit hook (added in step 3); see [docs/security.md](docs/security.md).
 - [Docker](https://docs.docker.com/get-docker/), for local Postgres and the API (added in step 6).
+- [Claude Code](https://claude.com/claude-code) 2.1.295 or later, if you work with it: older versions don't block a call when the env hook fails to run.
 - [Android Studio](https://developer.android.com/studio), for the Android SDK and emulator.
 - Xcode, only for iOS.
 
 ## Commands
 
-`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. For now the only workspace is a stub whose scripts do nothing.
+`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. For now the only workspace is a stub whose scripts do nothing.
 
 TODO, filled in by later steps:
 

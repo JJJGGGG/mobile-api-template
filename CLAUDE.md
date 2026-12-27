@@ -13,7 +13,8 @@ Run from the root:
 - `npm install`: install every workspace.
 - `npm run lint`: lint every workspace that has a `lint` script.
 - `npm run typecheck`: type-check every workspace that has a `typecheck` script.
-- `npm test`: run the tests of every workspace that has a `test` script.
+- `npm test`: run the Claude Code hook tests, then the tests of every workspace that has a `test` script.
+- `npm run test:hooks`: run only the hook tests.
 
 A new workspace has `lint`, `typecheck` and `test` scripts.
 
@@ -23,9 +24,9 @@ A new workspace has `lint`, `typecheck` and `test` scripts.
 - `apps/api/`: the NestJS API (added in step 5).
 - `packages/contracts/`: zod schemas shared by the app and the API (a stub until step 4).
 - `docs/`: longer documentation (contributing, security).
-- `.claude/rules/`: project decisions, code style and security rules (added in step 2).
-- `.claude/agents/`: the reviewer agents (added in step 2).
-- `.claude/hooks/`: the lint and env-file hooks (added in step 2).
+- `.claude/rules/`: project decisions, code style, security and privacy rules.
+- `.claude/agents/`: the reviewer agents.
+- `.claude/hooks/`: the lint and env-file hooks, with their tests.
 
 ## Architecture <!-- adapt -->
 
@@ -44,23 +45,22 @@ Not skippable, for every commit:
 
 - `npm run lint`, `npm run typecheck` and `npm test` pass, with no new warnings in files you touched.
 - Every code commit: run the `clean-code-reviewer` agent and fix what it reports.
-- Every commit that touches any of the following: run the `security-reviewer` agent and fix what it reports. <!-- adapt: add the app's own sensitive areas -->
-  - auth and permissions (NestJS guards)
-  - code that logs request data
-  - environment variables and `.env.example`
-  - the handling of user content
-  - deep links and links from outside the app
-  - dependencies (`package.json`, `package-lock.json`)
-  - infrastructure, Docker files and `.github/`
-  - `CLAUDE.md` and Claude Code configuration: `.claude/`
-  - `.gitignore`, `.husky/` and the gitleaks config (`.gitleaks.toml`, `.gitleaksignore`)
+- Every commit that touches any of the following: run the `security-reviewer` agent and fix what it reports.
+  - `apps/**`, `packages/**`, `infra/**` and `scripts/**`
+  - `.github/**`, `.claude/**`, `.husky/**`, `.vscode/**` and every `CLAUDE.md`
+  - `.gitignore`, `.gitleaks.toml`, `.gitleaksignore` and every `.env.example`
+  - every `package.json` and lockfile, `.nvmrc`
+  - `Dockerfile*`, `docker-compose*`, `app.json` and `app.config.*`
+  - root configs: `*.config.*` (such as `eslint.config.*`) and `tsconfig*.json`
 
-The reviewer agents are added in step 2.
+  Except test files (`*.test.*`, `*.spec.*`, `__tests__/`) under `apps/`, `packages/` and `infra/`; everything in `.claude/` is always reviewed.
+
+<!-- adapt: add the app's own sensitive areas, here and in the agent -->
 
 ## Docs and decisions
 
 - `docs/` holds longer documentation (design rationale, plans).
-- Project decisions live in `.claude/rules/` (added in step 2).
+- Project decisions live in `.claude/rules/` and follow the format in `.claude/rules/recording-decisions.md`. Rules load automatically, always or by path.
 - In summaries, commits and docs, don't present your own choices as the user's decisions; mark them as yours.
 
 ## Working rules

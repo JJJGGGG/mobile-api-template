@@ -1,5 +1,7 @@
 # Security: handling secrets
 
+The rules themselves, and the accepted risks, are in `.claude/rules/security.md`.
+
 ## Where secrets live
 
 - **Local development:** a `.env` file copied from `.env.example`. It holds development values only, never a production credential. `.gitignore` keeps it out of commits.
@@ -12,7 +14,7 @@
 1. **`.gitignore`:** `.env`, `.env.*` except `.env.example`, `.envrc`, signing keys and certificates (`*.pem`, `*.key`, `*.p8`, `*.p12`, `*.jks`, `*.keystore`, `*.mobileprovision`), credentials files and local databases.
 2. **gitleaks pre-commit hook (added in step 3):** scans the staged changes before every commit and rejects the commit if it finds a secret.
 3. **gitleaks in CI (added in step 9):** scans the full git history, so it also catches commits that skipped the hook.
-4. **Claude Code guardrails (added in step 2):** a hook and deny rules in `.claude/settings.json` that keep Claude's tools away from env files and keys.
+4. **Claude Code guardrails:** the env-file hook and the `Read` and `Edit` deny rules in `.claude/settings.json`, which keep Claude's tools away from env files, keys and credentials. A script that opens a file itself gets past them.
 
 ## What skips them
 
