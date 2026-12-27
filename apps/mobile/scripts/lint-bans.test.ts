@@ -25,6 +25,8 @@ const SERVICE_DATA = /repositories passed in/;
 const REPOSITORY_ONLY = /only talks to the API client/;
 const NO_COMPONENTS = /does not import components/;
 const PRIMITIVES = /Build UI from our primitives/;
+const STACK = /Only _layout\.tsx files use/;
+const routerStack = "import { Stack } from 'expo-router';\nexport const used = Stack;";
 const appComponent = 'src/components/app/example.tsx';
 const layout = 'src/app/_layout.tsx';
 const paperTheme = 'src/theme/paper-theme.ts';
@@ -163,6 +165,14 @@ const rejected: Rejected[] = [
   ['React Native through import()', feature, "export const load = () => import('react-native');", PRIMITIVES],
   ['a React Native star re-export', ui.replace('components/ui', 'components/app'), "export * from 'react-native';", PRIMITIVES],
   ['a React Native star re-export, as a link too', feature, "export * from 'react-native';", LINK],
+  ['the router Stack in a route', route, routerStack, STACK],
+  ['the router Stack in a feature', feature, routerStack, STACK],
+  ['the router Stack in a primitive', ui, routerStack, STACK],
+  ['the router Stack from its own module', feature, imports('expo-router/stack'), STACK],
+  ['the router Stack through require', feature, "export const used = require('expo-router').Stack;", STACK],
+  ['a router Stack re-export', feature, "export { Stack } from 'expo-router';", STACK],
+  ['the router Stack destructured from require', feature, "export const { Stack } = require('expo-router');", STACK],
+  ['Paper in a nested layout', 'src/app/settings/_layout.tsx', fromPaper('Button'), PRIMITIVES],
   ['a file outside the architecture', 'src/misc/example.ts', 'export const one = 1;', /does not belong to any/],
   ['two components in a route file', 'src/app/example.tsx', 'const A = () => <View />;\nexport default function B() {\n  return <A />;\n}', /one React component/],
 ];
@@ -185,6 +195,9 @@ const allowed: Allowed[] = [
   ['a React Native type in a feature', feature, "import type { TextStyle, TextProps } from 'react-native';\nexport type Used = [TextStyle, TextProps];"],
   ['a Paper type in a feature', feature, "import type { MD3Theme } from 'react-native-paper';\nexport type Used = MD3Theme;"],
   ['a Paper type in the root layout', layout, "import type { MD3Theme } from 'react-native-paper';\nexport type Used = MD3Theme;"],
+  ['the router Stack in the root layout', layout, routerStack],
+  ['the router Stack in a nested layout', 'src/app/settings/_layout.tsx', routerStack],
+  ['the router Stack type', feature, "import { type Stack } from 'expo-router';\nexport type Used = typeof Stack;"],
   ['the provider in the root layout', layout, fromPaper('PaperProvider')],
   ['the theme functions in the Paper theme', paperTheme, fromPaper('configureFonts')],
   ['a feature through its index in a route', route, imports('@/features/health')],

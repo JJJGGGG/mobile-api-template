@@ -135,10 +135,22 @@ function uiBans(allowed = {}) {
   ]);
 }
 
+// expo-router's Stack is the navigator, which only layouts declare. Elsewhere, `Stack` is our
+// primitive.
+const stackSources = '/^expo-router\\x2F.*[Ss]tack/';
+const stackBans = banAll("Only _layout.tsx files use expo-router's Stack; lay out with @/components/ui/stack.", [
+  "ImportDeclaration[source.value='expo-router'][importKind!='type'] > ImportSpecifier[imported.name='Stack'][importKind!='type']",
+  "ExportNamedDeclaration[source.value='expo-router'] > ExportSpecifier[local.name='Stack']",
+  `:matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression)[source.value=${stackSources}]`,
+  `CallExpression[callee.name='require'][arguments.0.value=${stackSources}]`,
+  "MemberExpression[object.callee.name='require'][object.arguments.0.value='expo-router'][property.name='Stack']",
+  "VariableDeclarator[init.callee.name='require'][init.arguments.0.value='expo-router'] > ObjectPattern > Property[key.name='Stack']",
+]);
+
 // Temporary: build variants (step 8) remove the one __DEV__ read, and this ban with it.
 const devFlagBans = banAll('Only src/config/build.ts reads __DEV__.', [
   "Identifier[name='__DEV__']",
   "Literal[value='__DEV__']",
 ]);
 
-module.exports = { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans, uiBans };
+module.exports = { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, stackBans, tokenBans, uiBans };

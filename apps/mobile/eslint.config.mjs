@@ -6,7 +6,7 @@ import boundaries from 'eslint-plugin-boundaries';
 import base from '../../eslint.config.base.mjs';
 import lintBans from './scripts/lint-bans.js';
 
-const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans, uiBans } = lintBans;
+const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, stackBans, tokenBans, uiBans } = lintBans;
 
 // Which features each feature may import, through their index.ts or model.ts. Keep it one-way:
 // { orders: ['users'] } lets orders import users.
@@ -56,9 +56,11 @@ const noClientHook = {
 };
 const noTanstack = ban(['@tanstack/*'], 'Components get data through the feature hooks.');
 const CLIENT = 'src/api/client.ts';
-const restrictSyntax = (...selectors) => ({
+const restrictSyntaxInLayouts = (...selectors) => ({
   'no-restricted-syntax': ['error', ...selectors],
 });
+// Everywhere but in layouts, expo-router's Stack is banned too
+const restrictSyntax = (...selectors) => restrictSyntaxInLayouts(...stackBans, ...selectors);
 
 // Folders by type. First match wins, so specific paths come first.
 const elements = [
@@ -268,8 +270,12 @@ export default defineConfig(
     ),
   },
   {
+    files: ['src/app/**/_layout.tsx'],
+    rules: restrictSyntaxInLayouts(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans, ...uiBans()),
+  },
+  {
     files: ['src/app/_layout.tsx'],
-    rules: restrictSyntax(
+    rules: restrictSyntaxInLayouts(
       ...devFlagBans,
       ...linkingBans,
       ...networkBans,

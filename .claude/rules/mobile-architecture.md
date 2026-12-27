@@ -55,6 +55,12 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - A dependency is allowed only when `featureDependencies` in `eslint.config.mjs` lists it. (Claude)
     - If two features need each other, stop and ask: the shared part belongs in `domain/`, or they are one feature.
 
+- **Decision:** Only `_layout.tsx` files use expo-router's `Stack`. (user)
+  - **Why:** Layouts declare navigation, and elsewhere `Stack` is our layout primitive.
+  - **Implications:**
+    - A route sets its screen's options in its layout. (Claude)
+    - Lint enforces it. (Claude)
+
 - **Decision:** Route files in `src/app` declare one component, the default-exported screen or layout. (user)
   - **Why:** Routes stay composition only, and their pieces can be tested without the router.
   - **Implications:**
