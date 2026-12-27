@@ -58,6 +58,7 @@ const cases = [
   ['Grep', { pattern: 'FAKE', glob: '*.ts .env' }, BLOCKED],
   ['Grep', { pattern: 'FAKE', glob: 'prod.env,*.ts' }, BLOCKED],
   ['Grep', { pattern: 'FAKE', glob: '*.ts .env.foo *.md' }, BLOCKED],
+  ['Grep', { pattern: 'FAKE', glob: '{x,{prod,local}.env}' }, BLOCKED],
   ['Grep', { pattern: 'FAKE', glob: 'prod.*' }, BLOCKED],
   ['Grep', { pattern: 'FAKE', glob: 'local.*' }, BLOCKED],
   ['Grep', { pattern: 'FAKE', glob: '*.ts,.env' }, BLOCKED],

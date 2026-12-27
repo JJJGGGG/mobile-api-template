@@ -42,7 +42,7 @@ function findEnvReference(event) {
   if (typeof event !== 'object' || event === null) throw new TypeError('hook input is not an object');
   const toolInput = event.tool_input ?? {};
   // Glob's `pattern` is a path glob; Grep's `pattern` is a content regex and is not checked.
-  const paths = [toolInput.file_path, toolInput.notebook_path, toolInput.path, ...splitGlobs(toolInput.glob)];
+  const paths = [toolInput.file_path, toolInput.notebook_path, toolInput.path, toolInput.glob, ...splitGlobs(toolInput.glob)];
   if (event.tool_name === 'Glob') paths.push(toolInput.pattern);
 
   paths.push(...[toolInput.file_path, toolInput.notebook_path, toolInput.path].map((path) => linkTarget(path, event.cwd)));
