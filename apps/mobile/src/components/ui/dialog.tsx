@@ -11,8 +11,8 @@ type DialogProps = {
   title: string;
   message?: string;
   children?: ReactNode;
-  /** Drawn as our Buttons, in this order. */
-  actions: ButtonProps[];
+  /** Drawn as our Buttons, in this order. None opens a route, which would leave the dialog open. */
+  actions: Extract<ButtonProps, { onPress: () => void }>[];
   onDismiss: () => void;
 };
 

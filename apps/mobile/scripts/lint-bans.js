@@ -54,33 +54,41 @@ const linkingSources = '/^(expo-(linking|web-browser)|react-native\\x2FLibraries
 const appPath = '/^\\x2F(?!\\x2F)/';
 const navigation = "CallExpression[callee.object.name='router'][callee.property.name=/^(push|navigate|replace|dismissTo|prefetch)$/]";
 
-const linkingBans = [
-  ...banAll(LINK_MESSAGE, [
-    "ImportDeclaration[source.value='react-native'] > ImportSpecifier[imported.name='Linking']",
-    "ImportDeclaration[source.value='react-native'] > ImportNamespaceSpecifier",
-    "ExportNamedDeclaration[source.value='react-native'] > ExportSpecifier[local.name='Linking']",
-    "ExportAllDeclaration[source.value='react-native']",
-    `:matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression)[source.value=${linkingSources}]`,
-    `CallExpression[callee.name='require'][arguments.0.value=${linkingSources}]`,
-    `TSExternalModuleReference > Literal[value=${linkingSources}]`,
-    "MemberExpression[property.name='Linking']",
-    "MemberExpression[property.value='Linking']",
-    "ObjectPattern > Property[key.name='Linking']",
-    "ObjectPattern > Property[key.value='Linking']",
-    "JSXAttribute[name.name=/^dataDetectorTypes?$/]:not([value.value='none'])",
-    "Property[key.name=/^dataDetectorTypes?$/]:not([value.value='none'])",
-  ]),
-  // expo-router opens an external URL given as a route, so routes are literal app paths.
-  ...banAll(ROUTE_MESSAGE, [
-    "ImportSpecifier[imported.name='useRouter']",
-    // A namespace or star re-export would reach the router under another name
-    "ImportDeclaration[source.value='expo-router'] > ImportNamespaceSpecifier",
-    "ExportAllDeclaration[source.value='expo-router']",
-    "ImportSpecifier[imported.name='router'][local.name!='router']",
-    `${navigation}:not([arguments.0.value=${appPath}])`,
-    `JSXAttribute[name.name='href']:not([value.value=${appPath}])`,
-  ]),
-];
+const openingBans = banAll(LINK_MESSAGE, [
+  "ImportDeclaration[source.value='react-native'] > ImportSpecifier[imported.name='Linking']",
+  "ImportDeclaration[source.value='react-native'] > ImportNamespaceSpecifier",
+  "ExportNamedDeclaration[source.value='react-native'] > ExportSpecifier[local.name='Linking']",
+  "ExportAllDeclaration[source.value='react-native']",
+  `:matches(ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression)[source.value=${linkingSources}]`,
+  `CallExpression[callee.name='require'][arguments.0.value=${linkingSources}]`,
+  `TSExternalModuleReference > Literal[value=${linkingSources}]`,
+  "MemberExpression[property.name='Linking']",
+  "MemberExpression[property.value='Linking']",
+  "ObjectPattern > Property[key.name='Linking']",
+  "ObjectPattern > Property[key.value='Linking']",
+  "JSXAttribute[name.name=/^dataDetectorTypes?$/]:not([value.value='none'])",
+  "Property[key.name=/^dataDetectorTypes?$/]:not([value.value='none'])",
+]);
+
+// expo-router opens an external URL given as a route, so routes are literal app paths.
+const routerBans = banAll(ROUTE_MESSAGE, [
+  "ImportSpecifier[imported.name='useRouter']",
+  // A namespace or star re-export would reach the router under another name
+  "ImportDeclaration[source.value='expo-router'] > ImportNamespaceSpecifier",
+  "ExportAllDeclaration[source.value='expo-router']",
+  "ImportSpecifier[imported.name='router'][local.name!='router']",
+  `${navigation}:not([arguments.0.value=${appPath}])`,
+]);
+const linkingBans = [...openingBans, ...routerBans];
+
+// An href is literal where the route is chosen. The primitives only forward the href they receive,
+// so there a value passes, and a literal still has to be an app path.
+const hrefBans = banAll(ROUTE_MESSAGE, [`JSXAttribute[name.name='href']:not([value.value=${appPath}])`]);
+// A forwarder never builds a path, so a template string is rejected too.
+const forwardedHrefBans = banAll(ROUTE_MESSAGE, [
+  `JSXAttribute[name.name='href'] Literal:not([value=${appPath}])`,
+  "JSXAttribute[name.name='href'] TemplateLiteral",
+]);
 
 // src/api/client.ts is the only code that talks to the network.
 const NETWORK_MESSAGE = 'Only src/api/client.ts reaches the network.';
@@ -153,4 +161,17 @@ const devFlagBans = banAll('Only src/config/build.ts reads __DEV__.', [
   "Literal[value='__DEV__']",
 ]);
 
-module.exports = { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, stackBans, tokenBans, uiBans };
+module.exports = {
+  EXTERNAL_LINKS_WRAPPER,
+  colorBans,
+  devFlagBans,
+  forwardedHrefBans,
+  hrefBans,
+  linkingBans,
+  networkBans,
+  networkGlobals,
+  routerBans,
+  stackBans,
+  tokenBans,
+  uiBans,
+};

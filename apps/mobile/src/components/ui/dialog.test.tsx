@@ -27,6 +27,12 @@ describe('Dialog', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('takes no action that opens a route', () => {
+    // @ts-expect-error an href would leave the dialog open
+    const wrong = <Dialog visible title="Delete?" actions={[{ label: 'Open', href: '/' }]} onDismiss={jest.fn()} />;
+    expect(wrong).toBeTruthy();
+  });
+
   it('is dismissed by a press outside it', async () => {
     const onDismiss = jest.fn();
     await render(dialog(true, jest.fn(), onDismiss));

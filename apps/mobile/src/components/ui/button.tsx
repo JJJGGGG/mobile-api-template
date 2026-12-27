@@ -2,15 +2,14 @@ import { StyleSheet, View } from 'react-native';
 import { borderWidth, type ColorRoles, type IconName, radius, space, useTokens } from '@/theme';
 import { AppText } from './app-text';
 import { Icon } from './icon';
-import { Pressable } from './pressable';
+import { type PressAction, Pressable } from './pressable';
 import { Spinner } from './spinner';
 import type { Tone } from './tone';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
 
-export type ButtonProps = {
+export type ButtonProps = PressAction & {
   label: string;
-  onPress: () => void;
   variant?: ButtonVariant;
   icon?: IconName;
   disabled?: boolean;
@@ -39,19 +38,19 @@ function containerStyle(color: ColorRoles, variant: ButtonVariant, state: { pres
 }
 
 // Built on our Pressable and not on Paper's Button, which cuts a long label to one line.
-export function Button({ label, onPress, variant = 'primary', icon, disabled, loading, accessibilityHint }: ButtonProps) {
+export function Button({ label, variant = 'primary', icon, disabled, loading, accessibilityHint, ...action }: ButtonProps) {
   const { color } = useTokens();
   const inactive = Boolean(disabled || loading);
   const tone = inactive ? 'tertiary' : labelTones[variant];
 
   return (
     <Pressable
+      {...action}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: Boolean(loading) }}
       disabled={inactive}
-      onPress={onPress}
       style={({ pressed }) => [styles.base, containerStyle(color, variant, { pressed, inactive })]}>
       <View style={styles.content}>
         {loading ? (

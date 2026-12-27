@@ -6,7 +6,8 @@ import boundaries from 'eslint-plugin-boundaries';
 import base from '../../eslint.config.base.mjs';
 import lintBans from './scripts/lint-bans.js';
 
-const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, stackBans, tokenBans, uiBans } = lintBans;
+const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, forwardedHrefBans, hrefBans } = lintBans;
+const { linkingBans, networkBans, networkGlobals, routerBans, stackBans, tokenBans, uiBans } = lintBans;
 
 // Which features each feature may import, through their index.ts or model.ts. Keep it one-way:
 // { orders: ['users'] } lets orders import users.
@@ -255,10 +256,16 @@ export default defineConfig(
   { files: ['src/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans, ...uiBans()) },
   { files: ['src/theme/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...uiBans()) },
   // Components never hold literal style values; they live in src/theme/
-  { files: ['src/**/*.tsx'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans, ...uiBans()) },
+  {
+    files: ['src/**/*.tsx'],
+    rules: restrictSyntax(...devFlagBans, ...linkingBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
+  },
   // The primitives are where the UI libraries are imported
   { files: ['src/components/ui/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans) },
-  { files: ['src/components/ui/**/*.tsx'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans) },
+  {
+    files: ['src/components/ui/**/*.tsx'],
+    rules: restrictSyntax(...devFlagBans, ...linkingBans, ...forwardedHrefBans, ...networkBans, ...tokenBans),
+  },
   // The two files outside them that need a UI library, each limited to what it imports
   {
     files: ['src/theme/paper-theme.ts'],
@@ -271,19 +278,24 @@ export default defineConfig(
   },
   {
     files: ['src/app/**/_layout.tsx'],
-    rules: restrictSyntaxInLayouts(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans, ...uiBans()),
+    rules: restrictSyntaxInLayouts(...devFlagBans, ...linkingBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
   },
   {
     files: ['src/app/_layout.tsx'],
     rules: restrictSyntaxInLayouts(
       ...devFlagBans,
       ...linkingBans,
+      ...hrefBans,
       ...networkBans,
       ...tokenBans,
       ...uiBans({ 'react-native-paper': ['PaperProvider'], '@expo/vector-icons/MaterialCommunityIcons': ['default'] }),
     ),
   },
-  { files: [EXTERNAL_LINKS_WRAPPER], rules: restrictSyntax(...devFlagBans, ...networkBans, ...tokenBans, ...uiBans()) },
+  // The wrapper may open links, but its routes are chosen there like anywhere else
+  {
+    files: [EXTERNAL_LINKS_WRAPPER],
+    rules: restrictSyntax(...devFlagBans, ...routerBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
+  },
   { files: ['src/config/build.ts'], rules: restrictSyntax(...linkingBans, ...networkBans, ...colorBans, ...uiBans()) },
   { files: [CLIENT], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...colorBans, ...uiBans()) },
   { files: ['src/**/*.{ts,tsx}'], ignores: [CLIENT], rules: { 'no-restricted-globals': ['error', ...networkGlobals] } },

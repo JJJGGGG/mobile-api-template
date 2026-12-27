@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { renderRouter } from 'expo-router/testing-library';
+import { StyleSheet, Text } from 'react-native';
 import { colorSchemes } from '@/theme/colors';
 import { Button, type ButtonVariant } from './button';
 
@@ -66,6 +67,34 @@ describe('Button', () => {
     expect(screen.getByRole('button')).not.toHaveStyle({ backgroundColor });
     await fireEvent(screen.getByRole('button'), 'responderGrant', { nativeEvent: {}, persist: jest.fn() });
     expect(screen.getByRole('button')).toHaveStyle({ backgroundColor });
+  });
+
+  const openFrom = async (state: { disabled?: boolean; loading?: boolean }) => {
+    const Start = () => <Button label="Save" href="/" {...state} />;
+    await renderRouter({ index: () => <Text>Home</Text>, start: Start }, { initialUrl: '/start' });
+  };
+
+  it('opens its href, still announced and drawn as a button', async () => {
+    await openFrom({});
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveStyle({ backgroundColor: color.action.primary });
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Home')).toBeTruthy();
+  });
+
+  it.each([{ disabled: true }, { loading: true }])('does not open its href with %o', async (state) => {
+    await openFrom(state);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.queryByText('Home')).toBeNull();
+  });
+
+  it('takes exactly one of onPress and href', () => {
+    const wrong = [
+      // @ts-expect-error neither
+      <Button key="neither" label="Save" />,
+      // @ts-expect-error both
+      <Button key="both" label="Save" href="/" onPress={jest.fn()} />,
+    ];
+    expect(wrong).toHaveLength(2);
   });
 
   it.each([{ disabled: true }, { loading: true }])('ignores presses with %o', async (state) => {

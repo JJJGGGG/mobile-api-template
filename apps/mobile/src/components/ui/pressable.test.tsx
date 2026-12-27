@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 import { minTouchTarget } from '@/theme';
 import { Pressable } from './pressable';
@@ -26,6 +27,33 @@ describe('Pressable', () => {
       minWidth: minTouchTarget,
       alignItems: 'center',
     });
+  });
+
+  it('opens its href, keeping its role and its styles', async () => {
+    const Start = () => (
+      <Pressable accessibilityRole="button" href="/" style={() => ({ alignItems: 'flex-end' })}>
+        <Text>Open</Text>
+      </Pressable>
+    );
+    await renderRouter({ index: () => <Text>Home</Text>, start: Start }, { initialUrl: '/start' });
+    expect(screen.getByRole('button')).toHaveStyle({ alignItems: 'flex-end', minHeight: minTouchTarget });
+    await fireEvent.press(screen.getByRole('button'));
+    expect(screen.getByText('Home')).toBeTruthy();
+  });
+
+  it('takes exactly one of onPress and href', () => {
+    const child = <Text>Open</Text>;
+    const wrong = [
+      // @ts-expect-error neither
+      <Pressable key="neither" accessibilityRole="button">
+        {child}
+      </Pressable>,
+      // @ts-expect-error both
+      <Pressable key="both" accessibilityRole="button" href="/" onPress={jest.fn()}>
+        {child}
+      </Pressable>,
+    ];
+    expect(wrong).toHaveLength(2);
   });
 
   it('ignores presses while disabled', async () => {

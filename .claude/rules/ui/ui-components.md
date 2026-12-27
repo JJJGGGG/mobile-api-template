@@ -25,8 +25,8 @@ In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`),
 |---|---|
 | `AppText` | Text, with `variant` (type role) and `tone`. |
 | `Icon` | Only the names in `theme/icons.ts`; size and tone from tokens. |
-| `Pressable` | A tappable thing that doesn't look like a button; `accessibilityRole` `button` or `link` is required. |
-| `Button` | `primary`, `secondary`, `tertiary` or `destructive`; icon, loading, disabled, hint. |
+| `Pressable` | A tappable thing that doesn't look like a button; `accessibilityRole` `button` or `link` is required, and exactly one of `onPress` or `href`. |
+| `Button` | `primary`, `secondary`, `tertiary` or `destructive`; icon, loading, disabled, hint; exactly one of `onPress` or `href`. |
 | `IconButton` | An icon alone, with a required `accessibilityLabel`; `selected`. |
 | `TextField` | Label, helper, error. |
 | `Select` | A field that opens a menu: `options`, `value`, `onChange`, helper, error, disabled. |
@@ -45,10 +45,16 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
 
 ## What may be used besides
 
-- **Decision:** `View`, `ScrollView` and `FlatList` are allowed outside `ui/`, `Stack` being preferred to `View`, and expo-router's `Link` is allowed only around our `Pressable` or `Button`. (user)
-  - **Why:** No primitive replaces scrolling and lists, and `Link` draws nothing of its own with `asChild`.
+- **Decision:** `View`, `ScrollView` and `FlatList` are allowed outside `ui/`, `Stack` being preferred to `View`. (user)
+  - **Why:** No primitive replaces scrolling and lists.
+
+- **Decision:** A `Button` or `Pressable` that opens a route takes `href`, which it gives to expo-router's `Link` inside `ui/`. (user)
+  - **Why:** A button with no action still fails typecheck, and a link needs no empty `onPress`.
   - **Implications:**
-    - Lint doesn't check what a `Link` wraps. (Claude)
+    - `Link` is not used outside `ui/`; lint doesn't check it. (Claude)
+    - The caller passes a literal app path; the primitives only forward it, so the literal-routes rule applies to the caller (`mobile-architecture.md`). (user)
+    - `Button` with `href` is announced as a button, and `Pressable` as its `accessibilityRole` says. (Claude)
+    - `Dialog` actions take `onPress` only, because opening a route would leave the dialog open. (Claude)
 
 ## Patterns and labels
 

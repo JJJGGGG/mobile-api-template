@@ -85,6 +85,8 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
   - **Why:** User text never becomes a link, and the look changes in one place.
   - **Implications:**
     - `ExternalLink` opens only the addresses listed in its own file, chosen by key. (user)
+    - A route is literal where it is chosen: routes, features, `components/app/` and every other folder but `components/ui/`, whose primitives only forward the `href` they receive, as they are also the ones that import the UI libraries. (user)
+    - Inside `components/ui/`, lint still rejects a literal `href` that isn't an app path, and a `router` call with a non-literal one. (Claude)
     - `scripts/lint-bans.js` holds these bans; they catch accidents, not deliberate evasion.
     - Literal colors are checked in `.ts` and `.tsx` files, literal sizes and fonts only in `.tsx`, where plain numbers in logic don't trip them. (Claude)
 
