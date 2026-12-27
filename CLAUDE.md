@@ -69,6 +69,7 @@ Not skippable, for every commit:
 - Work in small steps, one concern per commit, on a branch created from main (a hotfix from release) and named as in `docs/contributing.md`.
 - Never push to main or release, never run `git push --force`, never change GitHub repository settings (propose them instead).
 - Never read, print or edit `.env` files or anything with real secrets. Use `.env.example` with placeholder values.
+- Prefer a maintained library over our own code whenever one covers the use case; write our own only when none does, and say why.
 - Ask me before adding any dependency that the task or approved plan doesn't name, and before changing a public interface.
 - If the same check fails 2 times in a row with the same error, stop and report what you tried. Don't loop.
 - Never deploy or run any command that creates or deletes cloud resources without my explicit OK in this session; show the planned diff first.
