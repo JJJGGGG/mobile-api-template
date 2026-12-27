@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Slot, ThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ConfigError } from '@/components/app/config-error';
+import { PortalHost } from '@/components/ui/portal-host';
 import { loadEnv } from '@/config/env';
 import { ApiClientProvider } from '@/hooks/api-client';
 import { QueryProvider } from '@/hooks/QueryProvider';
@@ -23,7 +24,9 @@ export default function RootLayout() {
           {env.ok ? (
             <QueryProvider>
               <ApiClientProvider baseUrl={env.env.apiUrl}>
-                <Slot />
+                <PortalHost>
+                  <Stack screenOptions={{ headerShown: false }} />
+                </PortalHost>
               </ApiClientProvider>
             </QueryProvider>
           ) : (

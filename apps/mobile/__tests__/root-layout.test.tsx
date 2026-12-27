@@ -7,9 +7,23 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 jest.mock('@/config/env', () => ({ loadEnv: () => mockLoadEnv() }));
 jest.mock('expo-router', () => {
   const { Text: MockText } = require('react-native');
+  const { Portal } = require('react-native-paper');
+  const { useApiClient } = require('@/hooks/api-client');
+  // Stands for the content of a dialog that a route opens: it reads one of the app's providers.
+  function MockDialogContent() {
+    useApiClient();
+    return <MockText>dialog</MockText>;
+  }
   return {
-    Slot: function MockSlot() {
-      return <MockText>routes</MockText>;
+    Stack: function MockStack() {
+      return (
+        <>
+          <MockText>routes</MockText>
+          <Portal>
+            <MockDialogContent />
+          </Portal>
+        </>
+      );
     },
     ThemeProvider: ({ children }: { children: unknown }) => children,
     DefaultTheme: { colors: {} },
@@ -30,5 +44,11 @@ describe('RootLayout', () => {
     await render(<RootLayout />);
     expect(screen.getByText('routes')).toBeTruthy();
     expect(screen.queryByText(messages.en.config.title)).toBeNull();
+  });
+
+  it('draws dialogs and menus inside the app providers', async () => {
+    mockLoadEnv.mockReturnValue({ ok: true, env: { apiUrl: 'http://api.test' } });
+    await render(<RootLayout />);
+    expect(screen.getByText('dialog')).toBeTruthy();
   });
 });
