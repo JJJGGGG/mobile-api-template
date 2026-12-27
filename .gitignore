@@ -4,6 +4,7 @@ node_modules/
 # build and test output
 dist/
 coverage/
+cdk.out/
 web-build/
 *.tsbuildinfo
 
@@ -58,3 +59,4 @@ apps/*/credentials/
 
 # personal Claude Code settings (shared ones are in .claude/settings.json)
 .claude/settings.local.json
+CLAUDE.local.md
