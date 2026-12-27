@@ -73,6 +73,6 @@ Not skippable, for every commit:
 - Ask me before adding any dependency that the task or approved plan doesn't name, and before changing a public interface.
 - If the same check fails 2 times in a row with the same error, stop and report what you tried. Don't loop.
 - Never deploy or run any command that creates or deletes cloud resources without my explicit OK in this session; show the planned diff first.
-- Build UI only from our primitives in @/components/ui. Never use a UI primitive that we didn't define (from react-native-paper, React Native or any other library) unless the user permits it. Never add a new primitive unless the user permits it. What is already permitted besides them is in `.claude/rules/ui/ui-components.md`.
+- Build UI only from our primitives in `@/components/ui`. Never use a UI primitive that we didn't define (from react-native-paper, React Native or any other library) unless the user permits it. Never add a new primitive unless the user permits it. What is already permitted besides them is in `.claude/rules/ui/ui-components.md`.
 - Before finishing: follow "Before finishing any change" above.
 - End with a summary: what you did, deviations from the plan and why, decisions you took (mark them as yours, not mine), and anything left for me to do by hand.

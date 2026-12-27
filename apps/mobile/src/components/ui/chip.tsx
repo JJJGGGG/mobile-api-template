@@ -17,7 +17,7 @@ type ChipProps = {
 export function Chip({ label, icon, selected, onPress, disabled }: ChipProps) {
   const shown = selected ? 'check' : icon;
   // Ours in both cases: Paper would keep a custom icon on a chosen chip, leaving only color to tell.
-  const glyph = shown ? () => <Icon name={shown} /> : undefined;
+  const glyph = shown ? () => <Icon name={shown} tone={disabled ? 'tertiary' : 'primary'} /> : undefined;
   const chip = (
     <PaperChip
       accessibilityLabel={label}

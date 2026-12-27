@@ -1,12 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { space } from '@/theme';
+import { colorSchemes } from '@/theme/colors';
 import { Chip } from './chip';
 
 // The icon as a text of its glyph name, so a test can see which one is drawn.
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
   const { Text } = require('react-native');
-  return function MockIcon({ name }: { name: string }) {
-    return <Text>{name}</Text>;
+  return function MockIcon({ name, ...props }: { name: string }) {
+    return <Text {...props}>{name}</Text>;
   };
 });
 
@@ -27,6 +28,11 @@ describe('Chip', () => {
     await render(<Chip label="Open" />);
     expect(screen.getByLabelText('Open')).not.toBeDisabled();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('dims its icon while disabled', async () => {
+    await render(<Chip label="Open" icon="info" onPress={jest.fn()} disabled />);
+    expect(glyph('information')?.props.color).toBe(colorSchemes.light.text.tertiary);
   });
 
   it('takes touches beyond its height', async () => {
