@@ -16,9 +16,9 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 
 `docker-compose.yml`, in the repo root, is for local work only. It reads the root `.env`; `npm run dev` and `db:migrate` read `apps/api/.env`, and the two must match (`README.md`).
 
-- `npm run dev:up` starts Postgres and runs the migrations; `npm run dev:reset` deletes the data first.
+- `npm run dev:up` starts Postgres; `npm run dev:reset` deletes the data first.
 - `npm run stack:up` also builds and runs the API image. `npm run dev:down` stops everything.
-- After `npm run db:generate`, apply the new migration with `npm run dev:up`.
+- Migrations run only on demand, with `npm run dev:migrate`: on a new or reset database, and after `npm run db:generate`.
 - Postgres is pinned by digest too: to bump it, run `docker buildx imagetools inspect postgres:17` and copy the `Digest` into `docker-compose.yml`. A new major needs the user's OK, and can't read the old volume.
 
 ## Docker

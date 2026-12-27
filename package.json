@@ -14,11 +14,12 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test:hooks && npm run test --workspaces --if-present",
     "test:hooks": "node --test '.claude/hooks/**/*.test.mjs'",
-    "dev:up": "docker compose up -d --wait postgres && docker compose run --rm --build migrate",
+    "dev:up": "docker compose up -d --wait postgres",
+    "dev:migrate": "docker compose run --rm --build migrate",
     "stack:up": "docker compose --profile stack up -d --build --wait",
-    "dev:down": "docker compose --profile stack down",
-    "dev:reset": "docker compose --profile stack down -v && npm run dev:up",
-    "dev:logs": "docker compose --profile stack logs -f",
+    "dev:down": "docker compose --profile \"*\" down",
+    "dev:reset": "docker compose --profile \"*\" down -v && npm run dev:up",
+    "dev:logs": "docker compose --profile \"*\" logs -f",
     "prepare": "husky"
   },
   "devDependencies": {

@@ -31,8 +31,10 @@ services:
       timeout: 3s
       retries: 30
 
-  # Applies the migrations and exits.
+  # Applies the migrations and exits. Its profile keeps every `up` from starting it: it runs only on
+  # demand (npm run dev:migrate).
   migrate:
+    profiles: [migrate]
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -52,8 +54,8 @@ services:
       - '127.0.0.1:${API_PORT:-3000}:3000'
     environment: *db-env
     depends_on:
-      migrate:
-        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
     healthcheck:
       # The image has no curl. Liveness, so a database outage doesn't mark the API unhealthy.
       test:

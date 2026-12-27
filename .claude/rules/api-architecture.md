@@ -70,11 +70,18 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Implications:**
     - The stage holds the API sources and dev dependencies, so it is never deployed.
 
-- **Decision:** `npm run dev:up` starts only Postgres and the migrations, and `npm run stack:up` also builds and starts the API. (user)
+- **Decision:** `npm run dev:up` starts only Postgres, and `npm run stack:up` also builds and starts the API. (user)
   - **Why:** Day-to-day work runs the API with `npm run dev`, which reloads on changes; the full stack is for a production-like check.
   - **Implications:**
     - `dev:down`, `dev:reset` and `dev:logs` cover both.
     - `dev:reset` drops the volume and then runs `dev:up`, so it doesn't restart the API container. (Claude)
+
+- **Decision:** Locally, migrations run only on demand, never as part of starting the stack. (user)
+  - **Why:** Migrating is a step the developer chooses.
+  - **Implications:**
+    - `npm run dev:migrate` (Docker) and `db:migrate` (on the machine) are the two commands that apply them.
+    - `dev:reset` leaves a database with no migrations applied. (user)
+    - The API can start before its migrations are applied, and `/health/ready` only checks the connection.
 
 ## Logging and errors
 

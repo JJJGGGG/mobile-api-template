@@ -22,14 +22,16 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 `docker-compose.yml` is for local work only, never a deployment.
 
 1. Copy `.env.example` to `.env`, in the repo root.
-2. `npm run dev:up` starts Postgres on `127.0.0.1:5432` and applies the migrations.
+2. `npm run dev:up` starts Postgres on `127.0.0.1:5432`.
+3. `npm run dev:migrate` applies the migrations. Starting the database or the stack never does.
 
 | Command | What it does |
 |---|---|
-| `npm run dev:up` | Starts Postgres and applies the migrations. Run it again after adding one. |
-| `npm run stack:up` | Builds and starts Postgres, the migrations and the API image on `127.0.0.1:3000`, for a production-like check. It takes the port of `npm run dev`. |
+| `npm run dev:up` | Starts Postgres. |
+| `npm run dev:migrate` | Applies the migrations, starting Postgres first if needed. Run it after adding one. |
+| `npm run stack:up` | Builds and starts Postgres and the API image on `127.0.0.1:3000`, for a production-like check. It takes the port of `npm run dev`. |
 | `npm run dev:down` | Stops and removes the containers. The data stays. |
-| `npm run dev:reset` | **Deletes the database**, then does `dev:up`. |
+| `npm run dev:reset` | **Deletes the database**, then does `dev:up`. The new database has no migrations applied. |
 | `npm run dev:logs` | Follows the logs of the running containers. |
 
 `.env` is for Docker Compose, and `apps/api/.env` for the API and `db:migrate` on your machine. Their `DB_NAME`, `DB_USER` and `DB_PASSWORD` must match, and `DB_PORT` in `apps/api/.env` must equal `POSTGRES_PORT` in `.env`.
