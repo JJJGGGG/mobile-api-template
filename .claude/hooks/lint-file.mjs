@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
-const CONFIG_NAMES = ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cjs', 'eslint.config.ts'];
+const CONFIG_NAMES = ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cjs', 'eslint.config.ts', 'eslint.config.mts', 'eslint.config.cts'];
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
@@ -15,8 +15,7 @@ const file = toRealPath(resolve(projectDir, readFilePath(input)));
 if (!/\.(c|m)?(t|j)sx?$/.test(file) || !isLintable(file)) process.exit(0);
 
 const ownerDir = findOwnerDir(file);
-// A workspace gets its own ESLint config when it gets code. Until then the root config
-// ignores its files anyway, so there is nothing to lint.
+// A workspace gets its own ESLint config when it gets code; until then there is nothing to lint.
 if (!CONFIG_NAMES.some((name) => existsSync(join(ownerDir, name)))) process.exit(0);
 
 try {

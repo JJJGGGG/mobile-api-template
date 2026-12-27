@@ -125,7 +125,7 @@ for (const extension of ['js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts']) 
   });
 }
 
-for (const config of ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cjs', 'eslint.config.ts']) {
+for (const config of ['eslint.config.mjs', 'eslint.config.js', 'eslint.config.cjs', 'eslint.config.ts', 'eslint.config.mts', 'eslint.config.cts']) {
   test(`lints a file of a workspace with ${config} from the workspace directory`, (t) => {
     const project = makeProject(t);
     const workspace = join(project.root, 'apps', 'web');
