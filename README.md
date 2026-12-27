@@ -15,7 +15,15 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 ## Commands
 
-`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. For now the only workspace is `packages/contracts`, the zod schemas that the API and the app will share.
+`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. The workspaces are `apps/api` and `packages/contracts`, the zod schemas that the API and the app share.
+
+## API
+
+1. Copy `apps/api/.env.example` to `apps/api/.env`.
+2. `npm run dev -w @myapp/api` serves it on port 3000, rebuilding on every change.
+3. `npm run build -w @myapp/api` bundles it into `apps/api/dist/main.mjs`.
+
+It starts without a database, and `GET /health/ready` answers 503 until it can reach one. Health probes and the architecture are in [apps/api/CLAUDE.md](apps/api/CLAUDE.md).
 
 ## Git hooks
 
@@ -30,7 +38,6 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 TODO, filled in by later steps:
 
-- API: run, test and build (step 5).
 - Local database and API with Docker Compose (step 6).
 - Mobile: start and build (step 7).
 - Build variants, end-to-end tests, coverage and mutation tests (step 8).
