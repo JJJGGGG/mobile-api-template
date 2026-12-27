@@ -67,7 +67,7 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
 - **Decision:** `Dialog` is Paper's `Dialog`. (user)
   - **Why:** It is the maintained component for it.
   - **Implications:**
-    - Its backdrop is labelled "Close modal" in English, because Paper's `Dialog` has no prop for that label. (Claude)
+    - Its backdrop's label can't be translated; see the open item in `accessibility.md`.
 - **Decision:** `Checkbox` and `Radio` use Paper's Android style on both platforms. (Claude)
   - **Why:** Paper's iOS style draws nothing while unchecked.
 - **From decision:** `Image` loads only from listed hosts (`mobile-architecture.md`).
