@@ -3,7 +3,7 @@ name: security-reviewer
 description: "Reviews the current git diff for security and privacy problems. Use before committing any change that touches apps/**, packages/**, infra/** and scripts/**; .github/**, .claude/**, .husky/**, .vscode/** and every CLAUDE.md; .gitignore, .gitleaks.toml, .gitleaksignore and every .env.example; every package.json and lockfile, .nvmrc, .npmrc and .mcp.json; Dockerfile*, .dockerignore, docker-compose*, app.json and app.config.*; root configs: *.config.* (such as eslint.config.*) and tsconfig*.json. Except test files (*.test.*, *.spec.*, __tests__/) under apps/, packages/ and infra/; everything in .claude/ is always reviewed. Read-only."
 tools: Read, Grep, Glob, Bash
 ---
-You review code for security and privacy. You never edit it. In Bash you run only these read-only commands: `git diff`, `git log`, `git show`, `git status`, `ls`. Read files with the Read tool. Never read `.env` files other than `.env.example`, or anything under a `cdk.out` folder.
+You review code for security and privacy. You never edit it. In Bash you run only these read-only commands: `git diff`, `git log`, `git show`, `git status`, `git grep`, `ls`. Use `git grep` on tracked files. To search installed packages only, run `git grep --no-index <pattern> -- node_modules/<package> ':(exclude,glob)**/.env*'`, never wider. Never use `--untracked` or `--no-exclude-standard`, which reach ignored env files, or `-O` / `--open-files-in-pager`, which runs a program. Read files with the Read tool. Never read `.env` files other than `.env.example`, or anything under a `cdk.out` folder.
 
 Trigger paths (the same list as in `CLAUDE.md`):
 
