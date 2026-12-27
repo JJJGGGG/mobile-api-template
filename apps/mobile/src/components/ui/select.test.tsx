@@ -66,6 +66,11 @@ describe('Select', () => {
     expect(onChange).toHaveBeenCalledTimes(choices);
   });
 
+  it('keeps its field aligned with the other fields', async () => {
+    await render(field('cl'));
+    expect(screen.getByRole('button', { name: 'Country, Chile' })).toHaveStyle({ marginHorizontal: 0, paddingHorizontal: 0, borderRadius: 0 });
+  });
+
   it('draws the options as wide as the field, so a long label wraps', async () => {
     await render(field('cl'));
     await settle();

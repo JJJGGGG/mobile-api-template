@@ -69,6 +69,8 @@ export function Button({ label, variant = 'primary', icon, disabled, loading, ac
 const styles = StyleSheet.create({
   base: {
     alignSelf: 'flex-start',
+    // The fill is the highlight, so a button takes no room outside itself, unlike a bare Pressable.
+    marginHorizontal: 0,
     paddingHorizontal: space[4],
     paddingVertical: space[2],
     borderRadius: radius.md,

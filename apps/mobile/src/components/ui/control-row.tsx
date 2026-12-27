@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 import { minTouchTarget, space } from '@/theme';
 import { AppText } from './app-text';
+import { pressArea } from './press-area';
 
 type ControlRowProps = {
   role: 'switch' | 'checkbox' | 'radio';
@@ -24,6 +25,8 @@ export function ControlRow({ role, label, checked, disabled, onPress, children }
       accessibilityState={{ checked, disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
+      // Clips the highlight to the rounded corners.
+      borderless
       style={styles.target}>
       <View style={styles.row}>
         <AppText tone={disabled ? 'tertiary' : 'primary'} style={styles.label}>
@@ -38,7 +41,7 @@ export function ControlRow({ role, label, checked, disabled, onPress, children }
 }
 
 const styles = StyleSheet.create({
-  target: { minHeight: minTouchTarget, justifyContent: 'center' },
+  target: { ...pressArea, minHeight: minTouchTarget, justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   label: { flex: 1 },
 });

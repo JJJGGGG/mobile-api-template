@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { type PressableStateCallbackType, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { TouchableRipple, type TouchableRippleProps } from 'react-native-paper';
 import { minTouchTarget } from '@/theme';
+import { pressArea } from './press-area';
 
 /** A literal path inside the app, also checked against the app's routes where they are typed. */
 export type AppPath = Href & `/${string}`;
@@ -53,6 +54,6 @@ export function Pressable({ style, children, href, ...rest }: PressableProps) {
 }
 
 const styles = StyleSheet.create({
-  content: { justifyContent: 'center' },
+  content: { ...pressArea, justifyContent: 'center' },
   target: { minHeight: minTouchTarget, minWidth: minTouchTarget },
 });

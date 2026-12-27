@@ -41,7 +41,7 @@ In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`),
 | `Stack` | A column or row, with `gap` and `padding` from the space scale. |
 | `Dialog` | Title, message or children, and actions drawn as `Button`s. |
 
-The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost`, the field, control row and tone helpers) are internal to it, except that the root layout places `PortalHost`.
+The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost`, the field, control row, press area and tone helpers) are internal to it, except that the root layout places `PortalHost`.
 
 ## What may be used besides
 
@@ -57,6 +57,13 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
     - `Dialog` actions take `onPress` only, because opening a route would leave the dialog open. (Claude)
 
 ## Patterns and labels
+
+- **Decision:** A press highlight reaches past the content on both sides, and the content doesn't move. (user: it must look production-ready; the way of doing it is Claude's)
+  - **Why:** A highlight flush against the text looks unfinished, and plain padding would break the alignment with the rest of the screen.
+  - **Implications:**
+    - `Pressable`, `Switch`, `Checkbox` and `Radio` do it; `Button` and `Select` draw their own box and don't.
+    - It is the `paddingHorizontal` and `marginHorizontal` of the area, so a caller's `padding` or `margin` shorthand doesn't replace them. (Claude)
+    - Content narrower than the touch target takes less room in a row than its touch area, so neighbours can overlap it; use `IconButton` for an icon alone. (Claude)
 
 - **Decision:** The template has no patterns (list rows, banners, empty or error states) and no product components; each app builds its own on the primitives. (user)
   - **Why:** A pattern depends on the product.

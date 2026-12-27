@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { minTouchTarget } from '@/theme';
+import { minTouchTarget, space } from '@/theme';
 import { Switch } from './switch';
 
 const control = () => screen.getByRole('switch', { name: 'Alerts' });
@@ -26,5 +26,10 @@ describe('Switch', () => {
     await fireEvent.press(control());
     expect(onChange).not.toHaveBeenCalled();
     expect(control()).toBeDisabled();
+  });
+
+  it('gives the highlight room beside its label without moving it', async () => {
+    await render(<Switch label="Alerts" value={false} onChange={jest.fn()} />);
+    expect(screen.getByRole('switch')).toHaveStyle({ paddingHorizontal: space[2], marginHorizontal: -space[2] });
   });
 });

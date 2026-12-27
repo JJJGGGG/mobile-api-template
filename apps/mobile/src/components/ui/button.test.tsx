@@ -42,6 +42,11 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toHaveStyle(style);
   });
 
+  it('takes no room outside its fill', async () => {
+    await render(<Button label="Save" onPress={jest.fn()} />);
+    expect(screen.getByRole('button')).toHaveStyle({ marginHorizontal: 0 });
+  });
+
   it('fills a disabled button, except the tertiary one', async () => {
     await render(<Button label="Save" onPress={jest.fn()} disabled />);
     expect(screen.getByRole('button')).toHaveStyle({ backgroundColor: color.surface.muted });

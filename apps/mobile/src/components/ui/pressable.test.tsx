@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Text } from 'react-native';
-import { minTouchTarget } from '@/theme';
+import { minTouchTarget, space } from '@/theme';
 import { Pressable } from './pressable';
 
 describe('Pressable', () => {
@@ -54,6 +54,15 @@ describe('Pressable', () => {
       </Pressable>,
     ];
     expect(wrong).toHaveLength(2);
+  });
+
+  it('gives the highlight room beside its content without moving it', async () => {
+    await render(
+      <Pressable accessibilityRole="button" onPress={jest.fn()}>
+        <Text>Open</Text>
+      </Pressable>,
+    );
+    expect(screen.getByRole('button')).toHaveStyle({ paddingHorizontal: space[2], marginHorizontal: -space[2] });
   });
 
   it('ignores presses while disabled', async () => {

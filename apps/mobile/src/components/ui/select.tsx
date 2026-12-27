@@ -38,7 +38,8 @@ function Anchor({ label, chosen, hint, invalid, disabled, onPress }: AnchorProps
       accessibilityLabel={chosen ? `${label}, ${chosen}` : label}
       accessibilityHint={hint}
       disabled={disabled}
-      onPress={onPress}>
+      onPress={onPress}
+      style={styles.anchor}>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <FieldInput
           label={label}
@@ -122,6 +123,9 @@ export function Select<Value extends string>({ label, options, value, onChange, 
 }
 
 const styles = StyleSheet.create({
+  // The field draws its own box, so it lines up with the other fields.
+  // Square, so the press area doesn't clip the corners of the field's outline.
+  anchor: { marginHorizontal: 0, paddingHorizontal: 0, borderRadius: 0 },
   target: { minHeight: minTouchTarget, justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[2] },
   label: { flexShrink: 1 },
