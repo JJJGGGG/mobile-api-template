@@ -18,25 +18,35 @@ type SelectProps<Value extends string> = {
   onChange: (value: Value) => void;
   helper?: string;
   error?: string;
+  disabled?: boolean;
 };
 
-type AnchorProps = { label: string; chosen: string; hint?: string; invalid: boolean; onPress: () => void };
+type AnchorProps = {
+  label: string;
+  chosen: string;
+  hint?: string;
+  invalid: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+};
 
 /** What opens the menu: it looks like a TextField and reads as one button. */
-function Anchor({ label, chosen, hint, invalid, onPress }: AnchorProps) {
+function Anchor({ label, chosen, hint, invalid, disabled, onPress }: AnchorProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={chosen ? `${label}, ${chosen}` : label}
       accessibilityHint={hint}
+      disabled={disabled}
       onPress={onPress}>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <FieldInput
           label={label}
           value={chosen}
           editable={false}
+          disabled={disabled}
           error={invalid}
-          right={<TextInput.Icon icon={() => <Icon name="expand" size="lg" tone="secondary" />} />}
+          right={<TextInput.Icon icon={() => <Icon name="expand" size="lg" tone={disabled ? 'tertiary' : 'secondary'} />} />}
         />
       </View>
     </Pressable>
@@ -64,9 +74,11 @@ function OptionRow({ label, selected, onPress }: OptionRowProps) {
   );
 }
 
-export function Select<Value extends string>({ label, options, value, onChange, helper, error }: SelectProps<Value>) {
+export function Select<Value extends string>({ label, options, value, onChange, helper, error, disabled }: SelectProps<Value>) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  // An open menu closes when the field is disabled, and stays closed once it is enabled again.
+  if (open && disabled) setOpen(false);
   const chosen = options.find((option) => option.value === value)?.label ?? '';
   const choose = (next: Value) => {
     setOpen(false);
@@ -80,7 +92,16 @@ export function Select<Value extends string>({ label, options, value, onChange, 
         onDismiss={() => setOpen(false)}
         anchorPosition="bottom"
         overlayAccessibilityLabel={t.ui.closeMenu}
-        anchor={<Anchor label={label} chosen={chosen} hint={error ?? helper} invalid={Boolean(error)} onPress={() => setOpen(true)} />}>
+        anchor={
+          <Anchor
+            label={label}
+            chosen={chosen}
+            hint={error ?? helper}
+            invalid={Boolean(error)}
+            disabled={disabled}
+            onPress={() => setOpen(true)}
+          />
+        }>
         {options.map((option) => (
           <OptionRow
             key={option.value}

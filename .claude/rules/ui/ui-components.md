@@ -29,7 +29,7 @@ In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`),
 | `Button` | `primary`, `secondary`, `tertiary` or `destructive`; icon, loading, disabled, hint. |
 | `IconButton` | An icon alone, with a required `accessibilityLabel`; `selected`. |
 | `TextField` | Label, helper, error. |
-| `Select` | A field that opens a menu: `options`, `value`, `onChange`, helper, error. |
+| `Select` | A field that opens a menu: `options`, `value`, `onChange`, helper, error, disabled. |
 | `Switch`, `Checkbox`, `Radio` | A labelled control, pressable as a whole row. |
 | `Spinner` | Indeterminate loading, with an `accessibilityLabel`. |
 | `ProgressBar` | Determinate with `progress`, indeterminate without. |

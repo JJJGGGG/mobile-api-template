@@ -10,9 +10,9 @@ const options = [
 type Value = (typeof options)[number]['value'];
 
 // The menu is drawn through Paper's portal.
-const field = (value: Value | undefined, onChange = jest.fn(), error?: string) => (
+const field = (value: Value | undefined, onChange = jest.fn(), error?: string, disabled?: boolean) => (
   <PaperProvider>
-    <Select label="Country" options={options} value={value} onChange={onChange} error={error} />
+    <Select label="Country" options={options} value={value} onChange={onChange} error={error} disabled={disabled} />
   </PaperProvider>
 );
 
@@ -64,6 +64,29 @@ describe('Select', () => {
     await settle();
     expect(screen.queryByText('Peru', { includeHiddenElements: true })).toBeNull();
     expect(onChange).toHaveBeenCalledTimes(choices);
+  });
+
+  it('does not open while disabled', async () => {
+    await render(field('cl', jest.fn(), undefined, true));
+    await settle();
+    await fireEvent.press(screen.getByRole('button', { name: 'Country, Chile' }));
+    await settle();
+    expect(screen.queryByText('Peru', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Country, Chile' })).toBeDisabled();
+  });
+
+  it('closes an open menu when it is disabled, also after it is enabled again', async () => {
+    const hidden = { includeHiddenElements: true };
+    await render(field('cl'));
+    await settle();
+    await fireEvent.press(screen.getByRole('button', { name: 'Country, Chile' }));
+    await settle();
+    await screen.rerender(field('cl', jest.fn(), undefined, true));
+    await settle();
+    expect(screen.queryByText('Peru', hidden)).toBeNull();
+    await screen.rerender(field('cl'));
+    await settle();
+    expect(screen.queryByText('Peru', hidden)).toBeNull();
   });
 
   it('shows its error, also as the hint of the button', async () => {
