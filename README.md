@@ -101,6 +101,7 @@ Every file to adapt ships as a placeholder version, never empty: change its cont
 - [ ] README: replace this one. No `LICENSE` file while the repository is private; say "All rights reserved".
 - [ ] `.env.example` values. For paid services, use development keys with a spending cap.
 - [ ] Links that may open the app from outside, in `apps/mobile/src/utils/links/incoming-link.ts`: only Home.
+- [ ] Android backup and device transfer are off (`android.allowBackup` and the `with-no-device-transfer` plugin in `apps/mobile/app.json`); an app whose users keep their data on a new phone changes both, their test, the Android backup check of the `security-reviewer` agent and the decision in `.claude/rules/security.md`.
 - [ ] Image hosts in `apps/mobile/src/config/image-hosts.ts`: empty, so no image is loaded from the network.
 - [ ] `CLAUDE.md` and `.claude/rules/project-decisions.md`.
 - [ ] Product checks of the `security-reviewer` agent.

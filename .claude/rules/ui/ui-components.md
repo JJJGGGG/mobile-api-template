@@ -52,9 +52,12 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
   - **Why:** A button with no action still fails typecheck, and a link needs no empty `onPress`.
   - **Implications:**
     - `Link` is not used outside `ui/`; lint doesn't check it. (Claude)
-    - The caller passes a literal app path; the primitives only forward it, so the literal-routes rule applies to the caller (`mobile-architecture.md`). (user)
     - `Button` with `href` is announced as a button, and `Pressable` as its `accessibilityRole` says. (Claude)
     - `Dialog` actions take `onPress` only, because opening a route would leave the dialog open. (Claude)
+
+- **From decision:** Links open only through `ExternalLink`, and routes are literal app paths (`mobile-architecture.md`).
+  - **Implications:**
+    - The caller of `href` passes the literal path; `ui/` only forwards it.
 
 ## Bottom sheets
 

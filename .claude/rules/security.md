@@ -77,6 +77,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 ## Open items
 
+- The block of outside links is not checked on iOS.
 - It is not checked on iOS that the app rejects a redirect; on Android it was (`mobile-architecture.md`).
 - iOS backup is not covered: iCloud and computer backups may include the app's data.
 - Not checked: recent Android 16 releases may add a `cross-platform-transfer` section to the extraction rules, for moving to iOS, which the plugin doesn't set.
