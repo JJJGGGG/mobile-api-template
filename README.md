@@ -15,7 +15,7 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 ## Commands
 
-`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. For now the only workspace is a stub whose scripts do nothing.
+`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. For now the only workspace is `packages/contracts`, the zod schemas that the API and the app will share.
 
 ## Git hooks
 

@@ -1,0 +1,6 @@
+{
+  // The source on its own: the test tools' type declarations bring in Node's globals, which
+  // would otherwise let a Node-only call in the source pass the type check.
+  "extends": "./tsconfig.json",
+  "exclude": ["src/**/*.test.ts", "src/**/*.spec.ts"]
+}
