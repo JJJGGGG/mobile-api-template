@@ -1,0 +1,74 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { PaperProvider } from 'react-native-paper';
+import { Select } from './select';
+
+const options = [
+  { value: 'cl', label: 'Chile' },
+  { value: 'pe', label: 'Peru' },
+] as const;
+
+type Value = (typeof options)[number]['value'];
+
+// The menu is drawn through Paper's portal.
+const field = (value: Value | undefined, onChange = jest.fn(), error?: string) => (
+  <PaperProvider>
+    <Select label="Country" options={options} value={value} onChange={onChange} error={error} />
+  </PaperProvider>
+);
+
+// A closed menu still runs its closing animation after mounting, which would close one opened at once.
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 500)));
+
+// The test renderer never applies the menu's fade-in, so its items still count as hidden.
+const item = (name: string) => screen.getByRole('menuitem', { name, includeHiddenElements: true });
+
+describe('Select', () => {
+  // Paper's menu opens only once it has measured a size, which the test renderer never reports.
+  beforeAll(() => {
+    const native = require('@react-native/jest-preset/jest/MockNativeMethods').default;
+    native.measureInWindow.mockImplementation((report: (x: number, y: number, width: number, height: number) => void) =>
+      report(0, 0, 200, 48),
+    );
+  });
+
+  it('is one button that says its label and what is chosen', async () => {
+    await render(field(undefined));
+    expect(screen.getByRole('button', { name: 'Country' })).toBeTruthy();
+    await screen.rerender(field('pe'));
+    expect(screen.getByRole('button', { name: 'Country, Peru' })).toBeTruthy();
+  });
+
+  it('opens the options, marking the chosen one, and reports the choice', async () => {
+    const onChange = jest.fn();
+    await render(field('cl', onChange));
+    expect(screen.queryByText('Peru')).toBeNull();
+    await settle();
+    await fireEvent.press(screen.getByRole('button', { name: 'Country, Chile' }));
+    await settle();
+    expect(item('Chile')).toBeSelected();
+    expect(item('Peru')).not.toBeSelected();
+    await fireEvent.press(item('Peru'));
+    expect(onChange).toHaveBeenCalledWith('pe');
+  });
+
+  it.each([
+    ['choosing an option', () => item('Peru'), 1],
+    ['dismissing it', () => screen.getByRole('button', { name: 'Close menu', includeHiddenElements: true }), 0],
+  ])('closes the menu after %s', async (_way, target, choices) => {
+    const onChange = jest.fn();
+    await render(field('cl', onChange));
+    await settle();
+    await fireEvent.press(screen.getByRole('button', { name: 'Country, Chile' }));
+    await settle();
+    await fireEvent.press(target());
+    await settle();
+    expect(screen.queryByText('Peru', { includeHiddenElements: true })).toBeNull();
+    expect(onChange).toHaveBeenCalledTimes(choices);
+  });
+
+  it('shows its error, also as the hint of the button', async () => {
+    await render(field(undefined, jest.fn(), 'Required'));
+    expect(screen.getByText('Required')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Country' }).props.accessibilityHint).toBe('Required');
+  });
+});

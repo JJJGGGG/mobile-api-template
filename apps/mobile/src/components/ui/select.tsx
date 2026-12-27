@@ -1,0 +1,101 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Menu, TextInput, TouchableRipple } from 'react-native-paper';
+import { useT } from '@/i18n';
+import { minTouchTarget, space } from '@/theme';
+import { AppText } from './app-text';
+import { Field, FieldInput } from './field';
+import { Icon } from './icon';
+import { Pressable } from './pressable';
+
+export type SelectOption<Value extends string> = { value: Value; label: string };
+
+type SelectProps<Value extends string> = {
+  label: string;
+  options: readonly SelectOption<Value>[];
+  /** Undefined while nothing is chosen. */
+  value: Value | undefined;
+  onChange: (value: Value) => void;
+  helper?: string;
+  error?: string;
+};
+
+type AnchorProps = { label: string; chosen: string; hint?: string; invalid: boolean; onPress: () => void };
+
+/** What opens the menu: it looks like a TextField and reads as one button. */
+function Anchor({ label, chosen, hint, invalid, onPress }: AnchorProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={chosen ? `${label}, ${chosen}` : label}
+      accessibilityHint={hint}
+      onPress={onPress}>
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <FieldInput
+          label={label}
+          value={chosen}
+          editable={false}
+          error={invalid}
+          right={<TextInput.Icon icon={() => <Icon name="expand" size="lg" tone="secondary" />} />}
+        />
+      </View>
+    </Pressable>
+  );
+}
+
+type OptionRowProps = { label: string; selected: boolean; onPress: () => void };
+
+// Not Paper's Menu.Item, which cuts a long label to one line.
+function OptionRow({ label, selected, onPress }: OptionRowProps) {
+  return (
+    <TouchableRipple
+      accessible
+      accessibilityRole="menuitem"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={styles.target}>
+      <View style={styles.row}>
+        <AppText style={styles.label}>{label}</AppText>
+        {/* A check, so the chosen option doesn't depend on color alone. */}
+        {selected && <Icon name="check" />}
+      </View>
+    </TouchableRipple>
+  );
+}
+
+export function Select<Value extends string>({ label, options, value, onChange, helper, error }: SelectProps<Value>) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const chosen = options.find((option) => option.value === value)?.label ?? '';
+  const choose = (next: Value) => {
+    setOpen(false);
+    onChange(next);
+  };
+
+  return (
+    <Field helper={helper} error={error}>
+      <Menu
+        visible={open}
+        onDismiss={() => setOpen(false)}
+        anchorPosition="bottom"
+        overlayAccessibilityLabel={t.ui.closeMenu}
+        anchor={<Anchor label={label} chosen={chosen} hint={error ?? helper} invalid={Boolean(error)} onPress={() => setOpen(true)} />}>
+        {options.map((option) => (
+          <OptionRow
+            key={option.value}
+            label={option.label}
+            selected={option.value === value}
+            onPress={() => choose(option.value)}
+          />
+        ))}
+      </Menu>
+    </Field>
+  );
+}
+
+const styles = StyleSheet.create({
+  target: { minHeight: minTouchTarget, justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[2] },
+  label: { flexShrink: 1 },
+});

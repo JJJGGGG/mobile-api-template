@@ -23,6 +23,9 @@ export const en = {
       contract: 'The server answered something unexpected.',
     },
   },
+  ui: {
+    closeMenu: 'Close menu',
+  },
   config: {
     title: 'Incorrect configuration',
     hint: 'Check EXPO_PUBLIC_API_URL in apps/mobile/.env and restart Metro with --clear.',
