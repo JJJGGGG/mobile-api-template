@@ -49,11 +49,11 @@ describe('Button', () => {
   });
 
   it('shows its icon, replaced by a busy spinner while loading', async () => {
-    await render(<Button label="Save" icon="check" onPress={jest.fn()} />);
-    expect(screen.getByText('check')).toBeTruthy();
+    await render(<Button label="Save" icon="expand" onPress={jest.fn()} />);
+    expect(screen.getByText('menu-down')).toBeTruthy();
     expect(screen.getByRole('button')).not.toBeBusy();
-    await screen.rerender(<Button label="Save" icon="check" onPress={jest.fn()} loading />);
-    expect(screen.queryByText('check')).toBeNull();
+    await screen.rerender(<Button label="Save" icon="expand" onPress={jest.fn()} loading />);
+    expect(screen.queryByText('menu-down')).toBeNull();
     expect(screen.getByRole('button')).toBeBusy();
     expect(JSON.stringify(screen.toJSON())).toContain('ActivityIndicator');
   });

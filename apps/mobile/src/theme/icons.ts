@@ -1,5 +1,21 @@
-// The icons that carry meaning are named in this file, adapted per app.
+// The icons of the app, named by what they mean, adapted per app. UI draws only these, through
+// the Icon, Button and IconButton primitives.
 import type MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
 
-export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+type Glyph = ComponentProps<typeof MaterialCommunityIcons>['name'];
+
+export const icons = {
+  // Status
+  success: 'check-circle',
+  error: 'alert-circle',
+  warning: 'alert',
+  info: 'information',
+  // Actions and affordances
+  check: 'check',
+  close: 'close',
+  expand: 'menu-down',
+  externalLink: 'open-in-new',
+} as const satisfies Record<string, Glyph>;
+
+export type IconName = keyof typeof icons;

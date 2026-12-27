@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { borderWidth, type ColorRoles, type IconName, iconSize, minTouchTarget, radius, space, useTokens } from '@/theme';
+import { borderWidth, type ColorRoles, type IconName, icons, iconSize, minTouchTarget, radius, space, useTokens } from '@/theme';
 import { AppText } from './app-text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
@@ -56,7 +56,7 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
         {loading ? (
           <ActivityIndicator size="small" color={foreground} />
         ) : (
-          icon && <MaterialCommunityIcons name={icon} size={iconSize.md} color={foreground} />
+          icon && <MaterialCommunityIcons name={icons[icon]} size={iconSize.md} color={foreground} />
         )}
         <AppText variant="label" style={[styles.label, { color: foreground }]}>
           {label}

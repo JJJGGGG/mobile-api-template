@@ -32,6 +32,14 @@ export const iconSize = {
   xl: 40,
 } as const;
 
+/** Widths and heights of placeholder blocks. */
+export const blockSize = {
+  sm: 16,
+  md: 40,
+  lg: 120,
+  full: '100%',
+} as const;
+
 /** Minimum touch target: 44pt on iOS, 48dp on Android. */
 export const minTouchTarget = Platform.OS === 'ios' ? 44 : 48;
 
