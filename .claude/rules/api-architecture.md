@@ -36,6 +36,12 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
 - **Decision:** The API depends on no cloud provider's packages or services. (user)
   - **Why:** An app made from the template chooses its own cloud.
 
+- **Decision:** `apps/api/Dockerfile`, built from the repo root, ships only the bundle on a plain Node image pinned by digest, as a numeric non-root user. (user)
+  - **Why:** It runs on any container platform, and a pinned image makes builds repeatable.
+  - **Implications:**
+    - Base-image security updates arrive only when someone bumps the digest.
+    - The root `.dockerignore` lists what enters the build context and keeps secrets out of it. (Claude)
+
 ## Database
 
 - **Decision:** The database is Postgres, reached with Drizzle over `pg`. (user)

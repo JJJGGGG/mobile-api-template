@@ -22,6 +22,7 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 1. Copy `apps/api/.env.example` to `apps/api/.env`.
 2. `npm run dev -w @myapp/api` serves it on port 3000, rebuilding on every change.
 3. `npm run build -w @myapp/api` bundles it into `apps/api/dist/main.mjs`.
+4. `docker build -f apps/api/Dockerfile -t myapp-api .` builds its image.
 
 It starts without a database, and `GET /health/ready` answers 503 until it can reach one. Health probes and the architecture are in [apps/api/CLAUDE.md](apps/api/CLAUDE.md).
 

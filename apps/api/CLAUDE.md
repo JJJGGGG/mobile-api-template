@@ -12,6 +12,17 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 - `npm run db:migrate`: applies the migrations to the database the `DB_*` variables name, from the environment or `apps/api/.env`. Both scripts name `drizzle-kit`'s path in the root `node_modules`, to run it with `--env-file-if-exists`.
 - `npm run dev`: rebuilds and restarts the server on every change. It reads `apps/api/.env`, copied from `.env.example`. The API starts without a database.
 
+## Docker
+
+From the repo root:
+
+- `docker build -f apps/api/Dockerfile -t myapp-api .`
+- `docker run --rm -p 127.0.0.1:3000:3000 --env-file apps/api/.env -e NODE_ENV=production myapp-api`. Inside the container `localhost` is the container itself, so `DB_HOST` must name a host it can reach; the API starts either way.
+
+The final image holds only the bundle, runs as user 10001 and sets `NODE_ENV=production`. A new workspace's `package.json` must be added to the Dockerfile, or `npm ci` fails.
+
+The base image is pinned by digest, so its security updates don't arrive on their own. To bump it, run `docker buildx imagetools inspect node:24-slim` and copy the `Digest` into both `FROM` lines.
+
 ## Migrations
 
 - They run from a development machine or CI, never from the image, and the API never runs them at startup. The image holds only the bundle.

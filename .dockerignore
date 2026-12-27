@@ -1,0 +1,34 @@
+# The build context of apps/api/Dockerfile. Everything is left out unless listed here.
+*
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!apps
+!packages
+
+**/node_modules
+**/dist
+**/coverage
+**/.expo
+
+# Secrets never go into the build context, at any depth. Keep in step with .gitignore.
+**/.env*
+**/*.env
+**/*.orig.*
+**/*.pem
+**/*.key
+**/*.p8
+**/*.p12
+**/*.jks
+**/*.keystore
+**/*.mobileprovision
+**/.aws
+# Scoped like .gitignore, so a source folder named `credentials` is still built.
+credentials
+apps/*/credentials
+**/credentials.json
+**/*-credentials.json
+**/*service-account*.json
+**/*.db
+**/*.db-*
+**/*.sqlite*
