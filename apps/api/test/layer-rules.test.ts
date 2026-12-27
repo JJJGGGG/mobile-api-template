@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest';
 async function ruleIds(filePath: string, code: string): Promise<(string | null)[]> {
   const eslint = new ESLint({ cwd: process.cwd() });
   const [result] = await eslint.lintText(code, { filePath });
+  // A file that failed to parse would report no rule, and every "allows" case would pass.
+  const broken = result?.messages.find((message) => message.fatal);
+  if (broken) throw new Error(broken.message);
   return (result?.messages ?? []).map((message) => message.ruleId).filter((id) => id?.includes('import') || id?.startsWith('boundaries'));
 }
 
@@ -19,6 +22,7 @@ describe('layer import rules', () => {
     ['a model importing Nest', `${health}.model.ts`, "import '@nestjs/common';"],
     ['a model importing its service', `${health}.model.ts`, "import './health.service';"],
     ['a model importing its repository', `${health}.model.ts`, "import './health.repository';"],
+    ['a model importing the fake', `${health}.model.ts`, "import './health.repository.fake';"],
     ['a tokens file importing the db folder', `${health}.tokens.ts`, "import '../../db';"],
     ['a repository importing pg', `${health}.repository.ts`, "import 'pg';"],
     ['a repository importing the db client file', `${health}.repository.ts`, "import '../../db/client';"],

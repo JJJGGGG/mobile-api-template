@@ -25,8 +25,9 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 
 ```
 src/main.ts              entry point
-src/app.ts, app.module.ts  createApp and AppModule
+src/app.ts, app.module.ts  createApp, configureApp and AppModule
 src/config/              zod env validation, APP_CONFIG, version
+src/common/              request logging and ids, errors and the exception filter
 src/db/                  client.ts (the only file that creates the pool), schema.ts, DbModule
 src/modules/<domain>/    model, repository (+ fake), service, controller, module, tokens, index
 test/                    e2e tests, the bundle smoke test, tests of the lint rules
@@ -38,6 +39,16 @@ scripts/                 esbuild bundle, build and dev scripts
 - Modules reach each other only through `index.ts`, and a dependency between modules must be listed in `eslint.config.mjs`.
 - Request and response shapes come from `@myapp/contracts`; add the schema there first.
 - Tests use the fake repository, never ORM mocks. A new module copies `src/modules/health`.
+
+## Logging, request ids and errors
+
+- Every request gets a new id, sent back in `X-Request-Id`, in every log line written during the request and in error bodies. An id sent by the client is ignored.
+- Never log bodies, headers, query strings or error messages. The serializers and `LOG_FIELDS` in `src/common/logging.ts` are allowlists: an unlisted field is dropped, so extend them deliberately.
+- An error is logged with its class and stack frames only. A message you write yourself is kept, so never build one from request or database data.
+- A successful `GET /health/live` is not logged; its failures and every other request are.
+- Don't put a secret or personal data in a route path: paths are logged.
+- Errors leave as the `ErrorResponse` contract. Throw Nest `HttpException`s; don't build error bodies by hand.
+- HTTP setup goes in `configureApp`, which `createApp` and the e2e tests share.
 
 ## Environment
 

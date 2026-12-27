@@ -3,10 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { DbModule, logClientError } from './db.module';
 
 describe('logClientError', () => {
-  it("logs the error's name and never its message", () => {
+  it('hands the error itself to the logger, which leaves its message out', () => {
     const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
-    logClientError(new TypeError('secret row value'));
-    expect(log).toHaveBeenCalledWith('Database client error: TypeError');
+    const error = new TypeError('secret row value');
+    logClientError(error);
+    expect(log).toHaveBeenCalledWith(error);
     log.mockRestore();
   });
 });

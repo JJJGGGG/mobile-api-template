@@ -14,6 +14,7 @@ export interface DbConfig {
 export interface AppConfig {
   nodeEnv: 'development' | 'test' | 'production';
   port: number;
+  logLevel: 'debug' | 'info' | 'warn' | 'error';
   db: DbConfig;
 }
 
@@ -23,6 +24,7 @@ const required = z.string().min(1);
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']),
   PORT: port.default(3000),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   DB_HOST: required,
   DB_PORT: port.default(5432),
   DB_NAME: required,
@@ -49,6 +51,7 @@ export function loadEnv(env: Record<string, string | undefined>): AppConfig {
   return {
     nodeEnv: values.NODE_ENV,
     port: values.PORT,
+    logLevel: values.LOG_LEVEL,
     db: {
       host: values.DB_HOST,
       port: values.DB_PORT,

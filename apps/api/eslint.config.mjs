@@ -98,7 +98,7 @@ export default defineConfig(
       noDbFolder,
       // Listed one by one: these patterns don't expand braces.
       ban(
-        ['@nestjs/*', 'express', './*.controller', './*.service', './*.repository', './*.module', './*.tokens'],
+        ['@nestjs/*', 'express', './*.controller', './*.service', './*.repository', './*.repository.fake', './*.module', './*.tokens'],
         'A model is pure: types and functions only.',
       ),
     ),

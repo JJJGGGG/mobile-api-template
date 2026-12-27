@@ -15,6 +15,7 @@ describe('loadEnv', () => {
     expect(loadEnv(valid)).toEqual({
       nodeEnv: 'test',
       port: 3000,
+      logLevel: 'info',
       db: { host: 'localhost', port: 5432, name: 'app', user: 'app', password: 'change-me', ssl: false },
     });
   });
@@ -30,6 +31,7 @@ describe('loadEnv', () => {
   it.each([
     ['NODE_ENV', 'staging'],
     ['PORT', '0'],
+    ['LOG_LEVEL', 'verbose'],
     ['DB_PORT', 'abc'],
     ['DB_SSL', 'yes'],
     ['DB_PASSWORD', ''],

@@ -3,9 +3,10 @@ import { APP_CONFIG, type AppConfig } from '../config/env';
 import { createDbClient, type DbClient } from './client';
 import { DB, DB_CLIENT } from './tokens';
 
-// Only the error's name is logged: a pg error message can carry connection details or row values.
+// The logger records the error's class and frames, never its message, which in pg can carry
+// connection details or row values.
 export function logClientError(error: Error): void {
-  new Logger('Db').error(`Database client error: ${error.name}`);
+  new Logger('Db').error(error);
 }
 
 @Module({

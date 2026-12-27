@@ -5,6 +5,8 @@ import { context } from 'esbuild';
 import { bundleOptions } from './bundle.mjs';
 
 let server;
+// Set once a signal arrives, so a rebuild still in flight starts no new server.
+let shuttingDown = false;
 
 // Resolves once the child has exited, so the next server can bind the same port.
 function stop(child) {
@@ -21,6 +23,7 @@ const restartServer = {
     build.onEnd(async (result) => {
       if (result.errors.length > 0) return;
       await stop(server);
+      if (shuttingDown) return;
       server = spawn(
         process.execPath,
         ['--env-file=.env', '--enable-source-maps', 'dist/main.mjs'],
@@ -38,6 +41,7 @@ await watcher.watch();
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, async () => {
+    shuttingDown = true;
     await stop(server);
     await watcher.dispose();
     process.exit(0);
