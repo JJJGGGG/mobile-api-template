@@ -12,11 +12,24 @@ afterEach(() => {
 const up = { status: 200, body: { status: 'ok', version: '1.2.3' } };
 const renderCard = () => render(<LiveStatusCard />, { wrapper: WithApi });
 
+/** Keeps the next request unanswered until the returned function is called. */
+function holdNextAnswer(fetchStub: ReturnType<typeof stubApi>) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const answer = fetchStub.getMockImplementation()!;
+  fetchStub.mockImplementationOnce((url) => held.then(() => answer(url)));
+  return () => release();
+}
+
 describe('LiveStatusCard', () => {
   it('shows a loading state, then the status and server version', async () => {
-    stubApi({ '/health/live': up });
+    const release = holdNextAnswer(stubApi({ '/health/live': up }));
     await renderCard();
     expect(screen.getByText(t.checking)).toBeTruthy();
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(screen.getByTestId('skeleton', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.again })).toBeDisabled();
+    release();
     await waitFor(() => expect(screen.getByText(t.live.status.ok)).toBeTruthy());
     expect(screen.getByText(`${t.version}: 1.2.3`)).toBeTruthy();
     expect(screen.queryByText(t.checking)).toBeNull();
@@ -38,13 +51,25 @@ describe('LiveStatusCard', () => {
     await renderCard();
     await waitFor(() => expect(screen.getByText(t.problem.network)).toBeTruthy());
     replies['/health/live'] = up; // the API comes back
-    let release = () => {};
-    const held = new Promise<void>((resolve) => (release = resolve));
-    const answer = fetchStub.getMockImplementation()!;
-    fetchStub.mockImplementationOnce((url) => held.then(() => answer(url)));
+    const release = holdNextAnswer(fetchStub);
     await fireEvent.press(screen.getByRole('button', { name: t.again }));
-    await waitFor(() => expect(screen.getByRole('button', { name: t.again })).toBeBusy());
+    await waitFor(() => expect(screen.getByRole('button', { name: t.again })).toBeDisabled());
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
     release();
     await waitFor(() => expect(screen.getByText(t.live.status.ok)).toBeTruthy());
+  });
+
+  it('keeps the status while checking it again, and spins only its button', async () => {
+    const fetchStub = stubApi({ '/health/live': up });
+    await renderCard();
+    await waitFor(() => expect(screen.getByText(t.live.status.ok)).toBeTruthy());
+    const release = holdNextAnswer(fetchStub);
+    await fireEvent.press(screen.getByRole('button', { name: t.again }));
+    await waitFor(() => expect(screen.getByRole('button', { name: t.again })).toBeBusy());
+    expect(screen.getByText(t.live.status.ok)).toBeTruthy();
+    expect(screen.queryByText(t.checking)).toBeNull();
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    release();
+    await waitFor(() => expect(screen.getByRole('button', { name: t.again })).not.toBeBusy());
   });
 });
