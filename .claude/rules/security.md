@@ -41,7 +41,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
   - **Implications:**
     - A shell command can still read env and key files when it opens them itself, such as a Python or Node script, or a `grep -r` over a folder.
     - The env hook sees only a tool's arguments, so a Grep or Glob over a whole directory depends on the tool skipping hidden and gitignored files.
-    - Glob patterns are blocked by the hook only when a path segment starts with `.env`, so a pattern like `.e*` may list env file names, but not their contents.
+    - Glob patterns are blocked by the hook only when a path segment starts or ends with `.env`, so a pattern like `.e*` may list env file names, but not their contents.
     - The signing-key and credentials-file deny rules (`**/*.pem` and the rest) cover only the repo; `~/.ssh` and the cloud CLI folders have their own rules.
     - A Claude Code older than 2.1.295 does not support `onFailure`, so there a hook that fails to run lets the call through, and only the deny rules remain.
     - The reviewer agents' read-only command list is an instruction only, because the agent `tools:` frontmatter can't restrict Bash commands.
@@ -51,4 +51,4 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 ## Open items
 
-None.
+- The env hook tests a Grep `glob` against a fixed list of env file names, so a glob such as `secrets.*` passes it even though it matches `secrets.env`; whether the deny rules still exclude that file from the search has not been verified. Not fixed and not accepted yet.
