@@ -49,7 +49,7 @@ Not skippable, for every commit:
   - `apps/**`, `packages/**`, `infra/**` and `scripts/**`
   - `.github/**`, `.claude/**`, `.husky/**`, `.vscode/**` and every `CLAUDE.md`
   - `.gitignore`, `.gitleaks.toml`, `.gitleaksignore` and every `.env.example`
-  - every `package.json` and lockfile, `.nvmrc`
+  - every `package.json` and lockfile, `.nvmrc`, `.npmrc` and `.mcp.json`
   - `Dockerfile*`, `docker-compose*`, `app.json` and `app.config.*`
   - root configs: `*.config.*` (such as `eslint.config.*`) and `tsconfig*.json`
 

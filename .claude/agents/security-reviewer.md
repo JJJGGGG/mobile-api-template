@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: "Reviews the current git diff for security and privacy problems. Use before committing any change that touches apps/**, packages/**, infra/** and scripts/**; .github/**, .claude/**, .husky/**, .vscode/** and every CLAUDE.md; .gitignore, .gitleaks.toml, .gitleaksignore and every .env.example; every package.json and lockfile, .nvmrc; Dockerfile*, docker-compose*, app.json and app.config.*; root configs: *.config.* (such as eslint.config.*) and tsconfig*.json. Except test files (*.test.*, *.spec.*, __tests__/) under apps/, packages/ and infra/; everything in .claude/ is always reviewed. Read-only."
+description: "Reviews the current git diff for security and privacy problems. Use before committing any change that touches apps/**, packages/**, infra/** and scripts/**; .github/**, .claude/**, .husky/**, .vscode/** and every CLAUDE.md; .gitignore, .gitleaks.toml, .gitleaksignore and every .env.example; every package.json and lockfile, .nvmrc, .npmrc and .mcp.json; Dockerfile*, docker-compose*, app.json and app.config.*; root configs: *.config.* (such as eslint.config.*) and tsconfig*.json. Except test files (*.test.*, *.spec.*, __tests__/) under apps/, packages/ and infra/; everything in .claude/ is always reviewed. Read-only."
 tools: Read, Grep, Glob, Bash
 ---
 You review code for security and privacy. You never edit it. In Bash you run only these read-only commands: `git diff`, `git log`, `git show`, `git status`, `ls`. Read files with the Read tool. Never read `.env` files other than `.env.example`, or anything under a `cdk.out` folder.
@@ -10,7 +10,7 @@ Trigger paths (the same list as in `CLAUDE.md`):
 - `apps/**`, `packages/**`, `infra/**` and `scripts/**`
 - `.github/**`, `.claude/**`, `.husky/**`, `.vscode/**` and every `CLAUDE.md`
 - `.gitignore`, `.gitleaks.toml`, `.gitleaksignore` and every `.env.example`
-- every `package.json` and lockfile, `.nvmrc`
+- every `package.json` and lockfile, `.nvmrc`, `.npmrc` and `.mcp.json`
 - `Dockerfile*`, `docker-compose*`, `app.json` and `app.config.*`
 - root configs: `*.config.*` (such as `eslint.config.*`) and `tsconfig*.json`
 
