@@ -62,8 +62,13 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Implications:**
     - The limit applies to every query; a slower one needs its own decision.
 
-- **Decision:** Migrations run from a development machine or CI, never from the image; a machine migrates only local or development databases, and CI migrates deployed ones. (user)
-  - **Why:** The image holds only the bundle, and production credentials don't belong on a development machine.
+- **Decision:** Migrations run from a development machine or CI, never from the production image; a machine migrates only local or development databases, and CI migrates deployed ones. (user)
+  - **Why:** The production image holds only the bundle, and production credentials don't belong on a development machine.
+
+- **Decision:** Locally, Docker Compose migrates with the `migrate` stage of `apps/api/Dockerfile`, which starts from a dependencies-only stage. (user)
+  - **Why:** It needs no bundle, and the production image stays the same.
+  - **Implications:**
+    - The stage holds the API sources and dev dependencies, so it is never deployed.
 
 ## Logging and errors
 

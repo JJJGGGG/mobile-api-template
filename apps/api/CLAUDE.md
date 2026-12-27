@@ -21,11 +21,11 @@ From the repo root:
 
 The final image holds only the bundle, runs as user 10001 and sets `NODE_ENV=production`. A new workspace's `package.json` must be added to the Dockerfile, or `npm ci` fails.
 
-The base image is pinned by digest, so its security updates don't arrive on their own. To bump it, run `docker buildx imagetools inspect node:24-slim` and copy the `Digest` into both `FROM` lines.
+The base image is pinned by digest, so its security updates don't arrive on their own. To bump it, run `docker buildx imagetools inspect node:24-slim` and copy the `Digest` into both `FROM` lines that name the image.
 
 ## Migrations
 
-- They run from a development machine or CI, never from the image, and the API never runs them at startup. The image holds only the bundle.
+- They run from a development machine or CI, never from the production image, and the API never runs them at startup. That image holds only the bundle; the `migrate` stage of the Dockerfile is for the local database.
 - From your machine, migrate only local or development databases. CI migrates deployed ones, with the password from its secret store: a deployed database's credentials don't belong on a development machine (`.claude/rules/security.md`).
 
 ## Health checks
