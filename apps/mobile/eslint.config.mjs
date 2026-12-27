@@ -66,6 +66,7 @@ const elements = [
   { type: 'feature', pattern: 'src/features/*', capture: ['feature'] },
   { type: 'domain', pattern: 'src/domain' },
   { type: 'ui', pattern: 'src/components/ui' },
+  { type: 'app-ui', pattern: 'src/components/app' },
   { type: 'providers', pattern: 'src/hooks' },
   { type: 'api', pattern: 'src/api' },
   { type: 'utils', pattern: 'src/utils' },
@@ -75,16 +76,16 @@ const elements = [
 ];
 
 const ofType = (...types) => types.map((t) => ({ element: { type: t } }));
-// i18n is allowed wherever support is
+// i18n is allowed wherever support is, except in app components, which take translated text as props
 const supportTypes = ['support', 'i18n'];
-const sharedForFeatures = ofType('api', 'ui', 'providers', 'utils', ...supportTypes);
+const sharedForFeatures = ofType('api', 'ui', 'app-ui', 'providers', 'utils', ...supportTypes);
 const policy = (from, allow) => ({ from, allow: { to: allow } });
 
 // Who may import whom. Anything not listed is an error.
 const policies = [
   // domain/ is the shared kernel: every element may import it
   policy(ofType(...new Set(elements.map((e) => e.type))), ofType('domain')),
-  policy(ofType('app'), ofType('feature', 'ui', 'providers', 'utils', ...supportTypes)),
+  policy(ofType('app'), ofType('feature', 'ui', 'app-ui', 'providers', 'utils', ...supportTypes)),
   policy(ofType('feature'), sharedForFeatures),
   ...Object.entries(featureDependencies).map(([feature, dependencies]) =>
     policy(
@@ -93,6 +94,7 @@ const policies = [
     ),
   ),
   policy(ofType('ui'), ofType(...supportTypes)),
+  policy(ofType('app-ui'), ofType('ui', 'support')),
   policy(ofType('providers'), ofType('api', ...supportTypes, 'utils')),
   policy(ofType('api'), ofType(...supportTypes, 'utils')),
   policy(ofType('utils'), ofType(...supportTypes)),

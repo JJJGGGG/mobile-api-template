@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
+import { AppText } from '@/components/ui/app-text';
 import { space } from '@/theme';
-import { AppText } from './app-text';
 import { Screen } from './screen';
 
 type ConfigErrorProps = {

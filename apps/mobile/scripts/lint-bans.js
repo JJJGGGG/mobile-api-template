@@ -3,7 +3,7 @@
 // They catch accidents, not deliberate evasion: a value held in a variable passes.
 
 // The one component allowed to open anything outside the app.
-const EXTERNAL_LINKS_WRAPPER = 'src/components/ui/external-link.tsx';
+const EXTERNAL_LINKS_WRAPPER = 'src/components/app/external-link.tsx';
 
 const COLOR_MESSAGE = 'Use a color role from useTokens(); colors live only in src/theme/.';
 const SIZE_MESSAGE = 'Use a token from @/theme; sizes live only in src/theme/.';

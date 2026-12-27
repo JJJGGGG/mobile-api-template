@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Slot, ThemeProvider } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ConfigError } from '@/components/ui/config-error';
+import { ConfigError } from '@/components/app/config-error';
 import { loadEnv } from '@/config/env';
 import { ApiClientProvider } from '@/hooks/api-client';
 import { QueryProvider } from '@/hooks/QueryProvider';

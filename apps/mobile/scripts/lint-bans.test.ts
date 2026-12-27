@@ -124,6 +124,8 @@ const rejected: Rejected[] = [
   ['a shared component importing a feature', ui, imports('@/features/health'), /no policy allowing/],
   ['a feature importing an unlisted feature', 'src/features/other/service.ts', imports('@/features/health'), /no policy allowing/],
   ['the API layer importing a component', 'src/api/example.ts', imports('@/components/ui/button'), /no policy allowing/],
+  ['a primitive importing an app component', ui, imports('@/components/app/screen'), /no policy allowing/],
+  ['an app component importing a feature', 'src/components/app/example.tsx', imports('@/features/health'), /no policy allowing/],
   ['a file outside the architecture', 'src/misc/example.ts', 'export const one = 1;', /does not belong to any/],
   ['two components in a route file', 'src/app/example.tsx', 'const A = () => <View />;\nexport default function B() {\n  return <A />;\n}', /one React component/],
 ];
@@ -139,6 +141,7 @@ const allowed: Allowed[] = [
   ['Linking in the wrapper', EXTERNAL_LINKS_WRAPPER, linking],
   ['Linking in a test', 'src/components/ui/example.test.tsx', linking],
   ['__DEV__ in the build config', 'src/config/build.ts', 'export const dev = __DEV__;'],
+  ['an app component importing a primitive', 'src/components/app/example.tsx', imports('@/components/ui/button')],
   ['a feature through its index in a route', route, imports('@/features/health')],
   ['a feature model in a route folder', 'src/app/example.ts', imports('@/features/health/model')],
   ['fetch in the API client', 'src/api/client.ts', request],

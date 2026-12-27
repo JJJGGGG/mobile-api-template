@@ -1,5 +1,5 @@
+import { ScrollScreen } from '@/components/app/screen';
 import { AppText } from '@/components/ui/app-text';
-import { ScrollScreen } from '@/components/ui/screen';
 import { LiveStatusCard, ReadyStatusCard } from '@/features/health';
 import { useT } from '@/i18n';
 

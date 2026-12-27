@@ -68,9 +68,10 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - Lint bans `fetch`, `XMLHttpRequest`, `WebSocket` and `expo/fetch` everywhere else in `src/`. (Claude)
     - `src/` holds TypeScript files only, because the bans read no other kind. (Claude)
 
-- **Decision:** Links open only through `src/components/ui/external-link.tsx`, routes are literal app paths, and literal colors and sizes live only in `src/theme/`. (user)
+- **Decision:** Links open only through `src/components/app/external-link.tsx`, routes are literal app paths, and literal colors and sizes live only in `src/theme/`. (user)
   - **Why:** User text never becomes a link, and the look changes in one place.
   - **Implications:**
+    - `ExternalLink` opens only the addresses listed in its own file, chosen by key. (user)
     - `scripts/lint-bans.js` holds these bans; they catch accidents, not deliberate evasion.
     - Literal colors are checked in `.ts` and `.tsx` files, literal sizes and fonts only in `.tsx`, where plain numbers in logic don't trip them. (Claude)
 
@@ -107,7 +108,8 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
 
 - `src/api/`: the API client and its error classes.
 - `src/domain/`: shared kernel, pure and small. Every folder may import it.
-- `src/components/ui/`: the design system and app-shell components. It reads no data.
+- `src/components/ui/`: the design system's primitives (`ui/ui-components.md`). It reads no data.
+- `src/components/app/`: app infrastructure built on them: `Screen`, `ConfigError` and `ExternalLink`. It imports only `ui/`, the theme, config and `domain/`, and reads no data.
 - `src/hooks/`: app-wide providers and `queryKeys.ts`.
 - `src/utils/`: platform adapters and their pure helpers.
 - `src/theme/`, `src/i18n/`, `src/config/`: tokens, copy, validated settings.
