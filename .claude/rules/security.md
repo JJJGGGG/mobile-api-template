@@ -1,0 +1,55 @@
+---
+name: security
+description: Secrets handling, the Claude Code guardrails and their accepted risks.
+---
+
+# Security
+
+The `security-reviewer` agent checks these rules. How to work with secrets is in `docs/security.md`.
+
+## Decisions
+
+- **Decision:** Secrets are never in the repo.
+  - **Why:** A secret that reaches a commit counts as leaked.
+  - **Implications:**
+    - `.gitignore` keeps env files (except `.env.example`), signing keys, credentials files and local databases out of commits.
+    - New environment variables go into `.env.example` with non-secret example values or placeholders.
+    - Nothing secret goes behind the `EXPO_PUBLIC_` prefix, which is inlined into the app bundle.
+
+- **Decision:** `.env` files hold development values only. (user)
+  - **Why:** A local file is the easiest place for a secret to be read or copied.
+
+- **Decision:** Keys for paid services are development keys with a spending cap. (user)
+  - **Why:** A leaked development key then has a limited cost.
+
+- **Decision:** Real credentials live only in the cloud's secret store. (user)
+  - **Why:** They never need to be on a development machine or in the repo.
+
+- **Decision:** The deny rules in `.claude/settings.json` cover `Read` and `Edit` only, with no `Bash(...)` patterns. (user)
+  - **Why:** Claude Code already applies `Read` rules to commands such as `cat .env`, and Bash patterns blocked harmless commands.
+  - **Implications:**
+    - `**/.env*` covers every env file name, and `!**/.env.example`, listed after it, carves the example out.
+    - The env hook `.claude/hooks/block-env-files.mjs` blocks file tools on the same files; its Grep `glob` check relies on `SAMPLE_ENV_NAMES`, so a new env file name is added there.
+    - The hook runs with `onFailure: "block"`, so a crash or timeout blocks the call; this needs Claude Code 2.1.295 or later.
+    - Never read env files through the shell, even where nothing blocks the command.
+    - Restart Claude Code after changing `.claude/settings.json` or `.claude/agents/`, so the change is sure to be loaded.
+
+## Accepted risks
+
+- **Decision:** The guardrails keep the gaps listed below; they are not closed for now.
+  - **Why:** Closing them costs more (a sandbox for every shell command, home-wide rules, tooling of its own) than the risk is worth while local env files hold only development values.
+  - **Implications:**
+    - A shell command can still read env and key files when it opens them itself, such as a Python or Node script, or a `grep -r` over a folder.
+    - The env hook sees only a tool's arguments, so a Grep or Glob over a whole directory depends on the tool skipping hidden and gitignored files.
+    - The env hook allows a Grep `glob` that holds several patterns, such as `*.ts *.local`, because it reads it as one; whether the Grep tool splits such a value has not been verified.
+    - Glob patterns are blocked by the hook only when a path segment starts with `.env`, so a pattern like `.e*` may list env file names, but not their contents.
+    - The signing-key and credentials-file deny rules (`**/*.pem` and the rest) cover only the repo; `~/.ssh` and the cloud CLI folders have their own rules.
+    - A Claude Code older than 2.1.295 does not support `onFailure`, so there a hook that fails to run lets the call through, and only the deny rules remain.
+    - The reviewer agents' read-only command list is an instruction only, because the agent `tools:` frontmatter can't restrict Bash commands.
+    - Skipping `eslint.config.*` and `.claude/hooks/` in the lint hook only delays their execution: the next lint runs an edited ESLint config, and an edited hook runs on its next matching tool call, so review changes to these files before continuing.
+    - The lint hook doesn't detect hard links to files outside the project.
+    - No test fails if `--no` is removed from the lint hook's `npx` call, because the tests force npm offline.
+
+## Open items
+
+None.
