@@ -19,6 +19,21 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
   - **Implications:**
     - Only repository files import `src/api/`, plus `src/hooks/api-client.tsx` (below).
 
+- **Decision:** The API client has a timeout, tells `fetch` to reject redirects and returns only parsed bodies. (user)
+  - **Why:** A redirect could send a request, and later its auth headers, to another host.
+  - **Implications:**
+    - The timeout is 10 seconds, including while reading the body. (Claude)
+    - Only paths that stay under the base URL are accepted. (Claude)
+    - Expo's `fetch` is the one that handles the redirect option, so `EXPO_PUBLIC_USE_RN_FETCH`, which brings back React Native's, is never set. (Claude)
+    - The redirect check in `security.md` is run again after an Expo SDK upgrade. (Claude)
+    - A non-2xx body is parsed with the error contract, and errors never carry response text.
+    - Whether a device really rejects a redirect is an open item in `security.md`.
+
+- **Decision:** A repository can name extra statuses whose body is parsed with the success schema. (user)
+  - **Why:** `GET /health/ready` answers 503 with the health shape, which says what is down.
+  - **Implications:**
+    - A body of another shape with such a status is still a response error. (Claude)
+
 - **Decision:** `src/hooks/api-client.tsx` creates the app's one API client and hands it to feature hooks through `useApiClient()`. (Claude)
   - **Why:** Feature hooks need a client to build their repository, and without a services container this is the smallest way to give it to them.
 
@@ -56,6 +71,15 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
   - **Why:** User text never becomes a link, and the look changes in one place.
   - **Implications:**
     - `scripts/lint-bans.js` holds these bans; they catch accidents, not deliberate evasion.
+
+## Configuration
+
+- **Decision:** The API base URL comes from `EXPO_PUBLIC_API_URL` in `apps/mobile/.env`, validated with zod at startup in `src/config/env.ts`. (user)
+  - **Why:** A wrong URL should fail at startup, not on the first request.
+  - **Implications:**
+    - The root layout renders `ConfigError` instead of the app when the value is missing or invalid.
+    - Every new variable is validated there and added to `apps/mobile/.env.example`.
+    - Nothing secret goes behind `EXPO_PUBLIC_`, which is inlined into the bundle.
 
 ## Dev flag (temporary)
 
