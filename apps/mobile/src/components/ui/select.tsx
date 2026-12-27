@@ -77,6 +77,7 @@ function OptionRow({ label, selected, onPress }: OptionRowProps) {
 export function Select<Value extends string>({ label, options, value, onChange, helper, error, disabled }: SelectProps<Value>) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const [fieldWidth, setFieldWidth] = useState<number>();
   // An open menu closes when the field is disabled, and stays closed once it is enabled again.
   if (open && disabled) setOpen(false);
   const chosen = options.find((option) => option.value === value)?.label ?? '';
@@ -93,23 +94,28 @@ export function Select<Value extends string>({ label, options, value, onChange, 
         anchorPosition="bottom"
         overlayAccessibilityLabel={t.ui.closeMenu}
         anchor={
-          <Anchor
-            label={label}
-            chosen={chosen}
-            hint={error ?? helper}
-            invalid={Boolean(error)}
-            disabled={disabled}
-            onPress={() => setOpen(true)}
-          />
+          <View onLayout={(event) => setFieldWidth(event.nativeEvent.layout.width)}>
+            <Anchor
+              label={label}
+              chosen={chosen}
+              hint={error ?? helper}
+              invalid={Boolean(error)}
+              disabled={disabled}
+              onPress={() => setOpen(true)}
+            />
+          </View>
         }>
-        {options.map((option) => (
-          <OptionRow
-            key={option.value}
-            label={option.label}
-            selected={option.value === value}
-            onPress={() => choose(option.value)}
-          />
-        ))}
+        {/* As wide as the field: Paper's menu has no limit, so a long label pushes it off the screen. */}
+        <View testID="select-options" style={{ width: fieldWidth }}>
+          {options.map((option) => (
+            <OptionRow
+              key={option.value}
+              label={option.label}
+              selected={option.value === value}
+              onPress={() => choose(option.value)}
+            />
+          ))}
+        </View>
       </Menu>
     </Field>
   );

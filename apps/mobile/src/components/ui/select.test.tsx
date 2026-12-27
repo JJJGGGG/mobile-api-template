@@ -66,6 +66,16 @@ describe('Select', () => {
     expect(onChange).toHaveBeenCalledTimes(choices);
   });
 
+  it('draws the options as wide as the field, so a long label wraps', async () => {
+    await render(field('cl'));
+    await settle();
+    const anchor = screen.getByRole('button', { name: 'Country, Chile' });
+    await fireEvent(anchor, 'layout', { nativeEvent: { layout: { width: 320 } } });
+    await fireEvent.press(anchor);
+    await settle();
+    expect(screen.getByTestId('select-options', { includeHiddenElements: true })).toHaveStyle({ width: 320 });
+  });
+
   it('does not open while disabled', async () => {
     await render(field('cl', jest.fn(), undefined, true));
     await settle();
