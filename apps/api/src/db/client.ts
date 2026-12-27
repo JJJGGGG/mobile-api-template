@@ -14,6 +14,12 @@ export interface DbClient {
   close(): Promise<void>;
 }
 
+// Explicit, so the certificate is checked whatever the process environment says. Also used by
+// drizzle.config.ts, so the app and the migrations connect the same way.
+export function sslOption(config: DbConfig): { rejectUnauthorized: true } | false {
+  return config.ssl ? { rejectUnauthorized: true } : false;
+}
+
 export function poolConfig(config: DbConfig): PoolConfig {
   return {
     host: config.host,
@@ -21,8 +27,7 @@ export function poolConfig(config: DbConfig): PoolConfig {
     database: config.name,
     user: config.user,
     password: config.password,
-    // Explicit, so the certificate is checked whatever the process environment says.
-    ssl: config.ssl ? { rejectUnauthorized: true } : false,
+    ssl: sslOption(config),
     connectionTimeoutMillis: DB_TIMEOUT_MS,
     query_timeout: DB_TIMEOUT_MS,
   };

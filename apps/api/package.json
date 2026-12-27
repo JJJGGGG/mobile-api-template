@@ -8,7 +8,9 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "build": "node scripts/build.mjs",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "db:generate": "node --env-file-if-exists=.env ../../node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node --env-file-if-exists=.env ../../node_modules/drizzle-kit/bin.cjs migrate"
   },
   "dependencies": {
     "@myapp/contracts": "*",
@@ -32,6 +34,7 @@
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "eslint-plugin-boundaries": "^7.4.5",
     "supertest": "^7.3.2",

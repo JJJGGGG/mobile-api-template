@@ -72,6 +72,11 @@ describe('allowedFields', () => {
     expect(allowedFields(fields)).toEqual({ context: 'A', status: 500 });
   });
 
+  it('drops fields named like something every object inherits', () => {
+    const fields = JSON.parse('{"constructor":"hidden","toString":"hidden","valueOf":"hidden","__proto__":"hidden"}');
+    expect(allowedFields(fields)).toEqual({});
+  });
+
   it('drops a listed field of the wrong type', () => {
     expect(allowedFields({ context: { email: 'hidden' }, status: 'hidden', responseTime: 'hidden' })).toEqual({});
   });

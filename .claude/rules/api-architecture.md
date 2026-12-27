@@ -56,6 +56,9 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Implications:**
     - The limit applies to every query; a slower one needs its own decision.
 
+- **Decision:** Migrations run from a development machine or CI, never from the image; a machine migrates only local or development databases, and CI migrates deployed ones. (user)
+  - **Why:** The image holds only the bundle, and production credentials don't belong on a development machine.
+
 ## Logging and errors
 
 - **Decision:** The request id and request log come from `pino-http`, mounted first in `configureApp`. (user)

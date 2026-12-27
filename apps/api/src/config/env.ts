@@ -37,10 +37,7 @@ const corsOrigins = z
   .transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean))
   .pipe(z.array(corsOrigin));
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']),
-  PORT: port.default(3000),
-  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+const dbSchema = z.object({
   DB_HOST: required,
   DB_PORT: port.default(5432),
   DB_NAME: required,
@@ -48,6 +45,13 @@ const envSchema = z.object({
   DB_PASSWORD: required,
   // No default, so an unencrypted connection is always a choice someone made.
   DB_SSL: z.enum(['true', 'false']),
+});
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']),
+  PORT: port.default(3000),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  ...dbSchema.shape,
   CORS_ORIGINS: corsOrigins,
   // How many proxies in front of the API to believe in X-Forwarded-For. 0 trusts none.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
@@ -65,7 +69,7 @@ function describeProblems(error: z.ZodError): string {
   return `Invalid environment, the app will not start. ${problems.join('; ')}`;
 }
 
-function toDbConfig(values: z.infer<typeof envSchema>): DbConfig {
+function toDbConfig(values: z.infer<typeof dbSchema>): DbConfig {
   return {
     host: values.DB_HOST,
     port: values.DB_PORT,
@@ -76,10 +80,19 @@ function toDbConfig(values: z.infer<typeof envSchema>): DbConfig {
   };
 }
 
-export function loadEnv(env: Record<string, string | undefined>): AppConfig {
-  const parsed = envSchema.safeParse(env);
+function parse<T>(schema: z.ZodType<T>, env: Record<string, string | undefined>): T {
+  const parsed = schema.safeParse(env);
   if (!parsed.success) throw new EnvError(describeProblems(parsed.error));
-  const values = parsed.data;
+  return parsed.data;
+}
+
+// For tools that only reach the database, such as drizzle-kit.
+export function loadDbEnv(env: Record<string, string | undefined>): DbConfig {
+  return toDbConfig(parse(dbSchema, env));
+}
+
+export function loadEnv(env: Record<string, string | undefined>): AppConfig {
+  const values = parse(envSchema, env);
   return {
     nodeEnv: values.NODE_ENV,
     port: values.PORT,

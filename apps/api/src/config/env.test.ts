@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EnvError, loadEnv } from './env';
+import { EnvError, loadDbEnv, loadEnv } from './env';
 
 const valid = {
   NODE_ENV: 'test',
@@ -69,5 +69,15 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...valid, DB_SSL: value })).toThrow(
       expect.objectContaining({ message: expect.not.stringContaining(value) }),
     );
+  });
+});
+
+describe('loadDbEnv', () => {
+  it('needs the database variables only', () => {
+    expect(loadDbEnv({ ...valid, NODE_ENV: undefined })).toEqual({ host: 'localhost', port: 5432, name: 'app', user: 'app', password: 'change-me', ssl: false });
+  });
+
+  it('names a missing variable', () => {
+    expect(() => loadDbEnv({ ...valid, DB_SSL: undefined })).toThrow(/DB_SSL/);
   });
 });

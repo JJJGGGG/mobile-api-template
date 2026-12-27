@@ -45,16 +45,17 @@ const isString = (value: unknown) => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number';
 const isObject = (value: unknown) => typeof value === 'object';
 // The only fields a line may carry besides the request's, each with the type it must have. Anything
-// else handed to a logger, such as the properties of a thrown object, is dropped.
-const LOG_FIELDS: Record<string, (value: unknown) => boolean> = {
-  context: isString,
-  status: isNumber,
-  responseTime: isNumber,
+// else handed to a logger, such as the properties of a thrown object, is dropped. A Map, so that a
+// field named like something every object inherits (`constructor`) is not taken for a listed one.
+const LOG_FIELDS = new Map<string, (value: unknown) => boolean>([
+  ['context', isString],
+  ['status', isNumber],
+  ['responseTime', isNumber],
   // These three are reshaped by their serializers.
-  err: isObject,
-  req: isObject,
-  res: isObject,
-};
+  ['err', isObject],
+  ['req', isObject],
+  ['res', isObject],
+]);
 // Nest logs what was thrown under these names, which can be a plain string.
 const NEST_ERROR_CONTEXTS = ['ExceptionHandler', 'ExceptionsHandler'];
 const ERROR_TEXT = 'Error';
@@ -62,7 +63,7 @@ const ERROR_TEXT = 'Error';
 const isStackTrace = (value: unknown): value is string => typeof value === 'string' && STACK_TRACE.test(value);
 
 export function allowedFields(fields: Record<string, unknown>): Record<string, unknown> {
-  const allowed = Object.entries(fields).filter(([key, value]) => LOG_FIELDS[key]?.(value) && !isStackTrace(value));
+  const allowed = Object.entries(fields).filter(([key, value]) => LOG_FIELDS.get(key)?.(value) && !isStackTrace(value));
   return Object.fromEntries(allowed);
 }
 

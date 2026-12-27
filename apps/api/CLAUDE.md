@@ -8,7 +8,14 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 
 - `npm run lint`, `npm run typecheck`, `npm test`: Vitest runs the unit tests, the e2e tests in `test/`, and the **bundle smoke test**, which builds the bundle and runs `main.mjs` from a folder with no `node_modules`.
 - `npm run build`: bundles `dist/main.mjs`.
+- `npm run db:generate`: writes a migration into `drizzle/` from `src/db/schema.ts`. It connects to nothing, but the `DB_*` variables must be set, because the config validates them.
+- `npm run db:migrate`: applies the migrations to the database the `DB_*` variables name, from the environment or `apps/api/.env`. Both scripts name `drizzle-kit`'s path in the root `node_modules`, to run it with `--env-file-if-exists`.
 - `npm run dev`: rebuilds and restarts the server on every change. It reads `apps/api/.env`, copied from `.env.example`. The API starts without a database.
+
+## Migrations
+
+- They run from a development machine or CI, never from the image, and the API never runs them at startup. The image holds only the bundle.
+- From your machine, migrate only local or development databases. CI migrates deployed ones, with the password from its secret store: a deployed database's credentials don't belong on a development machine (`.claude/rules/security.md`).
 
 ## Health checks
 
