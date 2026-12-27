@@ -41,7 +41,7 @@ In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`),
 | `Stack` | A column or row, with `gap` and `padding` from the space scale. |
 | `Dialog` | Title, message or children, and actions drawn as `Button`s. |
 
-The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost`, the field, control row, press area and tone helpers) are internal to it, except that the root layout places `PortalHost`.
+The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost`, the field, control row, press area and tone helpers) are internal to it, except that the root layout and sheet routes place `PortalHost`.
 
 ## What may be used besides
 
@@ -55,6 +55,14 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
     - The caller passes a literal app path; the primitives only forward it, so the literal-routes rule applies to the caller (`mobile-architecture.md`). (user)
     - `Button` with `href` is announced as a button, and `Pressable` as its `accessibilityRole` says. (Claude)
     - `Dialog` actions take `onPress` only, because opening a route would leave the dialog open. (Claude)
+
+## Bottom sheets
+
+- **Decision:** A bottom sheet is a route with expo-router's `formSheet` presentation, and it places its own `PortalHost`. (user)
+  - **Why:** Dialogs and menus are drawn at the nearest host, and the root one is outside the sheet.
+  - **Implications:**
+    - A dialog in a sheet is confined to the sheet's area.
+    - The sample is in `docs/design-system.md`.
 
 ## Patterns and labels
 
@@ -86,3 +94,7 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
 - **From decision:** `Image` loads only from listed hosts (`mobile-architecture.md`).
   - **Implications:**
     - Besides those, `Image` takes only bundled and on-device files.
+
+## Open items
+
+- Bottom sheets are not checked on iOS: whether a `Select` menu or a `Dialog` opens above the sheet, and whether the keyboard covers a field.

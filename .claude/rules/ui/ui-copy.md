@@ -1,0 +1,23 @@
+---
+name: ui-copy
+description: All UI text goes through i18n (English source); icons instead of emoji.
+paths:
+  - "apps/mobile/src/app/**/*.tsx"
+  - "apps/mobile/src/components/**/*.tsx"
+  - "apps/mobile/src/features/*/components/**/*.tsx"
+  - "apps/mobile/src/i18n/**"
+---
+
+# UI copy
+
+- **Decision:** All UI copy, including accessibility labels, goes through `src/i18n` with `useT()`, and is never hard-coded.
+  - **Why:** A second language then needs no code changes.
+  - **Implications:**
+    - `en.ts` is the source; another language is typed as `Messages`, so a missing or extra key fails typecheck.
+    - Primitives take their text as props; the text they own, such as a menu's close label, comes from `useT()` too.
+
+- **Decision:** The UI uses icons, never emoji.
+  - **Why:** Icons follow the design system's colors and sizes, while emoji render differently on each platform.
+
+- **Decision:** The configuration error screen shows the fixed English `reason` from `src/config/env.ts` untranslated, under a translated title and hint. (Claude)
+  - **Why:** It is a developer diagnostic, which an end user never sees in a correctly built app.
