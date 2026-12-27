@@ -7,10 +7,10 @@ description: Decisions that apply to the whole project.
 
 # Project decisions
 
-- **Decision:** The app and the API share their request and response shapes through `packages/contracts`. (example)
-  - **Why:** One definition keeps both sides in step.
+- **Decision:** The app's first release is in one language, English. (example) <!-- adapt -->
+  - **Why:** One language keeps the first release small.
   - **Implications:**
-    - A change to a shape is a change to the contracts package.
+    - User-facing text still goes through i18n, so a second language needs no code changes.
 
 - **Decision:** Moving a tool or library to a new major version is the user's decision. (user)
   - **Why:** A major upgrade can change behavior across every workspace.
