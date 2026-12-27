@@ -72,7 +72,14 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
   - **Why:** Timeouts, redirects and response parsing are then decided in one place.
   - **Implications:**
     - Lint bans `fetch`, `XMLHttpRequest`, `WebSocket` and `expo/fetch` everywhere else in `src/`. (Claude)
+    - Images are the exception below.
     - `src/` holds TypeScript files only, because the bans read no other kind. (Claude)
+
+- **Decision:** `Image` loads `https` addresses only from the hosts listed in `src/config/image-hosts.ts`, which is validated with zod and empty by default. (user)
+  - **Why:** The template opens no network access, and an address from data can't reach a host nobody chose.
+  - **Implications:**
+    - Another address shows an empty block and loads nothing. (Claude)
+    - A listed host can redirect the image elsewhere, because React Native's image loader follows redirects, so only hosts the app trusts are listed. (Claude)
 
 - **Decision:** Links open only through `src/components/app/external-link.tsx`, routes are literal app paths, and literal colors and sizes live only in `src/theme/`. (user)
   - **Why:** User text never becomes a link, and the look changes in one place.

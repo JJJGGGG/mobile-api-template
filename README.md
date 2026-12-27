@@ -93,6 +93,7 @@ Every file to adapt ships as a placeholder version, never empty: change its cont
 - [ ] Name and identifiers (see "Placeholders").
 - [ ] README: replace this one. No `LICENSE` file while the repository is private; say "All rights reserved".
 - [ ] `.env.example` values. For paid services, use development keys with a spending cap.
+- [ ] Image hosts in `apps/mobile/src/config/image-hosts.ts`: empty, so no image is loaded from the network.
 - [ ] `CLAUDE.md` and `.claude/rules/project-decisions.md`.
 - [ ] Product checks of the `security-reviewer` agent.
 - [ ] Product UI rules and the copy in `privacy-ui.md`.

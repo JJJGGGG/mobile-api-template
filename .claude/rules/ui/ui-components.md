@@ -36,7 +36,7 @@ In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`),
 | `Skeleton` | A pulsing placeholder; still while the system's reduce-motion setting is on. |
 | `Badge` | A count, or a dot; `accessibilityLabel` required. |
 | `Chip` | A short tag, selectable or not. |
-| `Image` | A bundled or on-device image, with required `alt`. |
+| `Image` | A bundled or on-device image, or one from a listed host, with required `alt`. |
 | `Card`, `Divider` | A surface, and a line. |
 | `Stack` | A column or row, with `gap` and `padding` from the space scale. |
 | `Dialog` | Title, message or children, and actions drawn as `Button`s. |
@@ -70,5 +70,6 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
     - Its backdrop is labelled "Close modal" in English, because Paper's `Dialog` has no prop for that label. (Claude)
 - **Decision:** `Checkbox` and `Radio` use Paper's Android style on both platforms. (Claude)
   - **Why:** Paper's iOS style draws nothing while unchecked.
-- **Decision:** `Image` takes only bundled and on-device files. (Claude)
-  - **Why:** Only `src/api/client.ts` reaches the network; remote images would be the user's decision.
+- **From decision:** `Image` loads only from listed hosts (`mobile-architecture.md`).
+  - **Implications:**
+    - Besides those, `Image` takes only bundled and on-device files.
