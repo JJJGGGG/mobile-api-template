@@ -10,6 +10,9 @@
 **/dist
 **/coverage
 **/.expo
+# The native folders that `expo run` generates.
+apps/*/android
+apps/*/ios
 
 # Secrets never go into the build context, at any depth. Keep in step with .gitignore.
 **/.env*
