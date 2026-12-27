@@ -9,7 +9,7 @@ paths:
   - **Why:** One definition of each shape keeps both sides in step, and a schema change fails the type check of every workspace that uses it.
   - **Implications:**
     - The API and the app import the schemas and their inferred types from the contracts package; they don't redefine request or response shapes.
-    - An endpoint that takes no input, such as `GET /health`, has no request schema.
+    - An endpoint that takes no input, such as `GET /health/live`, has no request schema.
 
 - **Decision:** `packages/contracts` is pure TypeScript whose source is exported directly, with no build step, and `zod` is its only runtime dependency.
   - **Why:** The app (React Native) and the API (Node) both consume it, so it can't depend on either runtime.
@@ -26,8 +26,9 @@ paths:
 - **Decision:** Adding a value to an enum in a response is a breaking change. (user)
   - **Why:** An installed app rejects a value it doesn't know.
 
-- **Decision:** Every 4xx and 5xx response has the error shape `{ statusCode, message, requestId }`, except the 503 of `GET /health`. (user)
+- **Decision:** Every 4xx and 5xx response has the error shape `{ statusCode, message, requestId }`, except the 503 of `GET /health/ready`. (user)
   - **Why:** The app handles errors in one way, and a user can quote the request id to support.
   - **Implications:**
-    - `GET /health` answers 200 or 503 with `{ status, version, checks }` in both cases.
+    - `GET /health/ready` answers 200 or 503 with `{ status, version, checks }` in both cases.
+    - `GET /health/live` answers 200 with `{ status, version }`.
     - The API creates a request id for every request.
