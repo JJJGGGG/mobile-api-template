@@ -34,6 +34,17 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - Never read env files through the shell, even where nothing blocks the command.
     - Restart Claude Code after changing `.claude/settings.json` or `.claude/agents/`, so the change is sure to be loaded.
 
+- **Decision:** A link from outside the app can only open Home; every other link is blocked unless it is added to an allowlist. (user)
+  - **Why:** A web page or another app has no reason to open the app's screens.
+  - **Implications:**
+    - `apps/mobile/src/app/+native-intent.ts` sends every outside link through `redirectIncomingLink` (`apps/mobile/src/utils/links/incoming-link.ts`), which holds the list; the app's own navigation doesn't go through it.
+    - A feature that needs a link from outside, such as a widget or a shortcut, adds it to the list with the screen it opens.
+    - The list holds fixed links only; a link with parameters, such as a sign-in callback, needs a change to the matching and its tests. (Claude)
+    - The `redirects` and `rewrites` options of the `expo-router` plugin run before the list, so they stay unset. (Claude)
+    - It covers release builds: a development build also has the launcher of `expo-dev-client`, which handles `exp+` links itself and was not checked. (Claude)
+    - A blocked link opens Home when it launches the app and does nothing while the app is running. (Claude)
+    - The links name the app's scheme, so an app changes them with the `scheme` in `app.json`.
+
 ## Accepted risks
 
 - **Decision:** The guardrails keep the gaps listed below; they are not closed for now.
