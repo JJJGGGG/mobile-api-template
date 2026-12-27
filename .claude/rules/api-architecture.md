@@ -70,6 +70,12 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Implications:**
     - The stage holds the API sources and dev dependencies, so it is never deployed.
 
+- **Decision:** `npm run dev:up` starts only Postgres and the migrations, and `npm run stack:up` also builds and starts the API. (user)
+  - **Why:** Day-to-day work runs the API with `npm run dev`, which reloads on changes; the full stack is for a production-like check.
+  - **Implications:**
+    - `dev:down`, `dev:reset` and `dev:logs` cover both.
+    - `dev:reset` drops the volume and then runs `dev:up`, so it doesn't restart the API container. (Claude)
+
 ## Logging and errors
 
 - **Decision:** The request id and request log come from `pino-http`, mounted first in `configureApp`. (user)

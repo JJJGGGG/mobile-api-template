@@ -50,7 +50,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - No test fails if `--no` is removed from the lint hook's `npx` call, because the tests force npm offline.
 
 - **Decision:** `npm audit` findings in `drizzle-kit` are accepted: moderate, all from GHSA-67mh-4wv8-2f99 in the old `esbuild` it pulls in through `@esbuild-kit`. (user)
-  - **Why:** It is a development-only tool that is never in the image, and the only fix npm offers is a breaking downgrade.
+  - **Why:** It is a development-only tool that is never in the production image, and the only fix npm offers is a breaking downgrade.
   - **Implications:**
     - The advisory is about `esbuild`'s development server, which `drizzle-kit` doesn't start. (Claude)
     - A new finding, or one in another package, is not covered.

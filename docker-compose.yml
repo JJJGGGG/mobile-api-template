@@ -1,0 +1,69 @@
+# Local development only, never a deployment: it connects without TLS and keeps its credentials in a
+# file. Run it through the npm scripts (README.md). It reads the root .env, copied from .env.example.
+name: myapp
+
+# The migrate and api services reach the database over the compose network.
+x-db-env: &db-env
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_NAME: ${DB_NAME:?set DB_NAME in the root .env}
+  DB_USER: ${DB_USER:?set DB_USER in the root .env}
+  DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in the root .env}
+  # The local Postgres has no TLS. Only here: a deployed database uses true.
+  DB_SSL: 'false'
+
+services:
+  postgres:
+    # Pinned by digest, so updates arrive only when it is bumped (apps/api/CLAUDE.md).
+    image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    environment:
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in the root .env}
+      POSTGRES_USER: ${DB_USER:?set DB_USER in the root .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in the root .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during the first start, a temporary server answers on the socket only.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Applies the migrations and exits.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment: *db-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Only in the `stack` profile (npm run stack:up): day to day the API runs with npm run dev.
+  api:
+    profiles: [stack]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - '127.0.0.1:${API_PORT:-3000}:3000'
+    environment: *db-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The image has no curl. Liveness, so a database outage doesn't mark the API unhealthy.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/live').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

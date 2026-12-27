@@ -12,6 +12,15 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 - `npm run db:migrate`: applies the migrations to the database the `DB_*` variables name, from the environment or `apps/api/.env`. Both scripts name `drizzle-kit`'s path in the root `node_modules`, to run it with `--env-file-if-exists`.
 - `npm run dev`: rebuilds and restarts the server on every change. It reads `apps/api/.env`, copied from `.env.example`. The API starts without a database.
 
+## Local database
+
+`docker-compose.yml`, in the repo root, is for local work only. It reads the root `.env`; `npm run dev` and `db:migrate` read `apps/api/.env`, and the two must match (`README.md`).
+
+- `npm run dev:up` starts Postgres and runs the migrations; `npm run dev:reset` deletes the data first.
+- `npm run stack:up` also builds and runs the API image. `npm run dev:down` stops everything.
+- After `npm run db:generate`, apply the new migration with `npm run dev:up`.
+- Postgres is pinned by digest too: to bump it, run `docker buildx imagetools inspect postgres:17` and copy the `Digest` into `docker-compose.yml`. A new major needs the user's OK, and can't read the old volume.
+
 ## Docker
 
 From the repo root:

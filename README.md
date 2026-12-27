@@ -8,7 +8,7 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 - [Node.js](https://nodejs.org/), the version in `.nvmrc`, and npm.
 - [gitleaks](https://github.com/gitleaks/gitleaks), for the pre-commit hook; see [docs/security.md](docs/security.md).
-- [Docker](https://docs.docker.com/get-docker/), for local Postgres and the API (added in step 6).
+- [Docker](https://docs.docker.com/get-docker/), with Docker Compose, for local Postgres and the API.
 - [Claude Code](https://claude.com/claude-code) 2.1.295 or later, if you work with it: older versions don't block a call when the env hook fails to run.
 - [Android Studio](https://developer.android.com/studio), for the Android SDK and emulator.
 - Xcode, only for iOS.
@@ -17,6 +17,25 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 `npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. The workspaces are `apps/api` and `packages/contracts`, the zod schemas that the API and the app share.
 
+## Local database
+
+`docker-compose.yml` is for local work only, never a deployment.
+
+1. Copy `.env.example` to `.env`, in the repo root.
+2. `npm run dev:up` starts Postgres on `127.0.0.1:5432` and applies the migrations.
+
+| Command | What it does |
+|---|---|
+| `npm run dev:up` | Starts Postgres and applies the migrations. Run it again after adding one. |
+| `npm run stack:up` | Builds and starts Postgres, the migrations and the API image on `127.0.0.1:3000`, for a production-like check. It takes the port of `npm run dev`. |
+| `npm run dev:down` | Stops and removes the containers. The data stays. |
+| `npm run dev:reset` | **Deletes the database**, then does `dev:up`. |
+| `npm run dev:logs` | Follows the logs of the running containers. |
+
+`.env` is for Docker Compose, and `apps/api/.env` for the API and `db:migrate` on your machine. Their `DB_NAME`, `DB_USER` and `DB_PASSWORD` must match, and `DB_PORT` in `apps/api/.env` must equal `POSTGRES_PORT` in `.env`.
+
+Postgres takes the user, password and database name only when its volume is new, so after changing one, run `npm run dev:reset`. The volume belongs to the `myapp` compose project.
+
 ## API
 
 1. Copy `apps/api/.env.example` to `apps/api/.env`.
@@ -24,7 +43,7 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 3. `npm run build -w @myapp/api` bundles it into `apps/api/dist/main.mjs`.
 4. `docker build -f apps/api/Dockerfile -t myapp-api .` builds its image.
 
-It starts without a database, and `GET /health/ready` answers 503 until it can reach one. Health probes and the architecture are in [apps/api/CLAUDE.md](apps/api/CLAUDE.md).
+It starts without a database, and `GET /health/ready` answers 503 until it can reach one (see "Local database"). Health probes and the architecture are in [apps/api/CLAUDE.md](apps/api/CLAUDE.md).
 
 ## Git hooks
 
@@ -39,7 +58,6 @@ It starts without a database, and `GET /health/ready` answers 503 until it can r
 
 TODO, filled in by later steps:
 
-- Local database and API with Docker Compose (step 6).
 - Mobile: start and build (step 7).
 - Build variants, end-to-end tests, coverage and mutation tests (step 8).
 - Init script (step 10).
