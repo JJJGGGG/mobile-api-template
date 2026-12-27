@@ -45,6 +45,14 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - A blocked link opens Home when it launches the app and does nothing while the app is running. (Claude)
     - The links name the app's scheme, so an app changes them with the `scheme` in `app.json`.
 
+- **Decision:** The app allows no Android backup and no device-to-device transfer. (user)
+  - **Why:** The app's data then stays on the phone it was created on.
+  - **Implications:**
+    - `apps/mobile/app.json` sets `android.allowBackup` to false, and the local config plugin `apps/mobile/plugins/with-no-device-transfer.js` adds the transfer rules of Android 12 and later. (Claude)
+    - Both were checked in the generated manifest and rules file, not by transferring between two phones.
+    - A native folder generated before this needs `npx expo prebuild --clean`.
+    - An app whose users should keep their data on a new phone changes this decision.
+
 ## Accepted risks
 
 - **Decision:** The guardrails keep the gaps listed below; they are not closed for now.
@@ -68,4 +76,5 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 
 ## Open items
 
-None.
+- iOS backup is not covered: iCloud and computer backups may include the app's data.
+- Not checked: recent Android 16 releases may add a `cross-platform-transfer` section to the extraction rules, for moving to iOS, which the plugin doesn't set.

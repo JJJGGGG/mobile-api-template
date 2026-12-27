@@ -29,7 +29,7 @@ Except test files (`*.test.*`, `*.spec.*`, `__tests__/`) under `apps/`, `package
    - **Network:** no new outbound destination (API, SDK, analytics, CDN).
    - **Permissions:** permission checks live in guards, and every new route is covered.
    - **User content:** links in it are rendered as plain text.
-   - **Android backup:** `allowBackup` stays false.
+   - **Android backup:** `allowBackup` stays false, and the `with-no-device-transfer` plugin stays on with every storage domain excluded.
    - **Weakened guardrails:** no deny rule, hook check, reviewer check, trigger path, `.gitignore` entry, git hook, CI check or gitleaks rule is removed or loosened, and no gitleaks allowlist, `.gitleaksignore` fingerprint or `gitleaks:allow` comment is added without a stated reason.
    - Anything else the rules read in step 2 forbid.
    - The product checks below.

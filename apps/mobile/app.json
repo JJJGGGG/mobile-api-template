@@ -12,11 +12,13 @@
     },
     "android": {
       "versionCode": 1,
+      "allowBackup": false,
       "package": "com.example.myapp",
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
       "expo-router",
+      "./plugins/with-no-device-transfer",
       [
         "expo-splash-screen",
         {
