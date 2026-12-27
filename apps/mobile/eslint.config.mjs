@@ -6,7 +6,7 @@ import boundaries from 'eslint-plugin-boundaries';
 import base from '../../eslint.config.base.mjs';
 import lintBans from './scripts/lint-bans.js';
 
-const { EXTERNAL_LINKS_WRAPPER, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans } = lintBans;
+const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans } = lintBans;
 
 // Which features each feature may import, through their index.ts or model.ts. Keep it one-way:
 // { orders: ['users'] } lets orders import users.
@@ -247,12 +247,14 @@ export default defineConfig(
 
   // Network, links, literal style values and the dev flag. Flat config replaces a rule's options
   // per file block, so every block lists all its selectors.
-  { files: ['src/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans) },
+  // .ts files are checked for colors only: size bans would flag plain numbers in logic
+  { files: ['src/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans) },
+  { files: ['src/theme/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans) },
   // Components never hold literal style values; they live in src/theme/
   { files: ['src/**/*.tsx'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...tokenBans) },
   { files: [EXTERNAL_LINKS_WRAPPER], rules: restrictSyntax(...devFlagBans, ...networkBans, ...tokenBans) },
-  { files: ['src/config/build.ts'], rules: restrictSyntax(...linkingBans, ...networkBans) },
-  { files: [CLIENT], rules: restrictSyntax(...devFlagBans, ...linkingBans) },
+  { files: ['src/config/build.ts'], rules: restrictSyntax(...linkingBans, ...networkBans, ...colorBans) },
+  { files: [CLIENT], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...colorBans) },
   { files: ['src/**/*.{ts,tsx}'], ignores: [CLIENT], rules: { 'no-restricted-globals': ['error', ...networkGlobals] } },
   // Tests state expected values, spy on Linking, stub fetch and may set __DEV__
   {

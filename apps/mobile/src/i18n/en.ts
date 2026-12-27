@@ -4,6 +4,25 @@ export const en = {
   home: {
     title: 'MyApp',
   },
+  health: {
+    checking: 'Checking…',
+    again: 'Check again',
+    version: 'Server version',
+    live: {
+      title: 'Server',
+      status: { ok: 'Running', error: 'Not running' },
+    },
+    ready: {
+      title: 'Readiness',
+      status: { ok: 'Ready', error: 'Not ready' },
+      database: { ok: 'Database: connected', error: 'Database: error' },
+    },
+    problem: {
+      network: 'Could not reach the server.',
+      server: 'The server answered with an error.',
+      contract: 'The server answered something unexpected.',
+    },
+  },
   config: {
     title: 'Incorrect configuration',
     hint: 'Check EXPO_PUBLIC_API_URL in apps/mobile/.env and restart Metro with --clear.',

@@ -41,6 +41,7 @@ type Rejected = [name: string, filePath: string, code: string, message: RegExp];
 type Allowed = [name: string, filePath: string, code: string];
 
 const rejected: Rejected[] = [
+  ['a hex color in a .ts file', 'src/features/health/styles.ts', "export const tint = '#ff0000';", COLOR],
   ['a hex color', ui, "export const tint = '#ff0000';", COLOR],
   ['an rgb color', ui, "export const tint = 'rgba(0, 0, 0, 0.5)';", COLOR],
   ['a template color', ui, 'export const tint = (a: number) => `rgba(0, 0, 0, ${a})`;', COLOR],
@@ -119,6 +120,11 @@ const rejected: Rejected[] = [
   ['a component in a flow test', '__tests__/example.test.tsx', imports('@/components/ui/button'), /next to the component/],
   ['nesting deeper than three', logic, 'export function deep(n: number) {\n  if (n) { if (n) { if (n) { if (n) return 1; } } }\n  return 0;\n}', /nested too deeply/],
   ['five parameters', logic, 'export const sum = (a: number, b: number, c: number, d: number, e: number) => a + b + c + d + e;', /too many parameters/],
+  ['a route reaching inside a feature', route, imports('@/features/health/repository'), /through its index/],
+  ['a shared component importing a feature', ui, imports('@/features/health'), /no policy allowing/],
+  ['a feature importing an unlisted feature', 'src/features/other/service.ts', imports('@/features/health'), /no policy allowing/],
+  ['the API layer importing a component', 'src/api/example.ts', imports('@/components/ui/button'), /no policy allowing/],
+  ['a file outside the architecture', 'src/misc/example.ts', 'export const one = 1;', /does not belong to any/],
   ['two components in a route file', 'src/app/example.tsx', 'const A = () => <View />;\nexport default function B() {\n  return <A />;\n}', /one React component/],
 ];
 
@@ -133,6 +139,8 @@ const allowed: Allowed[] = [
   ['Linking in the wrapper', EXTERNAL_LINKS_WRAPPER, linking],
   ['Linking in a test', 'src/components/ui/example.test.tsx', linking],
   ['__DEV__ in the build config', 'src/config/build.ts', 'export const dev = __DEV__;'],
+  ['a feature through its index in a route', route, imports('@/features/health')],
+  ['a feature model in a route folder', 'src/app/example.ts', imports('@/features/health/model')],
   ['fetch in the API client', 'src/api/client.ts', request],
   ['the client provider in the root layout', 'src/app/_layout.tsx', imports('@/hooks/api-client')],
   ['useApiClient in feature hooks', 'src/features/health/hooks.ts', clientHook],

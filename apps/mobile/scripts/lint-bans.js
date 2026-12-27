@@ -30,7 +30,7 @@ const attributeValues = (names, literal) => [
 ];
 const banAll = (message, selectors) => selectors.map((selector) => ({ selector, message }));
 
-const tokenBans = [
+const colorBans = [
   ...banAll(COLOR_MESSAGE, [
     'Literal[value=/^(#[0-9a-fA-F]{3,8}$|(rgb|hsl)a?\\()/]',
     'TemplateElement[value.raw=/^(#[0-9a-fA-F]{3}|(rgb|hsl)a?\\()/]',
@@ -38,6 +38,9 @@ const tokenBans = [
     `JSXAttribute[name.name=${colorKeys}] > Literal`,
     ...attributeValues(colorKeys, ''),
   ]),
+];
+const tokenBans = [
+  ...colorBans,
   ...banAll(SIZE_MESSAGE, [
     ...propertyValues(styleNumberKeys, nonZero),
     `Property[key.name=${styleNumberKeys}] > UnaryExpression.value > Literal${nonZero}`,
@@ -96,4 +99,4 @@ const devFlagBans = banAll('Only src/config/build.ts reads __DEV__.', [
   "Literal[value='__DEV__']",
 ]);
 
-module.exports = { EXTERNAL_LINKS_WRAPPER, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans };
+module.exports = { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, linkingBans, networkBans, networkGlobals, tokenBans };

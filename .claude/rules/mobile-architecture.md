@@ -71,6 +71,7 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
   - **Why:** User text never becomes a link, and the look changes in one place.
   - **Implications:**
     - `scripts/lint-bans.js` holds these bans; they catch accidents, not deliberate evasion.
+    - Literal colors are checked in `.ts` and `.tsx` files, literal sizes and fonts only in `.tsx`, where plain numbers in logic don't trip them. (Claude)
 
 ## Configuration
 
@@ -109,4 +110,4 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
 - `src/hooks/`: app-wide providers and `queryKeys.ts`.
 - `src/utils/`: platform adapters and their pure helpers.
 - `src/theme/`, `src/i18n/`, `src/config/`: tokens, copy, validated settings.
-- Screen-level flow tests live in `__tests__/` at the app root, because expo-router treats test files in `src/app/` as routes. Component tests live next to the component.
+- Screen-level flow tests live in `__tests__/` at the app root, because expo-router treats test files in `src/app/` as routes. Component tests live next to the component. Test helpers shared between them are in `__tests__/helpers/`.
