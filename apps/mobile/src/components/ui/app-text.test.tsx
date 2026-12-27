@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { compactMaxFontScale, type } from '@/theme';
 import { colorSchemes } from '@/theme/colors';
-import { AppText, type TextTone } from './app-text';
+import { AppText } from './app-text';
+import type { Tone } from './tone';
 
 const color = colorSchemes.light;
 const styleOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style);
@@ -25,7 +26,7 @@ describe('AppText', () => {
     expect(screen.getByText('Hello').props.maxFontSizeMultiplier).toBeUndefined();
   });
 
-  it.each<[TextTone, string]>([
+  it.each<[Tone, string]>([
     ['accent', color.text.accent],
     ['danger', color.status.danger.text],
     ['onAction', color.text.onAction],

@@ -6,8 +6,8 @@ import { Button, type ButtonVariant } from './button';
 // The icon as its name, so a test can see which one is drawn.
 jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
   const { Text } = require('react-native');
-  return function MockIcon({ name }: { name: string }) {
-    return <Text>{name}</Text>;
+  return function MockIcon({ name, ...props }: { name: string }) {
+    return <Text {...props}>{name}</Text>;
   };
 });
 
@@ -50,12 +50,12 @@ describe('Button', () => {
 
   it('shows its icon, replaced by a busy spinner while loading', async () => {
     await render(<Button label="Save" icon="expand" onPress={jest.fn()} />);
-    expect(screen.getByText('menu-down')).toBeTruthy();
+    expect(screen.getByText('menu-down', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByRole('button')).not.toBeBusy();
     await screen.rerender(<Button label="Save" icon="expand" onPress={jest.fn()} loading />);
-    expect(screen.queryByText('menu-down')).toBeNull();
+    expect(screen.queryByText('menu-down', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByRole('button')).toBeBusy();
-    expect(JSON.stringify(screen.toJSON())).toContain('ActivityIndicator');
+    expect(JSON.stringify(screen.toJSON())).toContain('progressbar');
   });
 
   it.each<[ButtonVariant, string]>([

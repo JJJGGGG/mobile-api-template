@@ -1,7 +1,10 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { borderWidth, type ColorRoles, type IconName, icons, iconSize, minTouchTarget, radius, space, useTokens } from '@/theme';
+import { StyleSheet, View } from 'react-native';
+import { borderWidth, type ColorRoles, type IconName, radius, space, useTokens } from '@/theme';
 import { AppText } from './app-text';
+import { Icon } from './icon';
+import { Pressable } from './pressable';
+import { Spinner } from './spinner';
+import type { Tone } from './tone';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
 
@@ -15,15 +18,12 @@ type ButtonProps = {
   accessibilityHint?: string;
 };
 
-function textColor(color: ColorRoles, variant: ButtonVariant, inactive: boolean): string {
-  if (inactive) return color.text.tertiary;
-  return {
-    primary: color.text.onAction,
-    secondary: color.text.primary,
-    tertiary: color.text.accent,
-    destructive: color.status.danger.text,
-  }[variant];
-}
+const labelTones: Record<ButtonVariant, Tone> = {
+  primary: 'onAction',
+  secondary: 'primary',
+  tertiary: 'accent',
+  destructive: 'danger',
+};
 
 function containerStyle(color: ColorRoles, variant: ButtonVariant, state: { pressed: boolean; inactive: boolean }) {
   const outlined = variant === 'secondary' || variant === 'destructive';
@@ -38,10 +38,11 @@ function containerStyle(color: ColorRoles, variant: ButtonVariant, state: { pres
   return [border, state.pressed && { backgroundColor: color.surface.muted }];
 }
 
+// Built on our Pressable and not on Paper's Button, which cuts a long label to one line.
 export function Button({ label, onPress, variant = 'primary', icon, disabled, loading, accessibilityHint }: ButtonProps) {
   const { color } = useTokens();
   const inactive = Boolean(disabled || loading);
-  const foreground = textColor(color, variant, inactive);
+  const tone = inactive ? 'tertiary' : labelTones[variant];
 
   return (
     <Pressable
@@ -54,11 +55,11 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
       style={({ pressed }) => [styles.base, containerStyle(color, variant, { pressed, inactive })]}>
       <View style={styles.content}>
         {loading ? (
-          <ActivityIndicator size="small" color={foreground} />
+          <Spinner accessibilityLabel={label} size="md" tone={tone} />
         ) : (
-          icon && <MaterialCommunityIcons name={icons[icon]} size={iconSize.md} color={foreground} />
+          icon && <Icon name={icon} tone={tone} />
         )}
-        <AppText variant="label" style={[styles.label, { color: foreground }]}>
+        <AppText variant="label" tone={tone} style={styles.label}>
           {label}
         </AppText>
       </View>
@@ -69,12 +70,9 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled, lo
 const styles = StyleSheet.create({
   base: {
     alignSelf: 'flex-start',
-    minHeight: minTouchTarget,
-    minWidth: minTouchTarget,
     paddingHorizontal: space[4],
     paddingVertical: space[2],
     borderRadius: radius.md,
-    justifyContent: 'center',
     alignItems: 'center',
   },
   content: { flexDirection: 'row', alignItems: 'center', gap: space[2], flexShrink: 1 },
