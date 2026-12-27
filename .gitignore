@@ -38,9 +38,8 @@ yarn-error.*
 .DS_Store
 
 # env files: never commit secrets; only the example with placeholders
-.env
-.env.*
-.envrc
+.env*
+*.env
 !.env.example
 
 # credentials files: Expo/EAS local credentials, a repo-local AWS config, service-account keys.

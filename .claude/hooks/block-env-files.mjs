@@ -1,5 +1,5 @@
 // PreToolUse hook: blocks file tools from touching env files. Any path, glob or Glob
-// pattern with a segment whose name starts with ".env" (any case) is blocked, except
+// pattern with a segment whose name starts or ends with ".env" (any case) is blocked, except
 // ".env.example". A Grep `glob` whose file-name part could match an env file name, such
 // as ".e*" or "*.local", is blocked too, because Grep returns file contents.
 // Symlinks are also judged by what they point to.
@@ -81,7 +81,7 @@ function hasEnvSegment(path) {
   return path
     .split(/[/\\]/)
     .map((segment) => segment.toLowerCase())
-    .some((segment) => segment.startsWith('.env') && segment !== ALLOWED);
+    .some((segment) => (segment.startsWith('.env') || segment.endsWith('.env')) && segment !== ALLOWED);
 }
 
 // Checks the file-name part of each expansion against sample env file names.

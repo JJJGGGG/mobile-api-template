@@ -28,7 +28,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
 - **Decision:** The deny rules in `.claude/settings.json` cover `Read` and `Edit` only, with no `Bash(...)` patterns. (user)
   - **Why:** Claude Code already applies `Read` rules to commands such as `cat .env`, and Bash patterns blocked harmless commands.
   - **Implications:**
-    - `**/.env*` covers every env file name, and `!**/.env.example`, listed after it, carves the example out.
+    - `**/.env*` and `**/*.env` cover env files such as `.env.local` and `prod.env`, and `!**/.env.example`, listed after them, carves the example out.
     - The env hook `.claude/hooks/block-env-files.mjs` blocks file tools on the same files; its Grep `glob` check relies on `SAMPLE_ENV_NAMES`, so a new env file name is added there.
     - The hook runs with `onFailure: "block"`, so a crash or timeout blocks the call; this needs Claude Code 2.1.295 or later.
     - Never read env files through the shell, even where nothing blocks the command.
