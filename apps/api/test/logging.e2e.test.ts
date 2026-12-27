@@ -42,6 +42,24 @@ describe('request logs', () => {
     expect(testApp.logs()).toHaveLength(before);
   });
 
+  it("logs readiness' 503 as one warning with the request id and the failing check", async () => {
+    testApp.database.reachable = false;
+    const before = testApp.logs().length;
+    const response = await server().get('/health/ready').expect(503);
+    testApp.database.reachable = true;
+
+    const written = testApp.logs().slice(before);
+    expect(written).toHaveLength(1);
+    expect(written[0]).toMatchObject({
+      level: 40,
+      msg: 'health check failed',
+      req: { id: response.headers['x-request-id'], path: '/health/ready' },
+      res: { statusCode: 503 },
+      failedChecks: ['database'],
+    });
+    expect(written[0]).not.toHaveProperty('err');
+  });
+
   it('logs a failed request to the liveness path', async () => {
     await server().post('/health/live').expect(404);
     expect(requestLines().at(-1)).toMatchObject({ req: { path: '/health/live' }, res: { statusCode: 404 } });

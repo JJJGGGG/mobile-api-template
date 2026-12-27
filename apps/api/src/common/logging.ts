@@ -41,9 +41,12 @@ export const serializers = {
       : { type: typeof error },
 };
 
+const isStackTrace = (value: unknown): value is string => typeof value === 'string' && STACK_TRACE.test(value);
 const isString = (value: unknown) => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number';
 const isObject = (value: unknown) => typeof value === 'object';
+const isNameList = (value: unknown) =>
+  Array.isArray(value) && value.every((item) => isString(item) && !isStackTrace(item));
 // The only fields a line may carry besides the request's, each with the type it must have. Anything
 // else handed to a logger, such as the properties of a thrown object, is dropped. A Map, so that a
 // field named like something every object inherits (`constructor`) is not taken for a listed one.
@@ -51,6 +54,7 @@ const LOG_FIELDS = new Map<string, (value: unknown) => boolean>([
   ['context', isString],
   ['status', isNumber],
   ['responseTime', isNumber],
+  ['failedChecks', isNameList],
   // These three are reshaped by their serializers.
   ['err', isObject],
   ['req', isObject],
@@ -59,8 +63,6 @@ const LOG_FIELDS = new Map<string, (value: unknown) => boolean>([
 // Nest logs what was thrown under these names, which can be a plain string.
 const NEST_ERROR_CONTEXTS = ['ExceptionHandler', 'ExceptionsHandler'];
 const ERROR_TEXT = 'Error';
-
-const isStackTrace = (value: unknown): value is string => typeof value === 'string' && STACK_TRACE.test(value);
 
 export function allowedFields(fields: Record<string, unknown>): Record<string, unknown> {
   const allowed = Object.entries(fields).filter(([key, value]) => LOG_FIELDS.get(key)?.(value) && !isStackTrace(value));
@@ -101,10 +103,29 @@ function genReqId(_req: IncomingMessage, res: ServerResponse): string {
   return id;
 }
 
-export function logLevelFor(req: IncomingMessage, res: ServerResponse, error?: Error) {
-  if (error || res.statusCode >= 500) return 'error';
+type CheckedResponse = ServerResponse & { locals?: { failedChecks?: string[] }; err?: Error };
+
+// Nothing when the response also failed for real: that error must be logged as one.
+function failedChecksOf(res: ServerResponse): string[] | undefined {
+  const { locals, err } = res as CheckedResponse;
+  return err || res.errored ? undefined : locals?.failedChecks;
+}
+
+// Marks a 503 that a health check answers on purpose, so it is logged as one warning that names the
+// checks, without the stack trace pino-http makes up for a 5xx.
+export function reportFailedChecks(response: { locals: Record<string, unknown> }, checks: string[]): void {
+  response.locals.failedChecks = checks;
+}
+
+function isSuccessfulProbe(req: IncomingMessage, res: ServerResponse): boolean {
   const succeeded = res.writableEnded && res.statusCode < 400;
-  return succeeded && req.method === 'GET' && pathOf(req.url) === QUIET_PATH ? 'silent' : 'info';
+  return succeeded && req.method === 'GET' && pathOf(req.url) === QUIET_PATH;
+}
+
+export function logLevelFor(req: IncomingMessage, res: ServerResponse, error?: Error) {
+  if (!error && failedChecksOf(res)) return 'warn';
+  if (error || res.statusCode >= 500) return 'error';
+  return isSuccessfulProbe(req, res) ? 'silent' : 'info';
 }
 
 // The options of both the request logger and Nest's logger, so both go through the same allowlist.
@@ -123,7 +144,18 @@ export function createHttpLogging(level: AppConfig['logLevel'], stream: Destinat
     },
     stream,
   );
-  return { logger, serializers, wrapSerializers: false, genReqId, customLogLevel: logLevelFor };
+  return {
+    logger,
+    serializers,
+    wrapSerializers: false,
+    genReqId,
+    customLogLevel: logLevelFor,
+    customErrorMessage: (_req, res) => (failedChecksOf(res) ? 'health check failed' : 'request errored'),
+    customErrorObject: (_req, res, _error, fields: object) => {
+      const failedChecks = failedChecksOf(res);
+      return failedChecks ? { ...fields, err: undefined, failedChecks } : fields;
+    },
+  };
 }
 
 // Node would print an uncaught error whole, message and properties included. This also covers

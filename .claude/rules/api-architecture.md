@@ -88,6 +88,9 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
   - **Implications:**
     - `GET /health/ready` sets its 503 without throwing, so it keeps the health shape.
 
+- **Decision:** A `/health/ready` 503 is logged as a single warning with the request id and the failing checks. (user)
+  - **Why:** It is an expected answer, and a stack trace from inside the request logger tells nothing.
+
 ## Security
 
 - **Decision:** Every route is rate limited by default, and `GET /health/live` is exempt. (user)

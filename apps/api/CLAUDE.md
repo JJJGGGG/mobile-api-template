@@ -64,6 +64,7 @@ scripts/                 esbuild bundle, build and dev scripts
 - Every request gets a new id, sent back in `X-Request-Id`, in every log line written during the request and in error bodies. An id sent by the client is ignored.
 - Never log bodies, headers, query strings or error messages. The serializers and `LOG_FIELDS` in `src/common/logging.ts` are allowlists: an unlisted field is dropped, so extend them deliberately.
 - An error is logged with its class and stack frames only. A message you write yourself is kept, so never build one from request or database data, and never pass data as a format argument (`%o`, `%j`, `%s`).
+- A `/health/ready` 503 is one warning with the request id and the failing checks, with no stack trace.
 - A successful `GET /health/live` is not logged; its failures and every other request are.
 - Don't put a secret or personal data in a route path: paths are logged.
 - Errors leave as the `ErrorResponse` contract. Throw Nest `HttpException`s; don't build error bodies by hand.

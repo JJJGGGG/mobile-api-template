@@ -2,6 +2,8 @@ import type { HealthLiveResponse, HealthReadyResponse } from '@myapp/contracts';
 import { Controller, Get, HttpStatus, Inject, Res } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { reportFailedChecks } from '../../common/logging';
+import { failedChecks } from './health.model';
 import { HealthService } from './health.service';
 
 @Controller('health')
@@ -22,6 +24,7 @@ export class HealthController {
   async ready(@Res({ passthrough: true }) response: Response): Promise<HealthReadyResponse> {
     const health = await this.service.ready();
     response.status(health.status === 'ok' ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE);
+    if (health.status !== 'ok') reportFailedChecks(response, failedChecks(health));
     return health;
   }
 }

@@ -8,7 +8,8 @@ function setup() {
   const repository = new FakeHealthRepository();
   const status = vi.fn();
   const controller = new HealthController(new HealthService(repository, '1.0.0'));
-  return { repository, status, controller, response: { status } as unknown as Response };
+  const locals: Record<string, unknown> = {};
+  return { repository, status, locals, controller, response: { status, locals } as unknown as Response };
 }
 
 describe('HealthController', () => {
@@ -25,5 +26,15 @@ describe('HealthController', () => {
     repository.reachable = reachable;
     expect((await controller.ready(response)).status).toBe(health);
     expect(status).toHaveBeenCalledWith(code);
+  });
+
+  it('reports the failing check for the log, only when not ready', async () => {
+    const { repository, locals, controller, response } = setup();
+    await controller.ready(response);
+    expect(locals).toEqual({});
+
+    repository.reachable = false;
+    await controller.ready(response);
+    expect(locals).toEqual({ failedChecks: ['database'] });
   });
 });

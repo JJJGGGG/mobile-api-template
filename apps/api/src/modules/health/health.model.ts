@@ -9,3 +9,9 @@ export function liveHealth(version: string): HealthLiveResponse {
 export function readyHealth(version: string, database: CheckStatus): HealthReadyResponse {
   return { status: database, version, checks: { database } };
 }
+
+export function failedChecks(health: HealthReadyResponse): string[] {
+  return Object.entries(health.checks)
+    .filter(([, status]) => status !== 'ok')
+    .map(([name]) => name);
+}

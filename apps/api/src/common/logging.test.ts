@@ -1,6 +1,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, expect, it, vi } from 'vitest';
-import { allowedFields, exitOnUncaughtError, logLevelFor, pathOf, serializers, withoutErrorText } from './logging';
+import {
+  allowedFields,
+  createHttpLogging,
+  exitOnUncaughtError,
+  logLevelFor,
+  pathOf,
+  serializers,
+  withoutErrorText,
+} from './logging';
 
 describe('pathOf', () => {
   it.each([
@@ -81,6 +89,12 @@ describe('allowedFields', () => {
     expect(allowedFields({ context: { email: 'hidden' }, status: 'hidden', responseTime: 'hidden' })).toEqual({});
   });
 
+  it('keeps failed check names, and drops any other array under that name', () => {
+    expect(allowedFields({ failedChecks: ['database'] })).toEqual({ failedChecks: ['database'] });
+    expect(allowedFields({ failedChecks: [{ row: 'hidden' }] })).toEqual({});
+    expect(allowedFields({ failedChecks: ['Error: hidden\n    at x (y.js:1:1)'] })).toEqual({});
+  });
+
   it('drops a field that holds a stack trace', () => {
     expect(allowedFields({ context: 'Error: hidden\n    at x (y.js:1:1)' })).toEqual({});
   });
@@ -119,5 +133,31 @@ describe('logLevelFor', () => {
 
   it('logs a liveness request the client gave up on', () => {
     expect(level('/health/live', 200, false)).toBe('info');
+  });
+});
+
+describe('a health check that fails', () => {
+  const { customErrorMessage, customErrorObject } = createHttpLogging('info');
+  const req = { url: '/health/ready', method: 'GET' } as IncomingMessage;
+  const error = new Error('hidden');
+  const response = (extra: object = {}) =>
+    ({ statusCode: 503, locals: { failedChecks: ['database'] }, ...extra }) as unknown as ServerResponse;
+
+  it('is a warning that names the check and carries no error', () => {
+    expect(logLevelFor(req, response())).toBe('warn');
+    expect(customErrorMessage?.(req, response(), error)).toBe('health check failed');
+    expect(customErrorObject?.(req, response(), error, { err: error })).toEqual({
+      err: undefined,
+      failedChecks: ['database'],
+    });
+  });
+
+  it.each([
+    ['res.err', { err: error }],
+    ['res.errored', { errored: error }],
+  ])('stays an error when the response failed too (%s)', (_name, extra) => {
+    expect(logLevelFor(req, response(extra), error)).toBe('error');
+    expect(customErrorMessage?.(req, response(extra), error)).toBe('request errored');
+    expect(customErrorObject?.(req, response(extra), error, { err: error })).toEqual({ err: error });
   });
 });
