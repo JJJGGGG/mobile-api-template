@@ -10,7 +10,7 @@ Stack: npm workspaces monorepo. Expo (React Native) app, NestJS API with Drizzle
 
 Run from the root:
 
-- `npm install`: install every workspace.
+- `npm install`: install every workspace and set up the git hooks.
 - `npm run lint`: lint every workspace that has a `lint` script.
 - `npm run typecheck`: type-check every workspace that has a `typecheck` script.
 - `npm test`: run the Claude Code hook tests, then the tests of every workspace that has a `test` script.

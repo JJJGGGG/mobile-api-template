@@ -7,7 +7,7 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/), the version in `.nvmrc`, and npm.
-- [gitleaks](https://github.com/gitleaks/gitleaks), for the pre-commit hook (added in step 3); see [docs/security.md](docs/security.md).
+- [gitleaks](https://github.com/gitleaks/gitleaks), for the pre-commit hook; see [docs/security.md](docs/security.md).
 - [Docker](https://docs.docker.com/get-docker/), for local Postgres and the API (added in step 6).
 - [Claude Code](https://claude.com/claude-code) 2.1.295 or later, if you work with it: older versions don't block a call when the env hook fails to run.
 - [Android Studio](https://developer.android.com/studio), for the Android SDK and emulator.
@@ -17,9 +17,19 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 `npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. For now the only workspace is a stub whose scripts do nothing.
 
+## Git hooks
+
+`npm install` sets them up with husky.
+
+- `pre-commit` scans the staged changes with gitleaks, and blocks the commit if gitleaks isn't installed.
+- `pre-push` runs `npm run lint`, `npm run typecheck` and `npm test` on the working tree.
+
+`--no-verify` and `HUSKY=0` skip them, and Git generally doesn't run `pre-commit` for merges and rebases. Details are in [docs/security.md](docs/security.md#what-skips-them).
+
+## To be written
+
 TODO, filled in by later steps:
 
-- Git hooks setup (step 3).
 - API: run, test and build (step 5).
 - Local database and API with Docker Compose (step 6).
 - Mobile: start and build (step 7).

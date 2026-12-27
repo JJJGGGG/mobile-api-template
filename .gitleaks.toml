@@ -1,0 +1,14 @@
+# gitleaks config: the default rules and one rule they lack. See docs/security.md.
+
+title = "MyApp gitleaks config"
+
+[extend]
+useDefault = true
+
+# The default rules don't look at passwords inside database URLs.
+[[rules]]
+id = "postgres-url-password"
+description = "Password in a Postgres connection URL"
+regex = '''postgres(?:ql)?://[^:@/\s]*:([^@\s]+)@'''
+secretGroup = 1
+keywords = ["postgres"]
