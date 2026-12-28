@@ -82,6 +82,13 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - An npm `overrides` entry did not replace it over the existing lockfile. (Claude)
     - A new finding, or one in another package, is not covered.
 
+- **Decision:** The `npm audit` findings in `parse5`, and in the `jsdom`, `@types/jsdom` and `jest-environment-jsdom` that depend on it, are accepted: high, all from GHSA-wp8c-jm64-5g84, a denial of service. (user)
+  - **Why:** They are test tooling, installed only for development, and never reach the app bundle or the production API image.
+  - **Implications:**
+    - They come in through `jest-expo`, and `vitest` shares the same `jsdom`. (Claude)
+    - On 2026-12-28, `npm ls --omit=dev` listed none of them, and neither the app's Android bundle nor the API's bundle held them. (Claude)
+    - A new finding, or one in another package, is not covered.
+
 ## Open items
 
 - The block of outside links is not checked on iOS.
