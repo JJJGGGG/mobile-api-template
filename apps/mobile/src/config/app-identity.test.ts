@@ -1,9 +1,9 @@
-type Identity = typeof import('./app-identity');
+import type * as AppIdentity from './app-identity';
 
 const load = (expoConfig: object | null) => {
   jest.resetModules();
   jest.doMock('expo-constants', () => ({ __esModule: true, default: { expoConfig } }));
-  return require('./app-identity') as Identity;
+  return require('./app-identity') as typeof AppIdentity;
 };
 
 describe('app identity', () => {
