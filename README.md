@@ -34,6 +34,12 @@ The testing rule is in [.claude/rules/testing.md](.claude/rules/testing.md). Cov
 - To look for redundant tests, add `-- --disableBail` to a workspace's command. Without it Stryker stops at the first test that kills a mutant, so the others look useless. A test that kills only mutants that other tests kill is a candidate, not a verdict: it may check something outside models and services.
 - Stryker copies the app into `.stryker-tmp/`, leaving out env, key and credential files (`ignorePatterns` in each `stryker.config.json`; a new kind of secret file is added there too).
 
+## CI
+
+On pull requests to `main` and `release`, and on pushes to `main`, GitHub Actions runs lint, typecheck, the tests, the Expo package version check, the release bundle check and gitleaks over the full history. The API image is built only when the Docker files change. Coverage, mutation testing, the Maestro flows and CodeQL don't run in CI. Details are in [docs/contributing.md](docs/contributing.md#ci).
+
+The template's own repository is public, so it can have CodeQL: turn on "default setup" in its settings (Code security). There is no workflow file for it, because it would fail in a private app repository on the free plan.
+
 ## Local database
 
 `docker-compose.yml` is for local work only, never a deployment.

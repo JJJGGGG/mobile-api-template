@@ -21,7 +21,7 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 - `npm run dev:up` starts Postgres; `npm run dev:reset` deletes the data first.
 - `npm run stack:up` also builds and runs the API image. `npm run dev:down` stops everything.
 - Migrations run only on demand, with `npm run dev:migrate`: on a new or reset database, and after `npm run db:generate`.
-- Postgres is pinned by digest too: to bump it, run `docker buildx imagetools inspect postgres:17` and copy the `Digest` into `docker-compose.yml`. A new major needs the user's OK, and can't read the old volume.
+- Postgres is pinned by digest too: Dependabot proposes the bumps. To bump it by hand, run `docker buildx imagetools inspect postgres:17` and copy the `Digest` into `docker-compose.yml`. A new major needs the user's OK, and can't read the old volume.
 
 ## Docker
 
@@ -32,7 +32,7 @@ From the repo root:
 
 The final image holds only the bundle, runs as user 10001 and sets `NODE_ENV=production`. A new workspace's `package.json` must be added to the Dockerfile, or `npm ci` fails.
 
-The base image is pinned by digest, so its security updates don't arrive on their own. To bump it, run `docker buildx imagetools inspect node:24-slim` and copy the `Digest` into both `FROM` lines that name the image.
+The base image is pinned by digest, so its security updates arrive only when the digest is bumped. Dependabot proposes the bumps weekly. To bump it by hand, run `docker buildx imagetools inspect node:24-slim` and copy the `Digest` into both `FROM` lines that name the image.
 
 ## Migrations
 

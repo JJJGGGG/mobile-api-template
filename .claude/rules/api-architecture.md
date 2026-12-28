@@ -39,7 +39,7 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
 - **Decision:** `apps/api/Dockerfile`, built from the repo root, ships only the bundle on a plain Node image pinned by digest, as a numeric non-root user. (user)
   - **Why:** It runs on any container platform, and a pinned image makes builds repeatable.
   - **Implications:**
-    - Base-image security updates arrive only when someone bumps the digest.
+    - Base-image security updates arrive only when someone merges a digest bump, which Dependabot proposes weekly.
     - The root `.dockerignore` lists what enters the build context and keeps secrets out of it. (Claude)
 
 ## Database

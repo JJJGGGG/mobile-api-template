@@ -14,7 +14,7 @@ The rules themselves, and the accepted risks, are in `.claude/rules/security.md`
 1. **`.gitignore`:** env files (`.env*` and `*.env`, except `.env.example`), signing keys and certificates (`*.pem`, `*.key`, `*.p8`, `*.p12`, `*.jks`, `*.keystore`, `*.mobileprovision`), credentials files and local databases.
 2. **gitleaks pre-commit hook (`.husky/pre-commit`):** scans the staged changes before every commit and rejects the commit if it finds a secret. If gitleaks isn't installed, or resolves to a copy inside `node_modules`, the hook blocks the commit.
 3. **gitleaks config (`.gitleaks.toml`):** the default gitleaks rules, plus a rule for passwords in `postgres://` and `postgresql://` URLs. The project adds no allowlist, but the default one still applies: it skips some files (such as lockfiles, images and `.gitleaks.toml`) and some values (such as `${DB_PASSWORD}`). A literal placeholder such as `change-me` in such a URL is reported.
-4. **gitleaks in CI (added in step 9):** scans the full git history, so it also catches commits that skipped the hook.
+4. **gitleaks in CI (`.github/workflows/ci.yml`):** scans the full git history, so it also catches commits that skipped the hook.
 5. **Claude Code guardrails:** the env-file hook and the `Read` and `Edit` deny rules in `.claude/settings.json`, which keep Claude's tools away from env files, keys and credentials. A script that opens a file itself gets past them.
 
 ## Git hooks
@@ -35,7 +35,7 @@ husky sets them up when you run `npm install`.
 - A clone where `npm install` hasn't run, or ran with `--ignore-scripts`, has no hooks.
 - `git add -f` adds a file that `.gitignore` excludes. The hook still scans its content.
 
-CI will scan the full history (added in step 9). It runs after the push, so treat a secret it finds as leaked. Until then, nothing else catches a commit that skipped the hook; to scan the history yourself, run `gitleaks git --redact --config .gitleaks.toml`. GitHub's push protection would stop a secret before it reaches the remote, but a private repository needs a paid plan for it.
+CI scans the full history. It runs after the push, so treat a secret it finds as leaked. To scan the history yourself before pushing, run `gitleaks git --redact --config .gitleaks.toml`. GitHub's push protection would stop a secret before it reaches the remote, but a private repository needs a paid plan for it.
 
 gitleaks finds known token formats and high-entropy values assigned to secret-looking names. A random string without that context, or a short or low-entropy password, can get through, so the first protection is still not putting secrets in the repo.
 
