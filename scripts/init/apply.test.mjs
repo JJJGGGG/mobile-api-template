@@ -4,7 +4,10 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { ignoredIn, repoFiles } from './apply.mjs';
+import { ignoredIn, repoFiles, uncommittedChanges } from './apply.mjs';
+
+// A Git hook exports these, and the tests would then write to the real repo instead of their own.
+for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR']) delete process.env[name];
 
 test('lists the files init may edit: no link, ignored file or deleted file', (context) => {
   const root = mkdtempSync(path.join(tmpdir(), 'files-'));
@@ -32,4 +35,13 @@ test('names the ignored files that removing a folder would lose, but no installe
     writeFileSync(path.join(root, file), '');
   }
   assert.deepEqual(ignoredIn(root, ['gone', 'missing.md']), ['gone/.env']);
+});
+
+test('sees an untracked file even where Git is set to hide them', (context) => {
+  const root = mkdtempSync(path.join(tmpdir(), 'dirty-'));
+  context.after(() => rmSync(root, { recursive: true, force: true }));
+  execFileSync('git', ['init', '--quiet'], { cwd: root });
+  execFileSync('git', ['config', 'status.showUntrackedFiles', 'no'], { cwd: root });
+  writeFileSync(path.join(root, 'new.txt'), '');
+  assert.match(uncommittedChanges(root), /new\.txt/);
 });

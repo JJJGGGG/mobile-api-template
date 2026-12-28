@@ -16,6 +16,11 @@ export function repoFiles(root) {
   return list.toString().split('\0').filter((file) => file && isFile(path.join(root, file)));
 }
 
+/** What `git status` reports, untracked files included whatever the user's settings. */
+export function uncommittedChanges(root) {
+  return execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root }).toString();
+}
+
 /** The ignored files under these paths, installed packages aside: deleting them can't be undone. */
 export function ignoredIn(root, paths) {
   const args = ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory', '--', ...paths];

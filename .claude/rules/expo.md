@@ -16,4 +16,4 @@ paths:
 - **Decision:** The app runs as a development build, with `expo-dev-client`, not in Expo Go. (Claude)
   - **Why:** A development build runs the app's own native settings and config plugins, which Expo Go doesn't.
   - **Implications:**
-    - `android/` and `ios/` are generated and gitignored, so native settings live in `app.json` and in `apps/mobile/plugins/`.
+    - `android/` and `ios/` are generated and gitignored, so native settings live in `app.json`, `app.config.js` (which adds the identity of `app-identity.json`) and `apps/mobile/plugins/`.

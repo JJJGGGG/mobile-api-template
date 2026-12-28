@@ -29,6 +29,10 @@ This is the README of a template repository. It scaffolds a new app: an Expo mob
 <!-- end:part -->
 - `packages/contracts`: the zod schemas of the API's requests and responses.
 
+<!-- part:template -->
+In the template, `npm test` also runs the quick tests of `npm run init`.
+<!-- end:part -->
+
 ## Tests
 
 The testing rule is in [.claude/rules/testing.md](.claude/rules/testing.md). Coverage and mutation testing run on demand, to find untested code and redundant tests. Neither has a threshold, and no hook runs them.
@@ -123,8 +127,10 @@ The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Build 
 |---|---|
 | `displayName` | The name people see. |
 | `slug` | The short name of the project. |
-| `scheme` | The URL scheme of the app's own links. |
-| `appId` | The id of the app on devices and in the stores. |
+
+<!-- part:mobile -->
+The file also holds `scheme`, the URL scheme of the app's own links, and `appId`, the Android package and iOS bundle id.
+<!-- end:part -->
 
 <!-- part:template -->
 The template ships sample values, so everything builds and tests before any renaming.

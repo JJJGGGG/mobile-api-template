@@ -1,12 +1,12 @@
 // `npm run init`: run once, in a repo created from the template. It keeps the chosen parts, writes
 // app-identity.json and removes itself. It never commits: review the changes with git.
 import * as prompts from '@clack/prompts';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { collectAnswers, parseFlags, withoutPrompts } from './answers.mjs';
-import { applyAnswers, droppedParts, ignoredIn } from './apply.mjs';
+import { applyAnswers, droppedParts, ignoredIn, uncommittedChanges } from './apply.mjs';
 import { defaultsFrom } from './identity.mjs';
 import { PARTS, TEMPLATE } from './parts.mjs';
 
@@ -58,8 +58,7 @@ const withPrompts = {
 
 // The changes are reviewed as a diff, so there must be nothing else in it.
 function checkCleanTree() {
-  const changes = execFileSync('git', ['status', '--porcelain'], { cwd: root }).toString();
-  if (changes) throw new Error('Commit or stash your changes first: init only runs on a clean tree.');
+  if (uncommittedChanges(root)) throw new Error('Commit or stash your changes first: init only runs on a clean tree.');
 }
 
 async function main() {
