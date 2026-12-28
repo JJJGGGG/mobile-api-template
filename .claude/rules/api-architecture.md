@@ -125,6 +125,11 @@ Feature modules under `apps/api/src/modules/<domain>/`, layered controller → s
 - **Decision:** CORS is closed unless `CORS_ORIGINS` lists exact origins. (user)
   - **Why:** No browser origin should reach the API by default.
 
+- **Decision:** Permission checks live in Nest guards, never in controllers or services. (user)
+  - **Why:** Every route's access is then decided in one place and can be reviewed there.
+  - **Implications:**
+    - The `security-reviewer` agent checks that every new route is covered.
+
 ## Health and configuration
 
 - **Decision:** `GET /health/live` never touches the database, and `GET /health/ready` checks it, answering 200 or 503. (user)

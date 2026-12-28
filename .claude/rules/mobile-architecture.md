@@ -100,6 +100,14 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - Every new variable is validated there and added to `apps/mobile/.env.example`.
     - Nothing secret goes behind `EXPO_PUBLIC_`, which is inlined into the bundle.
 
+## Logging
+
+- **Decision:** A release build logs no user data: no names, amounts, content or request parameters. (user)
+  - **Why:** Device logs can be read and shared outside the app.
+  - **Implications:**
+    - Fuller detail is allowed only in code of the `dev` build variant, as `src/` has no `__DEV__`, and it never includes tokens or secrets. (Claude)
+    - The app logs nothing today, and lint doesn't check it. (Claude)
+
 ## Build variants
 
 How they work is in `docs/build-variants.md`.

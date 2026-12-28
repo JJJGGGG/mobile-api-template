@@ -43,3 +43,5 @@ description: Decisions that apply to the whole project.
 - **Decision:** Dependabot ignores Node majors in Docker; `.nvmrc` and the image move together by hand. (user)
   - **Why:** CI would not notice an image on another major than `.nvmrc`.
 <!-- end:part -->
+- **Decision:** Anything sensitive, such as cryptography, gets its own package in `packages/`, and lint bans its library everywhere else. (user)
+  - **Why:** Sensitive code is then reviewed in one place.
