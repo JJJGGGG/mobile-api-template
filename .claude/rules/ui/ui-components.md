@@ -73,16 +73,21 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
 - **Decision:** A press highlight reaches past the content on both sides, and the content doesn't move. (user: it must look production-ready; the way of doing it is Claude's)
   - **Why:** A highlight flush against the text looks unfinished, and plain padding would break the alignment with the rest of the screen.
   - **Implications:**
-    - `Pressable`, `Switch`, `Checkbox` and `Radio` do it; `Button` and `Select` draw their own box and don't.
+    - `Pressable` does it; `Button` and `Select` draw their own box and don't, and the rows of `Switch`, `Checkbox` and `Radio` run to the borders of their container (next decision).
     - It is the `paddingHorizontal` and `marginHorizontal` of the area, so a caller's `padding` or `margin` shorthand doesn't replace them. (Claude)
     - Content narrower than the touch target takes less room in a row than its touch area, so neighbours can overlap it; use `IconButton` for an icon alone. (Claude)
 
+- **Decision:** The press highlight of a `Switch`, `Checkbox` or `Radio` row runs to the borders of its card or screen, with square corners. (user)
+  - **Why:** A highlight that reaches a little past the chips and fields looks misaligned.
+  - **Implications:**
+    - A row assumes its container has `space[4]` of horizontal padding, as `Card` and `Screen` do; in a `Dialog`, which has more, the highlight stops short of the borders. (Claude)
+
 - **Decision:** The template has no patterns (list rows, banners, empty or error states) and no product components; each app builds its own on the primitives. (user)
   - **Why:** A pattern depends on the product.
-- **Decision:** The labels of `Switch`, `Checkbox` and `Radio`, and a field's helper and error text, are indented by `space[2]`. (user: indent the rows and move the helper left; the amount is Claude's)
+- **Decision:** The labels of `Switch`, `Checkbox` and `Radio`, and a field's helper and error text, are indented by `space[2]`; chips and fields keep Paper's own padding. (user: the look; the amount is Claude's)
   - **Why:** It is the look the user chose on the phone.
   - **Implications:**
-    - It is the one move of content next to the press highlight, which otherwise leaves content where it was.
+    - A row's label is inset by that step inside its container's padding; its control gets no extra step. (user)
 
 - **Decision:** `Button` is built on Paper's `TouchableRipple`, so a label that doesn't fit wraps. (user)
   - **Why:** Large system text and translations must not cut a button's label.

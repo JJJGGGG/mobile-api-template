@@ -21,7 +21,7 @@ describe('TextField', () => {
     expect(screen.queryByText('Short')).toBeNull();
   });
 
-  it('indents its message by the same step as the control labels', async () => {
+  it('indents its message a little from the edge of the field', async () => {
     await render(<TextField label="Title" value="" onChangeText={jest.fn()} helper="Short" />);
     expect(screen.getByText('Short')).toHaveStyle({ paddingHorizontal: space[2] });
   });

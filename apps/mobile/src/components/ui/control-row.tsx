@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { TouchableRipple } from 'react-native-paper';
 import { minTouchTarget, space } from '@/theme';
 import { AppText } from './app-text';
-import { pressArea } from './press-area';
 
 type ControlRowProps = {
   role: 'switch' | 'checkbox' | 'radio';
@@ -25,7 +24,7 @@ export function ControlRow({ role, label, checked, disabled, onPress, children }
       accessibilityState={{ checked, disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
-      // Clips the highlight to the rounded corners.
+      // Changes how Android draws the press; the look approved on the phone has it.
       borderless
       style={styles.target}>
       <View style={styles.row}>
@@ -42,9 +41,12 @@ export function ControlRow({ role, label, checked, disabled, onPress, children }
 
 const styles = StyleSheet.create({
   target: {
-    ...pressArea,
-    // The label is indented a little from the fields' edge.
-    paddingStart: pressArea.paddingHorizontal + space[2],
+    // The highlight runs to the borders of a card or a screen, whose padding is space[4], with square
+    // corners. The label sits space[2] inside that padding, level with a field's helper text. The
+    // control gets no such step: Paper's controls already bring their own room.
+    marginHorizontal: -space[4],
+    paddingStart: space[4] + space[2],
+    paddingEnd: space[4],
     minHeight: minTouchTarget,
     justifyContent: 'center',
   },

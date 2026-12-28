@@ -28,12 +28,8 @@ describe('Switch', () => {
     expect(control()).toBeDisabled();
   });
 
-  it('indents its label, with room for the highlight beside it', async () => {
+  it('runs its highlight to the borders of a card, with its label inset a little', async () => {
     await render(<Switch label="Alerts" value={false} onChange={jest.fn()} />);
-    expect(screen.getByRole('switch')).toHaveStyle({
-      paddingStart: space[2] + space[2],
-      paddingHorizontal: space[2],
-      marginHorizontal: -space[2],
-    });
+    expect(screen.getByRole('switch')).toHaveStyle({ paddingStart: space[4] + space[2], paddingEnd: space[4], marginHorizontal: -space[4] });
   });
 });
