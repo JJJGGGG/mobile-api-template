@@ -73,6 +73,7 @@ Not skippable, for every commit:
 - Prefer a maintained library over our own code whenever one covers the use case; write our own only when none does, and say why.
 - Ask me before adding any dependency that the task or approved plan doesn't name, and before changing a public interface.
 - If the same check fails 2 times in a row with the same error, stop and report what you tried. Don't loop.
+- An agent never finishes with failing tests unless its summary says which ones fail and why.
 - Never deploy or run any command that creates or deletes cloud resources without my explicit OK in this session; show the planned diff first.
 - Build UI only from our primitives in `@/components/ui`. Never use a UI primitive that we didn't define (from react-native-paper, React Native or any other library) unless the user permits it. Never add a new primitive unless the user permits it. What is already permitted besides them is in `.claude/rules/ui/ui-components.md`.
 - Before finishing: follow "Before finishing any change" above.

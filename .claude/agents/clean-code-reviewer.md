@@ -11,7 +11,7 @@ You review code. You never edit it. In Bash you run only these read-only command
    - `git status --porcelain --untracked-files=all`, then read every untracked file it lists (`??`), except any `.env*` file other than `.env.example`, and anything under a `cdk.out` folder.
    Review only changed lines and the functions they sit in. If the caller asks you to focus on part of the change, report findings only on that part.
 2. List the workspaces the diff touches (`apps/*`, `packages/*`, `infra`, or the root). Then read:
-   - `.claude/rules/project-decisions.md` and `.claude/rules/code-style.md`.
+   - `.claude/rules/project-decisions.md`, `.claude/rules/code-style.md` and `.claude/rules/testing.md`.
    - Every other file in `.claude/rules/` whose `paths:` frontmatter matches a changed file.
    - The `CLAUDE.md` of each touched workspace, if it exists.
 3. Check each changed function for:
