@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
+    "coverage": "jest --coverage",
     "mutation": "stryker run"
   },
   "dependencies": {

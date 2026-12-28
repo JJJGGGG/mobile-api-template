@@ -15,6 +15,7 @@
     "test": "npm run test:hooks && npm run test --workspaces --if-present",
     "check:release": "npm run check:release -w @myapp/mobile",
     "mutation": "npm run mutation --workspaces --if-present",
+    "coverage": "npm run coverage --workspaces --if-present",
     "test:hooks": "node --test '.claude/hooks/**/*.test.mjs'",
     "dev:up": "docker compose up -d --wait postgres",
     "dev:migrate": "docker compose run --rm --build migrate",
