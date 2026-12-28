@@ -1,7 +1,7 @@
 # MyApp
 
 <!-- part:template -->
-This is the README of a template repository. It scaffolds a new app: an Expo mobile app and a NestJS API in one npm-workspaces monorepo. `npm run init` turns it into the app's own README (see "Creating an app from the template").
+This is the README of a template repository. It scaffolds a new app: an Expo mobile app and a NestJS API in one npm-workspaces monorepo. `npm run setup` turns it into the app's own README (see "Creating an app from the template").
 <!-- end:part -->
 
 ## Prerequisites
@@ -27,10 +27,10 @@ This is the README of a template repository. It scaffolds a new app: an Expo mob
 <!-- part:mobile -->
 - `apps/mobile`: the app.
 <!-- end:part -->
-- `packages/contracts`: the zod schemas of the API's requests and responses.
+- `packages/contracts`: the zod schemas of requests and responses.
 
 <!-- part:template -->
-In the template, `npm test` also runs the quick tests of `npm run init`.
+In the template, `npm test` also runs the quick tests of `npm run setup`.
 <!-- end:part -->
 
 ## Tests
@@ -105,7 +105,13 @@ It starts without a database, and `GET /health/ready` answers 503 until it can r
 
 1. Copy `apps/mobile/.env.example` to `apps/mobile/.env`.
 2. `npm run android -w @app/mobile` builds and installs the development build and starts Metro. It needs the Android SDK and a device or emulator.
+<!-- end:part -->
+<!-- part:api+mobile -->
 3. With an API on port 3000 of your machine, a phone connected over adb reaches it after `adb reverse tcp:3000 tcp:3000`.
+<!-- end:part -->
+<!-- part:mobile -->
+
+The health feature (`apps/mobile/src/features/health`) is the example to replace with the first real feature. Without a backend at `EXPO_PUBLIC_API_URL`, its cards show their error state.
 
 The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Build variants and end-to-end tests are in [docs/build-variants.md](docs/build-variants.md). Commands, architecture and the design system are in [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) and [docs/design-system.md](docs/design-system.md).
 <!-- end:part -->
@@ -146,13 +152,13 @@ Then run `npx expo prebuild --clean` in `apps/mobile`, which regenerates the nat
 ## Creating an app from the template
 
 1. Create a private repository from this template.
-2. Run `npm install`, then `npm run init`. It asks which parts to keep (mobile app, API), the name, the reverse domain and the values derived from them, then removes what you don't keep and itself. It commits nothing: review the changes with `git diff`, then commit them. It only runs on a clean tree.
+2. Run `npm install`, then `npm run setup`. It asks which parts to keep (mobile app, API), the name, the slug and, if you keep mobile, the reverse domain, URL scheme and app id, then removes what you don't keep and itself. It commits nothing: review the changes with `git diff`, then commit them. It only runs on a clean tree.
 3. Go through the checklist below.
 4. Create the Jira project and the cards.
 
-Each question has a flag, so it can run without prompts: `npm run init -- --parts mobile,api --name "Sample App" --domain org.sample --slug sample-app --scheme sample --app-id org.sample.app --yes`. With `--yes`, a question without a flag takes its default, and init stops if removing a part would delete ignored files, such as a `.env`, unless `--delete-ignored` is passed too.
+Each question has a flag, so it can run without prompts: `npm run setup -- --parts mobile,api --name "Sample App" --domain org.sample --slug sample-app --scheme sample --app-id org.sample.app --yes`. `--domain`, `--scheme` and `--app-id` are only for an app that keeps mobile. With `--yes`, a question without a flag takes its default, and setup stops if removing a part would delete ignored files, such as a `.env`, unless `--delete-ignored` is passed too.
 
-A change to the template is checked with `npm run test:init`, which runs init on copies of the repo. It takes a few minutes, so it is not part of `npm test`; `.github/workflows/template.yml` runs it. A block that belongs to one part is marked with `part:` comments, and whole files are listed in `scripts/init/parts.mjs`.
+A change to the template is checked with `npm run test:setup`, which runs setup on copies of the repo. It takes a few minutes, so it is not part of `npm test`; `.github/workflows/template.yml` runs it. A block that belongs to one part is marked with `part:` comments, and whole files are listed in `scripts/setup/parts.mjs`.
 <!-- end:part -->
 
 ## Adapt per app
@@ -181,7 +187,7 @@ Every file to adapt ships as a placeholder version, never empty: change its cont
 <!-- end:part -->
 - [ ] Cloud: provider, infrastructure as code, account, regions, budget, throttling and `docs/deploy.md`.
 - [ ] GitHub settings: turn on Dependabot alerts and security updates. A ruleset, secret scanning, push protection and CodeQL need a paid plan on a private repository, so they become a card.
-- [ ] Jira project and these 4 cards:
+- [ ] Jira project and these cards:
   - Ruleset, secret scanning and CodeQL, for when the repository is on a paid plan.
   - App identity.
   - Evals, if the app has an AI agent.

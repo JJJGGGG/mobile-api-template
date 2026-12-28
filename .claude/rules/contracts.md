@@ -15,13 +15,17 @@ paths:
   - **Why:** Both sides of an endpoint consume it, and they run in different places, so it can't depend on either's runtime.
   - **Implications:**
     - Lint allows only `zod` and relative imports, plus `vitest` in tests.
+    <!-- part:api -->
     - Imports have no file extensions, so plain Node can't run the source: the API needs a bundler or a TypeScript loader.
+    <!-- end:part -->
 
 - **Decision:** Response schemas ignore unknown fields and are never strict objects. (user)
   - **Why:** Installed app versions stay around for months, and must not break when the API adds a field.
   - **Implications:**
     - A response can gain fields, but never lose or change one without a new version.
+    <!-- part:api -->
     - API-side request schemas may be strict, because the server controls what it accepts.
+    <!-- end:part -->
 
 - **Decision:** Adding a value to an enum in a response is a breaking change. (user)
   - **Why:** An installed app rejects a value it doesn't know.
@@ -31,4 +35,6 @@ paths:
   - **Implications:**
     - `GET /health/ready` answers 200 or 503 with `{ status, version, checks }` in both cases.
     - `GET /health/live` answers 200 with `{ status, version }`.
+    <!-- part:api -->
     - The API creates a request id for every request.
+    <!-- end:part -->

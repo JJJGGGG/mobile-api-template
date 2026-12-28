@@ -1,5 +1,5 @@
-// `npm run init`: run once, in a repo created from the template. It keeps the chosen parts, writes
-// app-identity.json and removes itself. It never commits: review the changes with git.
+// What `npm run setup` does (setup.mjs). It keeps the chosen parts, writes app-identity.json and
+// removes itself. It never commits: review the changes with git.
 import * as prompts from '@clack/prompts';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -60,7 +60,7 @@ const withPrompts = {
 
 // The changes are reviewed as a diff, so there must be nothing else in it.
 function checkCleanTree() {
-  if (uncommittedChanges(root)) throw new Error('Commit or stash your changes first: init only runs on a clean tree.');
+  if (uncommittedChanges(root)) throw new Error('Commit or stash your changes first: setup only runs on a clean tree.');
 }
 
 async function main() {
@@ -77,7 +77,8 @@ async function main() {
   // Brings the lockfile in step with the workspaces and dependencies that are left.
   const { status } = spawnSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: root, stdio: 'inherit' });
   if (status !== 0) throw new Error('npm install failed: run it again before committing, or CI will fail.');
-  console.log('Done. Nothing is committed: review the changes with git status and git diff.');
+  console.log('Done. Nothing is committed: review the changes with git status and git diff, then commit');
+  console.log('them, package-lock.json included.');
 }
 
 main().catch((error) => {

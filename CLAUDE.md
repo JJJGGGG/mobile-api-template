@@ -1,5 +1,7 @@
+<!-- part:template -->
 <!-- Template: adapt the parts marked "adapt" when creating an app. -->
 
+<!-- end:part -->
 # MyApp <!-- adapt -->
 
 <!-- adapt: one or two sentences on what the app does, for whom, and its privacy stance -->
@@ -28,9 +30,9 @@ Run from the root:
 - `npm run check:release`: fail if build variant code is in the mobile release bundle.
 <!-- end:part -->
 <!-- part:template -->
-- `npm test` in the template also runs the quick tests of init.
-- `npm run init`: turn the template into an app; run once, in a repo created from it.
-- `npm run test:init`: run init on copies of the repo and check each result. It takes a few minutes.
+- `npm test` in the template also runs the quick tests of setup.
+- `npm run setup`: turn the template into an app; run once, in a repo created from it.
+- `npm run test:setup`: run setup on copies of the repo and check each result. It takes a few minutes.
 <!-- end:part -->
 
 A new workspace has `lint`, `typecheck` and `test` scripts.

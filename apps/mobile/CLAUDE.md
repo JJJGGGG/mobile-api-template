@@ -30,10 +30,12 @@ To rename the app, edit that file, then run `npx expo prebuild --clean`. The app
 
 Copy `.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL`. `src/config/env.ts` validates it, and the app shows a configuration error if it is missing or invalid. Restart Metro with `npm start`, which clears its cache, after a change, because the value is inlined into the bundle.
 
+<!-- part:api -->
 | Where the app runs | `EXPO_PUBLIC_API_URL` |
 |---|---|
 | Phone over USB or wireless adb | `http://localhost:3000`, with `adb reverse tcp:3000 tcp:3000` |
 | Android emulator | `http://10.0.2.2:3000` |
+<!-- end:part -->
 
 `http:` is accepted only in build variants; a build without one needs `https:`. Never put a secret behind `EXPO_PUBLIC_`: it ends up in the app bundle.
 

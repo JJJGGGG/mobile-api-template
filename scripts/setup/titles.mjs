@@ -1,4 +1,4 @@
-// The headings init writes, and the order of the new app's README.
+// The headings setup writes, and the order of the new app's README.
 
 const CHECKLIST = '## Adapt per app';
 

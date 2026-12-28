@@ -27,7 +27,7 @@ The job **`docker`** (`.github/workflows/docker.yml`) builds the API image only 
 To bump gitleaks, change `GITLEAKS_VERSION` in `ci.yml`, and `GITLEAKS_SHA256` to the hash of the `linux_x64` tarball in the release's `gitleaks_<version>_checksums.txt`. Update the version in `docs/security.md` too.
 
 <!-- part:template -->
-In the template only, the job **`init`** (`.github/workflows/template.yml`) runs `npm run test:init` on pull requests to `main` and on pushes to `main`.
+In the template only, the job **`setup`** (`.github/workflows/template.yml`) runs `npm run test:setup` on pull requests to `main` and on pushes to `main`.
 <!-- end:part -->
 
 ## Dependency updates

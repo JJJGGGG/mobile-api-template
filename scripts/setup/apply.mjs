@@ -1,6 +1,6 @@
 // Turns the template into the app that was asked for.
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { PART_NAMES, stripParts } from './markers.mjs';
 import { PARTS, TEMPLATE } from './parts.mjs';
@@ -38,7 +38,7 @@ function editFile(root, file, edit) {
 
 function replaceText(root, [file, from, to]) {
   editFile(root, file, (text) => {
-    if (!text.includes(from)) throw new Error(`${file} no longer holds "${from}" (scripts/init/parts.mjs).`);
+    if (!text.includes(from)) throw new Error(`${file} no longer holds "${from}" (scripts/setup/parts.mjs).`);
     return text.replace(from, to);
   });
 }
@@ -55,10 +55,17 @@ function removeFromJson(root, { file, key, value }) {
   });
 }
 
+/** A folder that held only what was removed, such as scripts/, goes too. */
+function removePath(root, file) {
+  rmSync(path.join(root, file), { recursive: true, force: true });
+  const folder = path.join(root, path.dirname(file));
+  if (existsSync(folder) && readdirSync(folder).length === 0) rmdirSync(folder);
+}
+
 function remove(root, { replace, json, paths }) {
   replace.forEach((entry) => replaceText(root, entry));
   json.forEach((entry) => removeFromJson(root, entry));
-  paths.forEach((file) => rmSync(path.join(root, file), { recursive: true, force: true }));
+  paths.forEach((file) => removePath(root, file));
 }
 
 export function applyAnswers(root, { parts, identity }) {

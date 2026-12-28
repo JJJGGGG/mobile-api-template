@@ -1,6 +1,6 @@
 name: Template
 
-# Only in the template: runs init on copies of the repo. `npm run init` deletes this workflow.
+# Only in the template: runs setup on copies of the repo. `npm run setup` deletes this workflow.
 on:
   pull_request:
     branches: [main]
@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  init:
-    name: init
+  setup:
+    name: setup
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -31,4 +31,4 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run test:init
+      - run: npm run test:setup
