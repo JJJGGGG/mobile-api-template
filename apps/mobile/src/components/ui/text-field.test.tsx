@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Linking } from 'react-native';
+import { space } from '@/theme';
 import { TextField } from './text-field';
 
 const userText = 'https://example.com a@example.com +1 555 0100';
@@ -18,6 +19,11 @@ describe('TextField', () => {
     await screen.rerender(<TextField label="Title" value="" onChangeText={jest.fn()} helper="Short" error="Required" />);
     expect(screen.getByText('Required')).toBeTruthy();
     expect(screen.queryByText('Short')).toBeNull();
+  });
+
+  it('indents its message by the same step as the control labels', async () => {
+    await render(<TextField label="Title" value="" onChangeText={jest.fn()} helper="Short" />);
+    expect(screen.getByText('Short')).toHaveStyle({ paddingHorizontal: space[2] });
   });
 
   it('gives the helper or the error as the hint of the input', async () => {

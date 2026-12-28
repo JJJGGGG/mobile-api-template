@@ -50,5 +50,5 @@ export function Field({ children, helper, error }: FieldProps) {
 const styles = StyleSheet.create({
   // No lineHeight: a native text input places its text badly when one is set.
   input: { ...type.body, lineHeight: undefined },
-  message: { paddingHorizontal: space[4], paddingTop: space[1] },
+  message: { paddingHorizontal: space[2], paddingTop: space[1] },
 });

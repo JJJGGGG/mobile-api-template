@@ -78,6 +78,11 @@ The other files of the folder (`useAnnouncement`, `useReduceMotion`, `PortalHost
 
 - **Decision:** The template has no patterns (list rows, banners, empty or error states) and no product components; each app builds its own on the primitives. (user)
   - **Why:** A pattern depends on the product.
+- **Decision:** The labels of `Switch`, `Checkbox` and `Radio`, and a field's helper and error text, are indented by `space[2]`. (user: indent the rows and move the helper left; the amount is Claude's)
+  - **Why:** It is the look the user chose on the phone.
+  - **Implications:**
+    - It is the one move of content next to the press highlight, which otherwise leaves content where it was.
+
 - **Decision:** `Button` is built on Paper's `TouchableRipple`, so a label that doesn't fit wraps. (user)
   - **Why:** Large system text and translations must not cut a button's label.
   - **Implications:**

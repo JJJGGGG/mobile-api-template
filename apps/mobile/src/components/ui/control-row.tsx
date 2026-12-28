@@ -41,7 +41,13 @@ export function ControlRow({ role, label, checked, disabled, onPress, children }
 }
 
 const styles = StyleSheet.create({
-  target: { ...pressArea, minHeight: minTouchTarget, justifyContent: 'center' },
+  target: {
+    ...pressArea,
+    // The label is indented a little from the fields' edge.
+    paddingStart: pressArea.paddingHorizontal + space[2],
+    minHeight: minTouchTarget,
+    justifyContent: 'center',
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   label: { flex: 1 },
 });
