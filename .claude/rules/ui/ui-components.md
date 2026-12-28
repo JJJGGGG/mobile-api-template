@@ -3,6 +3,7 @@ name: ui-components
 description: UI is built only from our primitives; the list of them and what may be used besides.
 paths:
   - "apps/mobile/src/**/*.{ts,tsx}"
+  - "apps/mobile/variants/**"
 ---
 
 # UI components
@@ -19,7 +20,7 @@ paths:
 
 ## The primitives
 
-In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`), with typed props, tokens only and a test.
+In `apps/mobile/src/components/ui/`, one file each (`Divider` is in `card.tsx`), with typed props, tokens only, a test and a place in the `dev` showcase.
 
 | Primitive | What it is |
 |---|---|

@@ -1,3 +1,5 @@
+export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_E2E__';
+
 /** What the fakes answer. A Maestro flow chooses it with the selector on Home. */
 export const healthStates = {
   ready: 'State: ready',

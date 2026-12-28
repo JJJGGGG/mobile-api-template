@@ -12,7 +12,7 @@ From the repo root, add `-w @myapp/mobile`, or run them from this folder:
 - `npm run ios`: the same on iOS, which needs Xcode. Nothing has been checked on iOS.
 - `npm start`: starts Metro only, for a development build that is already installed.
 
-All of these select the `dev` build variant (`docs/build-variants.md`). `npm run start:demo` starts Metro with `demo`: sample data, no API and no `.env`.
+`npm start`, `android`, `android:arm64` and `ios` select the `dev` build variant (`docs/build-variants.md`). `npm run start:demo` starts Metro with `demo`: sample data, no API and no `.env`.
 
 End-to-end tests run on a release build of the `e2e` variant, whose fakes are chosen on Home: `npm run android:e2e` installs it, **replacing the development build**, and `npm run e2e` runs the Maestro flows in `.maestro/` with the Maestro CLI, which is installed separately. `npm run start:e2e` serves the same variant to the development build.
 
@@ -41,6 +41,9 @@ src/hooks/          app-wide providers and query keys
 src/theme/ src/i18n/ src/config/ src/domain/ src/utils/
 plugins/            local Expo config plugins
 __tests__/          screen-level flow tests
+variants/           build variant replacements (docs/build-variants.md)
+scripts/            the variant resolver, checks and lint helpers
+.maestro/           end-to-end flows
 ```
 
 ## UI

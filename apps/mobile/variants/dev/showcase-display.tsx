@@ -11,6 +11,8 @@ import { Stack } from '@/components/ui/stack';
 import { type IconName, icons } from '@/theme';
 import { Section } from './showcase-section';
 
+export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_DEV__';
+
 const iconNames = Object.keys(icons) as IconName[];
 
 export function ShowcaseDisplay() {

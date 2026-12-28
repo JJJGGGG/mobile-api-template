@@ -13,6 +13,8 @@ import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { Section } from './showcase-section';
 
+export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_DEV__';
+
 const buttonVariants: ButtonVariant[] = ['primary', 'secondary', 'tertiary', 'destructive'];
 const options = [
   { value: 'one', label: 'Option one' },

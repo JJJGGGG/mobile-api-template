@@ -4,6 +4,8 @@ import { Stack } from '@/components/ui/stack';
 import { borderWidth, radius, space, type, type TypeRole, useTokens } from '@/theme';
 import { Section } from './showcase-section';
 
+export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_DEV__';
+
 const typeRoles = Object.keys(type) as TypeRole[];
 
 /** Every color role by its name, such as `status.danger.text`, with its value. */

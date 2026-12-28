@@ -96,6 +96,7 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
   - **Why:** A wrong URL should fail at startup, not on the first request.
   - **Implications:**
     - The root layout renders `ConfigError` instead of the app when the value is missing or invalid.
+    - The `demo` and `e2e` variants replace `env.ts` and need no value (Build variants, below).
     - Every new variable is validated there and added to `apps/mobile/.env.example`.
     - Nothing secret goes behind `EXPO_PUBLIC_`, which is inlined into the bundle.
 
@@ -108,7 +109,7 @@ How they work is in `docs/build-variants.md`.
   - **Implications:**
     - `BUILD_VARIANT` makes Metro swap files by their resolved path; replacements live in `apps/mobile/variants/`.
     - Swaps target only `src/config/`, `src/features/*/repository.ts` and `src/components/app/`. (user)
-    - Variants import from `src/` only types, plus values from `components/ui/`, `theme/`, feature models and repository fakes. (user)
+    - Variants import from `src/` only types, plus values from `components/ui/`, `@/theme`, feature models and repository fakes. (user)
     - Lint rejects `__DEV__` and `BUILD_VARIANT` in `src/`, with no exception. (user)
     - `plugins/with-variant-input.js` makes Gradle bundle again when the variant changes. (user)
 
@@ -117,13 +118,13 @@ How they work is in `docs/build-variants.md`.
   - **Implications:**
     - The resolver adds it to every variant. (Claude)
     - `npm start` and the native build scripts select `dev`. (user)
-    - A store build runs with `BUILD_VARIANT` unset, in the shell and in `apps/mobile/.env`: a release built with a variant accepts `http` in the app's own check. (Claude)
+    - A store build runs with `BUILD_VARIANT` unset, in the shell and in every `.env*` file of `apps/mobile`: a release built with a variant accepts `http` in the app's own check. (Claude)
 
 ## Inside a feature
 
 - `model.ts`: domain types and pure functions. No React, no expo-*, no I/O.
 - `repository.ts`: the only file that imports `src/api/`. Exports an interface and a factory. Returns models. No business rules.
-- `repository.fake.ts`: in-memory implementation of the interface, for tests.
+- `repository.fake.ts`: in-memory implementation of the interface, for tests and the `demo` and `e2e` variants.
 - `service.ts`: business rules, one method per use case, named as a user would say it. Receives repositories, the clock and id generation as parameters. Imports the repository interface with `import type` only.
 - `hooks.ts`: TanStack Query. A query hook calls one service method; a mutation hook calls one and invalidates every key it affects. Keys come from `src/hooks/queryKeys.ts`. No business logic.
 - `components/`: render and handle events. Data from the feature's hooks only.

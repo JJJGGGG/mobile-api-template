@@ -6,6 +6,7 @@ paths:
   - "apps/mobile/src/components/**/*.tsx"
   - "apps/mobile/src/features/*/components/**/*.tsx"
   - "apps/mobile/src/i18n/**"
+  - "apps/mobile/variants/**"
 ---
 
 # UI copy

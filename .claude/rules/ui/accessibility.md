@@ -4,6 +4,7 @@ description: Accessibility rules and open items for the app's UI.
 paths:
   - "apps/mobile/src/**/*.tsx"
   - "apps/mobile/src/theme/**"
+  - "apps/mobile/variants/**"
 ---
 
 # Accessibility

@@ -34,13 +34,13 @@ Every variant may reach the API over plain `http`.
   - a swap of a file outside `src/config/`, `src/features/*/repository.ts` or `src/components/app/`;
   - a replacement outside `variants/<name>/` or `variants/shared/`, or a missing file;
   - a file in `variants/` that imports, as a value, a module the variant replaces.
-- `apps/mobile/plugins/with-variant-input.js` tells Gradle that the bundle depends on `BUILD_VARIANT`. Without it, a release build can reuse the bundle of the previous variant.
+- `apps/mobile/plugins/with-variant-input.js` tells Gradle that the bundle depends on `BUILD_VARIANT` and on the `.env` files a release loads. Without it, a release build can reuse the bundle of the previous variant.
 
 ## Replacement files
 
 - They export everything the real module does, each typed from it: `import type * as Real from '@/…'`, then `typeof Real.x`. Components that take no props are written as plain functions.
-- From `src/` they import only types, plus values from `components/ui/`, `theme/`, feature models and repository fakes (`VARIANT_VALUE_IMPORTS` in `scripts/lint-bans.js`).
-- Each exports a marker: `export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_<FOLDER>__'`, which `check:release` looks for.
+- From `src/` they import only types, plus values from `components/ui/`, `@/theme`, feature models and repository fakes (`VARIANT_VALUE_IMPORTS` in `scripts/lint-bans.js`).
+- Every file in `variants/` but its tests exports a marker: `export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_<FOLDER>__'`, which `check:release` looks for.
 - Their text is untranslated English (`.claude/rules/ui/ui-copy.md`).
 
 ## Seams
@@ -60,7 +60,8 @@ When there is no module to replace, a small one goes in `src/` first, doing what
 
 ## Release builds
 
-- Build a release with `BUILD_VARIANT` unset, both in the shell and in `apps/mobile/.env`. A release built with a variant accepts `http` in the app's own check and ships the variant's code.
+- Build a release with `BUILD_VARIANT` unset, both in the shell and in every `.env*` file of `apps/mobile`. A release built with a variant accepts `http` in the app's own check and ships the variant's code.
+- In `apps/mobile`, `npx expo run:android --variant release` builds it. Don't add `--variant release` to `npm run android`, or `--configuration Release` to `npm run ios`: those scripts select `dev`.
 - `npm run check:release` exports the Android bundle without a variant and fails if a marker is in it. It reads `apps/mobile/.env`, so it also catches a variant set there. It checks its own export, not an APK already built, and nothing on iOS.
 - After pulling a change to a config plugin, run `npx expo prebuild --clean` in `apps/mobile`. An older `android/` folder lacks the Gradle input above.
 
