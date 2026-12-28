@@ -1,12 +1,12 @@
 // `npm run test:setup`: runs setup on copies of the repo and checks each result. Slow: every copy
 // installs, lints, type-checks and tests.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { repoFiles } from '../apply.mjs';
+import { repoFiles, uncommittedChanges } from '../apply.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const DEFAULTS = JSON.parse(readFileSync(path.join(root, 'app-identity.json'), 'utf8'));
@@ -97,3 +97,12 @@ for (const scenario of CASES) {
     for (const script of ['lint', 'typecheck', 'test']) run(copy, 'npm', ['run', script]);
   });
 }
+
+test('without installed dependencies, says what to run and changes nothing', (context) => {
+  const copy = copyOfRepo();
+  context.after(() => rmSync(copy, { recursive: true, force: true }));
+  const { status, stderr } = spawnSync('node', ['scripts/setup/setup.mjs'], { cwd: copy, encoding: 'utf8' });
+  assert.equal(status, 1);
+  assert.equal(stderr, 'Run npm install first, then npm run setup.\n');
+  assert.equal(uncommittedChanges(copy), '');
+});
