@@ -1,4 +1,4 @@
-// `npm run test:init`: runs init on copies of the repo and checks each result. Slow: every copy
+// `npm run test:setup`: runs setup on copies of the repo and checks each result. Slow: every copy
 // installs, lints, type-checks and tests.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -41,14 +41,14 @@ function run(cwd, command, args) {
 
 /** A repo of its own with the files of this one, as a new repo from the template would have. */
 function copyOfRepo() {
-  const copy = mkdtempSync(path.join(tmpdir(), 'init-'));
+  const copy = mkdtempSync(path.join(tmpdir(), 'setup-'));
   for (const file of repoFiles(root)) {
     mkdirSync(path.join(copy, path.dirname(file)), { recursive: true });
     copyFileSync(path.join(root, file), path.join(copy, file));
   }
   run(copy, 'git', ['init', '--quiet']);
   run(copy, 'git', ['add', '--all']);
-  run(copy, 'git', ['-c', 'user.name=init', '-c', 'user.email=init@localhost', 'commit', '--quiet', '-m', 'template']);
+  run(copy, 'git', ['-c', 'user.name=setup', '-c', 'user.email=setup@localhost', 'commit', '--quiet', '-m', 'template']);
   return copy;
 }
 
@@ -69,15 +69,15 @@ function checkResult(copy, { identity, dropped }) {
     assert.equal(existsSync(path.join(copy, 'apps', part)), false, `apps/${part} remains`);
     assert.deepEqual(filesWith(copy, TRACES[part]), []);
   }
-  assert.equal(existsSync(path.join(copy, 'scripts/init')), false);
+  assert.equal(existsSync(path.join(copy, 'scripts/setup')), false);
   assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);
-  assert.deepEqual(filesWith(copy, /part:|end:part|test:init|npm run init|@clack/), []);
+  assert.deepEqual(filesWith(copy, /part:|end:part|test:setup|npm run setup|@clack/), []);
   assert.equal(readFileSync(path.join(copy, 'package-lock.json'), 'utf8').includes('@clack'), false);
 }
 
-/** With an ignored file in a dropped part, init must change nothing until --delete-ignored. */
-function initOverIgnoredFiles(copy, { flags, dropped }) {
-  const args = ['scripts/init/init.mjs', ...flags, '--yes'];
+/** With an ignored file in a dropped part, setup must change nothing until --delete-ignored. */
+function setupOverIgnoredFiles(copy, { flags, dropped }) {
+  const args = ['scripts/setup/setup.mjs', ...flags, '--yes'];
   if (dropped.length === 0) return run(copy, 'node', args);
   writeFileSync(path.join(copy, 'apps', dropped[0], 'local.db'), '');
   assert.throws(() => execFileSync('node', args, { cwd: copy, stdio: 'pipe' }), /--delete-ignored/);
@@ -90,7 +90,7 @@ for (const scenario of CASES) {
     const copy = copyOfRepo();
     context.after(() => rmSync(copy, { recursive: true, force: true }));
     run(copy, 'npm', ['ci', '--no-audit', '--no-fund']);
-    initOverIgnoredFiles(copy, scenario);
+    setupOverIgnoredFiles(copy, scenario);
     checkResult(copy, scenario);
     // Fails when the lockfile and the manifests disagree, as CI would.
     run(copy, 'npm', ['ci', '--dry-run', '--ignore-scripts']);

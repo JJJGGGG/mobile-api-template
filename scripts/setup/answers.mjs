@@ -1,4 +1,4 @@
-// The questions of `npm run init`, in order. A flag answers its question; `ask` asks the rest.
+// The questions of `npm run setup`, in order. A flag answers its question; `ask` asks the rest.
 import { parseArgs } from 'node:util';
 import { deriveIdentity, problemWith } from './identity.mjs';
 import { PART_NAMES } from './markers.mjs';
@@ -29,7 +29,7 @@ export const withoutPrompts = {
   confirm: async () => true,
 };
 
-/** Why init must stop: without prompts, nobody has agreed to lose the ignored files. */
+/** Why setup must stop: without prompts, nobody has agreed to lose the ignored files. */
 export function refusalOf(flags, lost) {
   if (!flags.yes || flags['delete-ignored'] || lost.length === 0) return undefined;
   return `Nothing was changed: git can't restore ${lost.join(', ')}. Move them, or pass --delete-ignored.`;

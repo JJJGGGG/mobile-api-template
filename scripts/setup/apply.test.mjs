@@ -9,7 +9,7 @@ import { ignoredIn, repoFiles, uncommittedChanges } from './apply.mjs';
 // A Git hook exports these, and the tests would then write to the real repo instead of their own.
 for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR']) delete process.env[name];
 
-test('lists the files init may edit: no link, ignored file or deleted file', (context) => {
+test('lists the files setup may edit: no link, ignored file or deleted file', (context) => {
   const root = mkdtempSync(path.join(tmpdir(), 'files-'));
   context.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', args, { cwd: root });

@@ -38,7 +38,7 @@ function editFile(root, file, edit) {
 
 function replaceText(root, [file, from, to]) {
   editFile(root, file, (text) => {
-    if (!text.includes(from)) throw new Error(`${file} no longer holds "${from}" (scripts/init/parts.mjs).`);
+    if (!text.includes(from)) throw new Error(`${file} no longer holds "${from}" (scripts/setup/parts.mjs).`);
     return text.replace(from, to);
   });
 }

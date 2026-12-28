@@ -34,7 +34,7 @@ test('deletes only JSON keys and values that exist', () => {
 });
 
 test('has only closed blocks of known parts', () => {
-  // The init tests hold broken markers on purpose.
-  const files = repoFiles(root).filter((file) => !file.startsWith('scripts/init/'));
+  // The setup tests hold broken markers on purpose.
+  const files = repoFiles(root).filter((file) => !file.startsWith('scripts/setup/'));
   for (const file of files) assert.doesNotThrow(() => stripParts(read(file), new Set()), file);
 });

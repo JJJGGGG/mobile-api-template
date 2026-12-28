@@ -1,4 +1,4 @@
-// What each part of the template is, for `npm run init` to remove. Blocks inside shared files are
+// What each part of the template is, for `npm run setup` to remove. Blocks inside shared files are
 // marked there (markers.mjs); whole files, JSON keys and words inside a line are listed here.
 // manifest.test.mjs checks that every entry still matches the repo.
 
@@ -48,14 +48,14 @@ export const PARTS = {
   },
 };
 
-/** What only the template needs: init itself, which every new app loses. */
+/** What only the template needs: setup itself, which every new app loses. */
 export const TEMPLATE = {
-  paths: ['scripts/init', '.github/workflows/template.yml'],
+  paths: ['scripts/setup', '.github/workflows/template.yml'],
   json: [
-    { file: 'package.json', key: ['scripts', 'init'] },
-    { file: 'package.json', key: ['scripts', 'test:init'] },
-    { file: 'package.json', key: ['scripts', 'test:init-logic'] },
+    { file: 'package.json', key: ['scripts', 'setup'] },
+    { file: 'package.json', key: ['scripts', 'test:setup'] },
+    { file: 'package.json', key: ['scripts', 'test:setup-logic'] },
     { file: 'package.json', key: ['devDependencies', '@clack/prompts'] },
   ],
-  replace: [['package.json', ' && npm run test:init-logic', '']],
+  replace: [['package.json', ' && npm run test:setup-logic', '']],
 };

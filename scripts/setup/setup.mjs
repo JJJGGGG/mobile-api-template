@@ -1,4 +1,4 @@
-// `npm run init`: run once, in a repo created from the template. It keeps the chosen parts, writes
+// `npm run setup`: run once, in a repo created from the template. It keeps the chosen parts, writes
 // app-identity.json and removes itself. It never commits: review the changes with git.
 import * as prompts from '@clack/prompts';
 import { spawnSync } from 'node:child_process';
@@ -60,7 +60,7 @@ const withPrompts = {
 
 // The changes are reviewed as a diff, so there must be nothing else in it.
 function checkCleanTree() {
-  if (uncommittedChanges(root)) throw new Error('Commit or stash your changes first: init only runs on a clean tree.');
+  if (uncommittedChanges(root)) throw new Error('Commit or stash your changes first: setup only runs on a clean tree.');
 }
 
 async function main() {
