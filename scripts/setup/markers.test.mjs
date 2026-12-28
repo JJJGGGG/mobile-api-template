@@ -31,3 +31,7 @@ test('rejects an unclosed, unopened, nested or unknown block', () => {
     assert.throws(() => stripParts(broken, new Set()), Error, broken);
   }
 });
+
+test('leaves an empty text when only blank lines remain', () => {
+  assert.equal(stripParts('# part:api\nb\n# end:part\n\n', new Set()), '');
+});

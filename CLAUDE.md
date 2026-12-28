@@ -20,7 +20,7 @@ Stack: npm workspaces monorepo with zod contracts, on Node 24 (`.nvmrc`). <!-- a
 Run from the root:
 
 - `npm install`: install every workspace and set up the git hooks.
-- `npm run lint`: lint every workspace that has a `lint` script.
+- `npm run lint`: lint the root's own files, such as `.claude/hooks/`, then every workspace that has a `lint` script.
 - `npm run typecheck`: type-check every workspace that has a `typecheck` script.
 - `npm test`: run the Claude Code hook tests, then the tests of every workspace that has a `test` script.
 - `npm run test:hooks`: run only the hook tests.

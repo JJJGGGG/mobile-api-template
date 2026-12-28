@@ -10,7 +10,7 @@
     "packages/*"
   ],
   "scripts": {
-    "lint": "npm run lint --workspaces --if-present",
+    "lint": "eslint . && npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test:hooks && npm run test:setup-logic && npm run test --workspaces --if-present",
     "check:release": "npm run check:release -w @app/mobile",
@@ -32,6 +32,7 @@
     "@clack/prompts": "^1.9.1",
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
+    "globals": "^16.5.0",
     "husky": "^9.1.7",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"

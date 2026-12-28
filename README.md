@@ -19,7 +19,7 @@ This is the README of a template repository. It scaffolds a new app: an Expo mob
 
 ## Commands
 
-`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. The workspaces are:
+`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it; `lint` also checks the root's own files. `npm test` first runs the Claude Code hook tests. The workspaces are:
 
 <!-- part:api -->
 - `apps/api`: the API.
