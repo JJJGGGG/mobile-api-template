@@ -13,6 +13,7 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test:hooks && npm run test --workspaces --if-present",
+    "check:release": "npm run check:release -w @myapp/mobile",
     "test:hooks": "node --test '.claude/hooks/**/*.test.mjs'",
     "dev:up": "docker compose up -d --wait postgres",
     "dev:migrate": "docker compose run --rm --build migrate",

@@ -7,6 +7,7 @@ The Expo (React Native) app: Expo SDK 58, expo-router, react-native-paper, TanSt
 From the repo root, add `-w @myapp/mobile`, or run them from this folder:
 
 - `npm run lint`, `npm run typecheck`, `npm test`.
+- `npm run check:release`: exports the bundle without a variant and fails if variant code is in it.
 - `npm run android`: builds and installs the development build (`expo run:android`), then starts Metro. It needs the Android SDK and a device or emulator, and the first build takes several minutes. `npm run android:arm64` builds for one architecture only, which is faster for a phone.
 - `npm run ios`: the same on iOS, which needs Xcode. Nothing has been checked on iOS.
 - `npm start`: starts Metro only, for a development build that is already installed.

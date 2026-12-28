@@ -15,6 +15,7 @@ Run from the root:
 - `npm run typecheck`: type-check every workspace that has a `typecheck` script.
 - `npm test`: run the Claude Code hook tests, then the tests of every workspace that has a `test` script.
 - `npm run test:hooks`: run only the hook tests.
+- `npm run check:release`: fail if build variant code is in the mobile release bundle.
 
 A new workspace has `lint`, `typecheck` and `test` scripts.
 

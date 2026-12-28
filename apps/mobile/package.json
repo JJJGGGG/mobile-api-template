@@ -12,6 +12,7 @@
     "ios": "BUILD_VARIANT=dev expo run:ios",
     "android:e2e": "BUILD_VARIANT=e2e expo run:android --variant release --no-bundler",
     "e2e": "MAESTRO_CLI_NO_ANALYTICS=1 maestro test .maestro",
+    "check:release": "bash scripts/check-release-bundle.sh",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest"
