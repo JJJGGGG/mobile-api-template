@@ -1,4 +1,4 @@
-import { healthLiveResponseSchema, healthReadyResponseSchema } from '@myapp/contracts';
+import { healthLiveResponseSchema, healthReadyResponseSchema } from '@app/contracts';
 import { ApiContractError, ApiNetworkError, ApiResponseError, type ApiClient } from '@/api';
 import { HealthUnavailableError } from './model';
 import { createHealthRepository } from './repository';

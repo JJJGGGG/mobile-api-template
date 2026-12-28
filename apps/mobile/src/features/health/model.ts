@@ -1,4 +1,4 @@
-import type { HealthLiveResponse, HealthReadyResponse } from '@myapp/contracts';
+import type { HealthLiveResponse, HealthReadyResponse } from '@app/contracts';
 
 /** What GET /health/live and /health/ready report. The shapes are the contract's. */
 export type LiveStatus = HealthLiveResponse;

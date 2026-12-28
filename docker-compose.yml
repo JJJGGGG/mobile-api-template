@@ -1,6 +1,5 @@
 # Local development only, never a deployment: it connects without TLS and keeps its credentials in a
 # file. Run it through the npm scripts (README.md). It reads the root .env, copied from .env.example.
-name: myapp
 
 # The migrate and api services reach the database over the compose network.
 x-db-env: &db-env

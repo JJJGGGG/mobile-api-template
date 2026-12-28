@@ -1,5 +1,5 @@
 import { STATUS_CODES } from 'node:http';
-import type { ErrorResponse } from '@myapp/contracts';
+import type { ErrorResponse } from '@app/contracts';
 import { HttpException } from '@nestjs/common';
 
 const isErrorStatus = (value: unknown): value is number =>

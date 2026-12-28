@@ -14,7 +14,7 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - `eslint-plugin-boundaries` and file-level lint rules in `apps/mobile/eslint.config.mjs` enforce the folders and import directions.
     - `scripts/lint-bans.test.ts` proves the rules fire.
 
-- **Decision:** `repository.ts` is the only file of a feature that reaches the API, through the one client in `src/api/`, which parses every response with `@myapp/contracts`. (user)
+- **Decision:** `repository.ts` is the only file of a feature that reaches the API, through the one client in `src/api/`, which parses every response with `@app/contracts`. (user)
   - **Why:** One place per feature for data access keeps services testable with a fake, and raw JSON is never trusted.
   - **Implications:**
     - Only repository files import `src/api/`, plus `src/hooks/api-client.tsx` (below).

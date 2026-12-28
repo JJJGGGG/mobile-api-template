@@ -1,4 +1,4 @@
-import { errorResponseSchema, healthReadyResponseSchema } from '@myapp/contracts';
+import { errorResponseSchema, healthReadyResponseSchema } from '@app/contracts';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createTestApp, type TestApp } from './helpers/create-test-app';

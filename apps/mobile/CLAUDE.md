@@ -4,7 +4,7 @@ The Expo (React Native) app: Expo SDK 58, expo-router, react-native-paper, TanSt
 
 ## Commands
 
-From the repo root, add `-w @myapp/mobile`, or run them from this folder:
+From the repo root, add `-w @app/mobile`, or run them from this folder:
 
 - `npm run lint`, `npm run typecheck`, `npm test`.
 - `npm run coverage`: the tests with coverage.

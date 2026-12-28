@@ -1,4 +1,4 @@
-import type { ErrorResponse } from '@myapp/contracts';
+import type { ErrorResponse } from '@app/contracts';
 
 // Error messages are fixed texts: never the response body, which a server could fill with anything.
 

@@ -1,5 +1,5 @@
 {
-  "name": "@myapp/mobile",
+  "name": "@app/mobile",
   "version": "0.0.0",
   "private": true,
   "main": "expo-router/entry",
@@ -20,8 +20,8 @@
     "mutation": "stryker run"
   },
   "dependencies": {
+    "@app/contracts": "*",
     "@expo/vector-icons": "^15.0.2",
-    "@myapp/contracts": "*",
     "@tanstack/react-query": "^5.108.4",
     "expo": "^58.1.0",
     "expo-constants": "~58.0.16",

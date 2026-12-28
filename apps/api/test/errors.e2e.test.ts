@@ -1,4 +1,4 @@
-import { errorResponseSchema } from '@myapp/contracts';
+import { errorResponseSchema } from '@app/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ERROR_MARKER } from './fixtures/boom.module';

@@ -29,7 +29,7 @@ The testing rule is in [.claude/rules/testing.md](.claude/rules/testing.md). Cov
 
 [StrykerJS](https://stryker-mutator.io/) changes the code of the models and services of the API and the app, and runs the tests against each change (a mutant). A mutant that **survives** is behavior that no test checks: add a test that fails on it, unless the change can't be observed.
 
-- `npm run mutation` runs both apps, and `npm run mutation -w @myapp/api` or `-w @myapp/mobile` one of them. It takes a few minutes at most while there are few models and services, so run it by hand, never in CI on every pull request.
+- `npm run mutation` runs both apps, and `npm run mutation -w @app/api` or `-w @app/mobile` one of them. It takes a few minutes at most while there are few models and services, so run it by hand, never in CI on every pull request.
 - The report is in `apps/<app>/reports/mutation/mutation.html`.
 - To look for redundant tests, add `-- --disableBail` to a workspace's command. Without it Stryker stops at the first test that kills a mutant, so the others look useless. A test that kills only mutants that other tests kill is a candidate, not a verdict: it may check something outside models and services.
 - Stryker copies the app into `.stryker-tmp/`, leaving out env, key and credential files (`ignorePatterns` in each `stryker.config.json`; a new kind of secret file is added there too).
@@ -59,21 +59,21 @@ The template's own repository is public, so it can have CodeQL: turn on "default
 
 `.env` is for Docker Compose, and `apps/api/.env` for the API and `db:migrate` on your machine. Their `DB_NAME`, `DB_USER` and `DB_PASSWORD` must match, and `DB_PORT` in `apps/api/.env` must equal `POSTGRES_PORT` in `.env`.
 
-Postgres takes the user, password and database name only when its volume is new, so after changing one, run `npm run dev:reset`. The volume belongs to the `myapp` compose project.
+Postgres takes the user, password and database name only when its volume is new, so after changing one, run `npm run dev:reset`. The volume belongs to the compose project, which takes the name of the repository's folder.
 
 ## API
 
 1. Copy `apps/api/.env.example` to `apps/api/.env`.
-2. `npm run dev -w @myapp/api` serves it on port 3000, rebuilding on every change.
-3. `npm run build -w @myapp/api` bundles it into `apps/api/dist/main.mjs`.
-4. `docker build -f apps/api/Dockerfile -t myapp-api .` builds its image.
+2. `npm run dev -w @app/api` serves it on port 3000, rebuilding on every change.
+3. `npm run build -w @app/api` bundles it into `apps/api/dist/main.mjs`.
+4. `docker build -f apps/api/Dockerfile -t api .` builds its image.
 
 It starts without a database, and `GET /health/ready` answers 503 until it can reach one (see "Local database"). Health probes and the architecture are in [apps/api/CLAUDE.md](apps/api/CLAUDE.md).
 
 ## Mobile
 
 1. Copy `apps/mobile/.env.example` to `apps/mobile/.env`.
-2. `npm run android -w @myapp/mobile` builds and installs the development build and starts Metro. It needs the Android SDK and a device or emulator.
+2. `npm run android -w @app/mobile` builds and installs the development build and starts Metro. It needs the Android SDK and a device or emulator.
 3. With the API on port 3000, a phone connected over adb reaches it after `adb reverse tcp:3000 tcp:3000`.
 
 The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Build variants and end-to-end tests are in [docs/build-variants.md](docs/build-variants.md). Commands, architecture and the design system are in [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) and [docs/design-system.md](docs/design-system.md).
@@ -100,8 +100,7 @@ The template uses valid sample values, so everything builds and tests before any
 | What | Sample value |
 |---|---|
 | Display name | `MyApp` |
-| Slug and package name | `myapp` |
-| npm scope | `@myapp` |
+| Slug | `myapp` |
 | iOS bundle id and Android package | `com.example.myapp` |
 | URL scheme | `myapp` |
 

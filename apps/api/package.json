@@ -1,5 +1,5 @@
 {
-  "name": "@myapp/api",
+  "name": "@app/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "db:migrate": "node --env-file-if-exists=.env ../../node_modules/drizzle-kit/bin.cjs migrate"
   },
   "dependencies": {
-    "@myapp/contracts": "*",
+    "@app/contracts": "*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",

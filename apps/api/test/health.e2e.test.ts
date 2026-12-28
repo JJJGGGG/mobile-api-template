@@ -1,4 +1,4 @@
-import { healthLiveResponseSchema, healthReadyResponseSchema } from '@myapp/contracts';
+import { healthLiveResponseSchema, healthReadyResponseSchema } from '@app/contracts';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pkg from '../package.json';

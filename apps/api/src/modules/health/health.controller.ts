@@ -1,4 +1,4 @@
-import type { HealthLiveResponse, HealthReadyResponse } from '@myapp/contracts';
+import type { HealthLiveResponse, HealthReadyResponse } from '@app/contracts';
 import { Controller, Get, HttpStatus, Inject, Res } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';

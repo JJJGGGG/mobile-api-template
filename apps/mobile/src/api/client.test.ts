@@ -1,4 +1,4 @@
-import { healthLiveResponseSchema, healthReadyResponseSchema } from '@myapp/contracts';
+import { healthLiveResponseSchema, healthReadyResponseSchema } from '@app/contracts';
 import { createApiClient } from './client';
 import { ApiContractError, ApiNetworkError, ApiResponseError } from './errors';
 
