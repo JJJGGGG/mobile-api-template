@@ -116,6 +116,16 @@ export default defineConfig(
   ...base,
   { ignores: ['dist/**', 'android/**', 'ios/**', '.expo/**'] },
 
+  // Expo's config only warns about these, and a warning doesn't fail CI
+  {
+    files: ['**/*.{ts,tsx,js,jsx}'],
+    rules: {
+      'react-hooks/exhaustive-deps': 'error',
+      'react-hooks/incompatible-library': 'error',
+      'react-hooks/unsupported-syntax': 'error',
+    },
+  },
+
   // Screens and components: JSX inflates the base's logic limits
   {
     files: ['src/app/**/*.tsx', 'src/components/**/*.tsx', 'src/features/*/components/**/*.tsx', 'variants/**/*.tsx'],
