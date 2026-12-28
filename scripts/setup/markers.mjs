@@ -18,6 +18,23 @@ function hasMarkers(text) {
   return text.split('\n').some((line) => START.test(line) || END.test(line));
 }
 
+/** The block a `part:` line opens. */
+function openBlock(open, marker, line, kept) {
+  if (open) throw new Error(`A block inside a block: ${line}`);
+  return { keep: namesOf(marker, line).every((name) => kept.has(name)) };
+}
+
+function closeBlock(open) {
+  if (!open) throw new Error('An end:part without its part.');
+  return undefined;
+}
+
+// One blank line where a removed block left two, and one newline at the end.
+function tidy(text) {
+  const body = text.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '');
+  return body && `${body}\n`;
+}
+
 /** The text without the blocks of dropped parts, and without any marker line. */
 export function stripParts(text, kept) {
   if (!hasMarkers(text)) return text;
@@ -25,15 +42,10 @@ export function stripParts(text, kept) {
   let block;
   for (const line of text.split('\n')) {
     const start = START.exec(line);
-    if (start) {
-      if (block) throw new Error(`A block inside a block: ${line}`);
-      block = { keep: namesOf(start[1], line).every((name) => kept.has(name)) };
-    } else if (END.test(line)) {
-      if (!block) throw new Error('An end:part without its part.');
-      block = undefined;
-    } else if (!block || block.keep) out.push(line);
+    if (start) block = openBlock(block, start[1], line, kept);
+    else if (END.test(line)) block = closeBlock(block);
+    else if (!block || block.keep) out.push(line);
   }
   if (block) throw new Error('A part without its end:part.');
-  const body = out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '');
-  return body && `${body}\n`;
+  return tidy(out.join('\n'));
 }

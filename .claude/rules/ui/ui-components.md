@@ -14,6 +14,8 @@ paths:
     - If a primitive seems to be missing, stop and ask the user.
     - Lint rejects `react-native-paper`, `@expo/vector-icons`, and React Native's `Pressable`, `Button`, `TextInput`, `Modal`, `Text`, `Image`, `Switch`, `ActivityIndicator` and `Touchable*` outside `src/components/ui/`.
     - `src/app/_layout.tsx` and `src/theme/paper-theme.ts` may import only what they need to set up Paper.
+    - `import type` and `export type` pass the ban, as they draw nothing. (Claude)
+    - Test files are exempt, so a test may import a UI library. (user)
     - Lint doesn't see every UI element, such as `Animated.Text`; the rule covers it all the same. (Claude)
     - What the section "What may be used besides" permits is not a finding.
     - Apps may change the primitives.

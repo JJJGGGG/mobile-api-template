@@ -25,5 +25,12 @@
     - Tests that run the whole API or its bundle are in `apps/api/test/`.
     <!-- end:part -->
 
+<!-- part:mobile -->
+- **Decision:** "Tested" means tested on the phone. (user)
+  - **Why:** Jest runs no native code, so a passing test doesn't show that a device behaves the same.
+  - **Implications:**
+    - An agent says what is still unchecked on a phone instead of calling it tested. (Claude)
+<!-- end:part -->
+
 - **Decision:** Services are tested without a database or a device. (user)
   - **Why:** Their tests stay fast and run anywhere.

@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import pino, { type DestinationStream, type LogFn } from 'pino';
 import type { Options } from 'pino-http';
+import { z } from 'zod';
 import type { AppConfig } from '../config/env';
 
 export const HTTP_LOGGING = Symbol('HTTP_LOGGING');
@@ -70,25 +71,25 @@ export function allowedFields(fields: Record<string, unknown>): Record<string, u
 }
 
 // Nest passes a message and its stack trace as arguments, or the trace as the context.
-function withTraceAsError(fields: Record<string, unknown>, rest: unknown[]): unknown[] | undefined {
+function withTraceAsError(fields: Record<string, unknown>, rest: unknown[]): Parameters<LogFn> | undefined {
   const trace = [fields.context, ...rest].find(isStackTrace);
   if (!trace) return undefined;
-  const message = rest.find((arg) => typeof arg === 'string' && !isStackTrace(arg));
-  const error = Object.assign(new Error(message as string | undefined), { stack: trace });
+  const message = rest.find((arg): arg is string => typeof arg === 'string' && !isStackTrace(arg));
+  const error = Object.assign(new Error(message), { stack: trace });
   return [{ ...fields, err: fields.err ?? error }, ERROR_TEXT];
 }
 
 // The text is an error's own when Nest logs what was thrown, or a failure to listen.
 function isErrorText(context: unknown, level: number): boolean {
-  if (context === 'NestApplication') return level >= pino.levels.values.error!;
+  if (context === 'NestApplication') return level >= Number(pino.levels.values.error);
   return NEST_ERROR_CONTEXTS.includes(String(context));
 }
 
 // Pino uses an error's message as the line's text, so the text of an error line is replaced.
-export function withoutErrorText(args: unknown[], level: number): unknown[] {
+export function withoutErrorText(args: Parameters<LogFn>, level: number): Parameters<LogFn> {
   const [first, ...rest] = args;
   if (first instanceof Error) return [{ err: first }, ERROR_TEXT];
-  const fields = (typeof first === 'object' ? { ...first } : {}) as Record<string, unknown>;
+  const fields: Record<string, unknown> = typeof first === 'object' ? { ...first } : {};
   const traced = withTraceAsError(fields, rest);
   if (traced) return traced;
   // Nest passes an explicit undefined when it has no stack to add.
@@ -103,12 +104,14 @@ function genReqId(_req: IncomingMessage, res: ServerResponse): string {
   return id;
 }
 
-type CheckedResponse = ServerResponse & { locals?: { failedChecks?: string[] }; err?: Error };
+// What reportFailedChecks and pino-http leave on a response.
+const checkedResponse = z.object({ err: z.unknown().optional(), locals: z.object({ failedChecks: z.array(z.string()) }) });
 
 // Nothing when the response also failed for real: that error must be logged as one.
 function failedChecksOf(res: ServerResponse): string[] | undefined {
-  const { locals, err } = res as CheckedResponse;
-  return err || res.errored ? undefined : locals?.failedChecks;
+  const parsed = checkedResponse.safeParse(res);
+  if (!parsed.success || parsed.data.err || res.errored) return undefined;
+  return parsed.data.locals.failedChecks;
 }
 
 // Marks a 503 that a health check answers on purpose, so it is logged as one warning that names the
@@ -138,7 +141,7 @@ export function createHttpLogging(level: AppConfig['logLevel'], stream: Destinat
       formatters: { log: allowedFields },
       hooks: {
         logMethod(args, method, level) {
-          method.apply(this, withoutErrorText(args, level) as Parameters<LogFn>);
+          method.apply(this, withoutErrorText(args, level));
         },
       },
     },

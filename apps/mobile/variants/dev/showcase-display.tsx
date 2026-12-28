@@ -13,7 +13,7 @@ import { Section } from './showcase-section';
 
 export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_DEV__';
 
-const iconNames = Object.keys(icons) as IconName[];
+const iconNames = Object.keys(icons).filter((name): name is IconName => name in icons);
 
 export function ShowcaseDisplay() {
   return (

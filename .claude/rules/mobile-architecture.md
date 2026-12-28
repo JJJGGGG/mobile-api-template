@@ -74,6 +74,7 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - Lint bans `fetch`, `XMLHttpRequest`, `WebSocket` and `expo/fetch` everywhere else in `src/`. (Claude)
     - Images are the exception below.
     - `src/` holds TypeScript files only, because the bans read no other kind. (Claude)
+    - Test files (`*.test.*`) are exempt from the syntax bans of `scripts/lint-bans.js` (network, links, literal values, UI libraries, `Stack`, `__DEV__` and `BUILD_VARIANT`). (user)
 
 - **Decision:** `Image` loads `https` addresses only from the hosts listed in `src/config/image-hosts.ts`, which is validated with zod and empty by default. (user)
   - **Why:** The template opens no network access, and an address from data can't reach a host nobody chose.
@@ -88,7 +89,7 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - A route is literal where it is chosen: routes, features, `components/app/` and every other folder but `components/ui/`, whose primitives only forward the `href` they receive, as they are also the ones that import the UI libraries. (user)
     - Inside `components/ui/`, lint still rejects a literal `href` that isn't an app path, and a `router` call with a non-literal one. (Claude)
     - `scripts/lint-bans.js` holds these bans; they catch accidents, not deliberate evasion.
-    - Literal colors are checked in `.ts` and `.tsx` files, literal sizes and fonts only in `.tsx`, where plain numbers in logic don't trip them. (Claude)
+    - Literal colors are checked in `.ts` and `.tsx` files, literal sizes and fonts in `src/` only in `.tsx`, where plain numbers in logic don't trip them, and in `variants/` in `.ts` too. (Claude)
 
 ## Configuration
 
@@ -100,6 +101,14 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - Every new variable is validated there and added to `apps/mobile/.env.example`.
     - Nothing secret goes behind `EXPO_PUBLIC_`, which is inlined into the bundle.
 
+## Logging
+
+- **Decision:** A release build logs no user data: no names, amounts, content or request parameters. (user)
+  - **Why:** Device logs can be read and shared outside the app.
+  - **Implications:**
+    - Fuller detail is allowed only in code of the `dev` build variant, as `src/` has no `__DEV__`, and it never includes tokens or secrets. (Claude)
+    - The app logs nothing today, and lint doesn't check it. (Claude)
+
 ## Build variants
 
 How they work is in `docs/build-variants.md`.
@@ -110,7 +119,7 @@ How they work is in `docs/build-variants.md`.
     - `BUILD_VARIANT` makes Metro swap files by their resolved path; replacements live in `apps/mobile/variants/`.
     - Swaps target only `src/config/`, `src/features/*/repository.ts` and `src/components/app/`. (user)
     - Variants import from `src/` only types, plus values from `components/ui/`, `@/theme`, feature models and repository fakes. (user)
-    - Lint rejects `__DEV__` and `BUILD_VARIANT` in `src/`, with no exception. (user)
+    - Lint rejects `__DEV__` and `BUILD_VARIANT` in `src/`, with no exception but test files. (user)
     - `plugins/with-build-variant.js` makes Gradle bundle again when the variant changes. (user)
     - The same plugin gives an `e2e` build the id suffix `.e2e` and the scheme ending in `-e2e`, so it installs next to the development build and only one app answers each link. (user)
 

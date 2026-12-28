@@ -22,6 +22,7 @@ export const PARTS = {
       '.claude/rules/ui',
       'docs/build-variants.md',
       'docs/design-system.md',
+      'docs/i18n.md',
     ],
     json: [
       { file: 'package.json', key: ['scripts', 'check:release'] },

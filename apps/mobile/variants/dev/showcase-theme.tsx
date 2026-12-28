@@ -6,7 +6,7 @@ import { Section } from './showcase-section';
 
 export const BUILD_VARIANT_MARKER = '__BUILD_VARIANT_DEV__';
 
-const typeRoles = Object.keys(type) as TypeRole[];
+const typeRoles = Object.keys(type).filter((role): role is TypeRole => role in type);
 
 /** Every color role by its name, such as `status.danger.text`, with its value. */
 function colorRoles(group: object, prefix = ''): [name: string, value: string][] {

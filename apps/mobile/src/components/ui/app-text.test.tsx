@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { compactMaxFontScale, emphasisWeight, numericVariant, type, type TypeRole } from '@/theme';
+import { emphasisWeight, numericVariant, type, type TypeRole } from '@/theme';
 import { colorSchemes } from '@/theme/colors';
 import { AppText } from './app-text';
 import type { Tone } from './tone';
@@ -51,10 +51,8 @@ describe('AppText', () => {
     expect(screen.getByText('https://example.com').props.dataDetectorType).toBe('none');
   });
 
-  it('caps font scaling only when compact', async () => {
-    await render(<AppText compact>Hello</AppText>);
-    expect(screen.getByText('Hello').props.maxFontSizeMultiplier).toBe(compactMaxFontScale);
-    await screen.rerender(<AppText>Hello</AppText>);
+  it('does not cap font scaling', async () => {
+    await render(<AppText>Hello</AppText>);
     expect(screen.getByText('Hello').props.maxFontSizeMultiplier).toBeUndefined();
   });
 

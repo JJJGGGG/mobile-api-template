@@ -19,7 +19,7 @@ This is the README of a template repository. It scaffolds a new app: an Expo mob
 
 ## Commands
 
-`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. The workspaces are:
+`npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it; `lint` also checks the root's own files. `npm test` first runs the Claude Code hook tests. The workspaces are:
 
 <!-- part:api -->
 - `apps/api`: the API.
@@ -161,11 +161,20 @@ Each question has a flag, so it can run without prompts: `npm run setup -- --par
 A change to the template is checked with `npm run test:setup`, which runs setup on copies of the repo. It takes a few minutes, so it is not part of `npm test`; `.github/workflows/template.yml` runs it. A block that belongs to one part is marked with `part:` comments, and whole files are listed in `scripts/setup/parts.mjs`.
 <!-- end:part -->
 
+## Roadmap
+
+Planned work is in [ROADMAP.md](ROADMAP.md).
+
+## License
+
+All rights reserved.
+
 ## Adapt per app
 
 Every file to adapt ships as a placeholder version, never empty: change its content to fit the app.
 
 - [ ] Name and identifiers, in `app-identity.json` (see "App identity").
+- [ ] The `@app/` package scope: keep it, or rename it by hand everywhere `git grep @app/` finds it.
 <!-- part:mobile -->
 - [ ] Settle the `appId` before the first release to a store.
 <!-- end:part -->
@@ -183,7 +192,7 @@ Every file to adapt ships as a placeholder version, never empty: change its cont
 - [ ] Design identity tokens and the direction in `docs/design-system.md`.
 - [ ] Splash color in `apps/mobile/app.json`, the app icon and the splash image.
 - [ ] i18n languages.
-- [ ] Demo data, Storybook stories and Maestro flows.
+- [ ] Demo data and Maestro flows.
 <!-- end:part -->
 - [ ] Cloud: provider, infrastructure as code, account, regions, budget, throttling and `docs/deploy.md`.
 - [ ] GitHub settings: turn on Dependabot alerts and security updates. A ruleset, secret scanning, push protection and CodeQL need a paid plan on a private repository, so they become a card.
