@@ -2,7 +2,7 @@
 // installs, lints, type-checks and tests.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -75,12 +75,22 @@ function checkResult(copy, { identity, dropped }) {
   assert.equal(readFileSync(path.join(copy, 'package-lock.json'), 'utf8').includes('@clack'), false);
 }
 
+/** With an ignored file in a dropped part, init must change nothing until --delete-ignored. */
+function initOverIgnoredFiles(copy, { flags, dropped }) {
+  const args = ['scripts/init/init.mjs', ...flags, '--yes'];
+  if (dropped.length === 0) return run(copy, 'node', args);
+  writeFileSync(path.join(copy, 'apps', dropped[0], 'local.db'), '');
+  assert.throws(() => execFileSync('node', args, { cwd: copy, stdio: 'pipe' }), /--delete-ignored/);
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: copy }).toString(), '');
+  run(copy, 'node', [...args, '--delete-ignored']);
+}
+
 for (const scenario of CASES) {
   test(scenario.name, (context) => {
     const copy = copyOfRepo();
     context.after(() => rmSync(copy, { recursive: true, force: true }));
     run(copy, 'npm', ['ci', '--no-audit', '--no-fund']);
-    run(copy, 'node', ['scripts/init/init.mjs', ...scenario.flags, '--yes']);
+    initOverIgnoredFiles(copy, scenario);
     checkResult(copy, scenario);
     // Fails when the lockfile and the manifests disagree, as CI would.
     run(copy, 'npm', ['ci', '--dry-run', '--ignore-scripts']);

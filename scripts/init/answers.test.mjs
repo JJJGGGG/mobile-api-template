@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { collectAnswers, parseFlags, withoutPrompts } from './answers.mjs';
+import { collectAnswers, parseFlags, refusalOf, withoutPrompts } from './answers.mjs';
 
 const defaults = { name: 'Todo', domain: 'org.todo' };
 const answer = (args, ask) => collectAnswers(parseFlags(args), ask, defaults);
@@ -54,4 +54,13 @@ test('fails on a bad flag, naming it', async () => {
 
 test('fails without prompts when a name gives no valid value to take', async () => {
   await assert.rejects(answer(['--name', '日本', '--yes'], withoutPrompts), /--slug/);
+});
+
+test('without prompts, deletes ignored files only when told to', () => {
+  const lost = ['apps/api/local.db'];
+  assert.match(refusalOf(parseFlags(['--yes']), lost), /apps\/api\/local\.db.*--delete-ignored/s);
+  assert.equal(refusalOf(parseFlags(['--yes', '--delete-ignored']), lost), undefined);
+  assert.equal(refusalOf(parseFlags(['--yes']), []), undefined);
+  // With prompts, the summary lists them and the person confirms.
+  assert.equal(refusalOf(parseFlags([]), lost), undefined);
 });

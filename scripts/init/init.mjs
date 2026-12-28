@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { collectAnswers, parseFlags, withoutPrompts } from './answers.mjs';
+import { collectAnswers, parseFlags, refusalOf, withoutPrompts } from './answers.mjs';
 import { applyAnswers, droppedParts, ignoredIn, uncommittedChanges } from './apply.mjs';
 import { defaultsFrom } from './identity.mjs';
 import { PARTS, TEMPLATE } from './parts.mjs';
@@ -18,8 +18,10 @@ function e2eLines(identity) {
   return [`E2E build (derived): app id ${appId}, scheme ${scheme}`];
 }
 
+const removedPaths = (parts) => [...droppedParts(parts).flatMap((name) => PARTS[name].paths), ...TEMPLATE.paths];
+
 function summaryOf({ parts, identity }) {
-  const removed = [...droppedParts(parts).flatMap((name) => PARTS[name].paths), ...TEMPLATE.paths];
+  const removed = removedPaths(parts);
   const lost = ignoredIn(root, removed);
   return [
     `Keep: ${parts.join(', ')} and packages/contracts`,
@@ -69,6 +71,8 @@ async function main() {
   const answers = await collectAnswers(flags, flags.yes ? withoutPrompts : withPrompts, defaultsFrom(current));
   if (!answers.confirmed) return prompts.cancel('Nothing was changed.');
   if (flags.yes) console.log(summaryOf(answers));
+  const refusal = refusalOf(flags, ignoredIn(root, removedPaths(answers.parts)));
+  if (refusal) throw new Error(refusal);
   applyAnswers(root, answers);
   // Brings the lockfile in step with the workspaces and dependencies that are left.
   const { status } = spawnSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: root, stdio: 'inherit' });

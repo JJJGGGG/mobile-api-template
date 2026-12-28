@@ -11,6 +11,7 @@ const OPTIONS = {
   scheme: { type: 'string' },
   'app-id': { type: 'string' },
   yes: { type: 'boolean' },
+  'delete-ignored': { type: 'boolean' },
 };
 
 export function parseFlags(args) {
@@ -27,6 +28,12 @@ export const withoutPrompts = {
   },
   confirm: async () => true,
 };
+
+/** Why init must stop: without prompts, nobody has agreed to lose the ignored files. */
+export function refusalOf(flags, lost) {
+  if (!flags.yes || flags['delete-ignored'] || lost.length === 0) return undefined;
+  return `Nothing was changed: git can't restore ${lost.join(', ')}. Move them, or pass --delete-ignored.`;
+}
 
 function checked(flag, value, validate) {
   const problem = validate(value);

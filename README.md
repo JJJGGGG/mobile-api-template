@@ -150,7 +150,7 @@ Then run `npx expo prebuild --clean` in `apps/mobile`, which regenerates the nat
 3. Go through the checklist below.
 4. Create the Jira project and the cards.
 
-Each question has a flag, so it can run without prompts: `npm run init -- --parts mobile,api --name "Sample App" --domain org.sample --slug sample-app --scheme sample --app-id org.sample.app --yes`. With `--yes`, a question without a flag takes its default.
+Each question has a flag, so it can run without prompts: `npm run init -- --parts mobile,api --name "Sample App" --domain org.sample --slug sample-app --scheme sample --app-id org.sample.app --yes`. With `--yes`, a question without a flag takes its default, and init stops if removing a part would delete ignored files, such as a `.env`, unless `--delete-ignored` is passed too.
 
 A change to the template is checked with `npm run test:init`, which runs init on copies of the repo. It takes a few minutes, so it is not part of `npm test`; `.github/workflows/template.yml` runs it. A block that belongs to one part is marked with `part:` comments, and whole files are listed in `scripts/init/parts.mjs`.
 <!-- end:part -->
