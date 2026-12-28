@@ -146,11 +146,11 @@ Then run `npx expo prebuild --clean` in `apps/mobile`, which regenerates the nat
 ## Creating an app from the template
 
 1. Create a private repository from this template.
-2. Run `npm install`, then `npm run setup`. It asks which parts to keep (mobile app, API), the name, the reverse domain and the values derived from them, then removes what you don't keep and itself. It commits nothing: review the changes with `git diff`, then commit them. It only runs on a clean tree.
+2. Run `npm install`, then `npm run setup`. It asks which parts to keep (mobile app, API), the name, the slug and, if you keep mobile, the reverse domain, URL scheme and app id, then removes what you don't keep and itself. It commits nothing: review the changes with `git diff`, then commit them. It only runs on a clean tree.
 3. Go through the checklist below.
 4. Create the Jira project and the cards.
 
-Each question has a flag, so it can run without prompts: `npm run setup -- --parts mobile,api --name "Sample App" --domain org.sample --slug sample-app --scheme sample --app-id org.sample.app --yes`. With `--yes`, a question without a flag takes its default, and setup stops if removing a part would delete ignored files, such as a `.env`, unless `--delete-ignored` is passed too.
+Each question has a flag, so it can run without prompts: `npm run setup -- --parts mobile,api --name "Sample App" --domain org.sample --slug sample-app --scheme sample --app-id org.sample.app --yes`. `--domain`, `--scheme` and `--app-id` are only for an app that keeps mobile. With `--yes`, a question without a flag takes its default, and setup stops if removing a part would delete ignored files, such as a `.env`, unless `--delete-ignored` is passed too.
 
 A change to the template is checked with `npm run test:setup`, which runs setup on copies of the repo. It takes a few minutes, so it is not part of `npm test`; `.github/workflows/template.yml` runs it. A block that belongs to one part is marked with `part:` comments, and whole files are listed in `scripts/setup/parts.mjs`.
 <!-- end:part -->

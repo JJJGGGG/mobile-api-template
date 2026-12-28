@@ -1,6 +1,6 @@
 // The questions of `npm run setup`, in order. A flag answers its question; `ask` asks the rest.
 import { parseArgs } from 'node:util';
-import { deriveIdentity, problemWith } from './identity.mjs';
+import { deriveIdentity, problemWith, slugOf } from './identity.mjs';
 import { PART_NAMES } from './markers.mjs';
 
 const OPTIONS = {
@@ -56,11 +56,31 @@ function field(flags, ask, { id, flag = id, message, initial }) {
   return ask.text({ id, flag, message, initial, validate });
 }
 
-async function identityFrom(flags, ask, defaults) {
-  const name = (await field(flags, ask, { id: 'name', message: 'App name', initial: defaults.name })).trim();
+const MOBILE_FLAGS = ['domain', 'scheme', 'app-id'];
+
+function refuseMobileFlags(flags) {
+  const given = MOBILE_FLAGS.find((flag) => flags[flag] !== undefined);
+  if (given) throw new Error(`--${given} is only for the mobile app: leave it out, or keep mobile in --parts.`);
+}
+
+const slugField = (flags, ask, initial) => field(flags, ask, { id: 'slug', message: 'Slug', initial });
+
+async function nameFrom(flags, ask, defaults) {
+  return (await field(flags, ask, { id: 'name', message: 'App name', initial: defaults.name })).trim();
+}
+
+/** The identity of an app without mobile: nothing uses a URL scheme or an app id. */
+async function plainIdentityFrom(flags, ask, defaults) {
+  refuseMobileFlags(flags);
+  const name = await nameFrom(flags, ask, defaults);
+  return { displayName: name, slug: await slugField(flags, ask, slugOf(name)) };
+}
+
+async function mobileIdentityFrom(flags, ask, defaults) {
+  const name = await nameFrom(flags, ask, defaults);
   const domain = await field(flags, ask, { id: 'domain', message: 'Reverse domain', initial: defaults.domain });
   const derived = deriveIdentity(name, domain);
-  const slug = await field(flags, ask, { id: 'slug', message: 'Slug', initial: derived.slug });
+  const slug = await slugField(flags, ask, derived.slug);
   const scheme = await field(flags, ask, { id: 'scheme', message: 'URL scheme', initial: derived.scheme });
   const appId = await field(flags, ask, {
     id: 'appId',
@@ -73,6 +93,7 @@ async function identityFrom(flags, ask, defaults) {
 
 export async function collectAnswers(flags, ask, defaults) {
   const parts = flags.parts === undefined ? await ask.parts(PART_NAMES) : partsOf(flags.parts);
+  const identityFrom = parts.includes('mobile') ? mobileIdentityFrom : plainIdentityFrom;
   const identity = await identityFrom(flags, ask, defaults);
   return { parts, identity, confirmed: flags.yes === true || (await ask.confirm({ parts, identity })) };
 }

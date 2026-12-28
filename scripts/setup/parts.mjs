@@ -31,6 +31,7 @@ export const PARTS = {
     ],
     replace: [
       ['.claude/agents/security-reviewer.md', ', app.json and app.config.*;', ';'],
+      ['.claude/agents/clean-code-reviewer.md', 'the slug, URL scheme or app id of', 'the slug of'],
       ['.claude/rules/project-decisions.md', 'mutation testing, Maestro flows or CodeQL', 'mutation testing or CodeQL'],
       [
         'docs/security.md',

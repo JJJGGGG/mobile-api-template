@@ -8,19 +8,24 @@ coverage/
 # Stryker's reports. Scoped, so a source folder named `reports` stays tracked.
 apps/*/reports/
 cdk.out/
-web-build/
 *.tsbuildinfo
 
+# part:mobile
 # Expo
 .expo/
 expo-env.d.ts
+web-build/
 
 # generated native folders, scoped to the apps so a local Expo module keeps its ios/ and android/
 apps/*/ios/
 apps/*/android/
+.kotlin/
+
+# Metro
+.metro-health-check*
+# end:part
 
 # native signing keys and certificates
-.kotlin/
 *.orig.*
 *.pem
 *.key
@@ -29,9 +34,6 @@ apps/*/android/
 *.jks
 *.keystore
 *.mobileprovision
-
-# Metro
-.metro-health-check*
 
 # debug
 npm-debug.*
@@ -46,7 +48,7 @@ yarn-error.*
 *.env
 !.env.example
 
-# credentials files: Expo/EAS local credentials, a repo-local AWS config, service-account keys.
+# credentials files: local signing credentials, a repo-local AWS config, service-account keys.
 # Scoped names, so a source folder named `credentials` stays tracked.
 credentials.json
 *-credentials.json

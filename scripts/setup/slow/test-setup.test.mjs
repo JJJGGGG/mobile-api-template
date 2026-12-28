@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { repoFiles, uncommittedChanges } from '../apply.mjs';
+import { PART_NAMES, stripParts } from '../markers.mjs';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const DEFAULTS = JSON.parse(readFileSync(path.join(root, 'app-identity.json'), 'utf8'));
@@ -19,16 +20,22 @@ const CASES = [
     dropped: [],
   },
   { name: 'mobile only', flags: ['--parts', 'mobile'], identity: DEFAULTS, dropped: ['api'] },
-  { name: 'API only', flags: ['--parts', 'api'], identity: DEFAULTS, dropped: ['mobile'] },
+  {
+    name: 'API only',
+    flags: ['--parts', 'api'],
+    identity: { displayName: DEFAULTS.displayName, slug: DEFAULTS.slug },
+    dropped: ['mobile'],
+  },
 ];
 
 // What no file may still say once a part is gone.
 const TRACES = {
-  mobile: /apps\/mobile|@app\/mobile|\bExpo\b|EXPO_|expo prebuild|Maestro|React Native|react-native/,
+  mobile: /apps\/mobile|@app\/mobile|\bExpo\b|\.expo|EXPO_|expo prebuild|Maestro|Metro|React Native|react-native|apps\/\*\/(ios|android)|URL scheme|\bapp id\b|:8081/,
   api: /apps\/api|@app\/api|NestJS|Drizzle|drizzle|[Dd]ocker|compose\.yml/,
 };
-// Lockfile entries of other packages, and ignore and deny lists, which are kept whole on purpose.
-const NOT_SEARCHED = ['package-lock.json', '.gitignore', '.gitleaks.toml', '.claude/settings.json'];
+// Lockfile entries of other packages, and deny lists, which are kept whole on purpose. env.test.ts
+// allows any origin as test data.
+const NOT_SEARCHED = ['package-lock.json', '.gitleaks.toml', '.claude/settings.json', 'apps/api/src/config/env.test.ts'];
 
 function run(cwd, command, args) {
   try {
@@ -71,12 +78,27 @@ function staleLockEntries(copy, part) {
     .map(([key]) => key);
 }
 
+/** The lines of the template's marked blocks for a part, which are still in that file of the copy. */
+function markedLinesLeft(copy, part) {
+  const others = new Set(PART_NAMES.filter((name) => name !== part));
+  return repoFiles(copy)
+    .filter((file) => !file.startsWith('scripts/') && existsSync(path.join(root, file)))
+    .flatMap((file) => {
+      const template = readFileSync(path.join(root, file), 'utf8');
+      const outside = new Set(stripParts(template, others).split('\n'));
+      const marked = new Set(template.split('\n').filter((line) => line.trim() && !outside.has(line)));
+      const lines = readFileSync(path.join(copy, file), 'utf8').split('\n');
+      return lines.filter((line) => marked.has(line)).map((line) => `${file}: ${line.trim()}`);
+    });
+}
+
 function checkResult(copy, { identity, dropped }) {
   assert.deepEqual(readJson(copy, 'app-identity.json'), identity);
   for (const part of dropped) {
     assert.equal(existsSync(path.join(copy, 'apps', part)), false, `apps/${part} remains`);
     assert.deepEqual(filesWith(copy, TRACES[part]), []);
     assert.deepEqual(staleLockEntries(copy, part), []);
+    assert.deepEqual(markedLinesLeft(copy, part), []);
   }
   assert.equal(existsSync(path.join(copy, 'scripts/setup')), false);
   assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);

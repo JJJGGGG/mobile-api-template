@@ -33,10 +33,24 @@ test('asks in order, offering values derived from the earlier answers', async ()
 
 test('asks nothing that a flag answers', async () => {
   const ask = recorder();
-  const answers = await answer(['--parts', 'api', '--name', 'Sample', '--app-id', 'org.x.y'], ask);
+  const answers = await answer(['--parts', 'mobile', '--name', 'Sample', '--app-id', 'org.x.y'], ask);
   assert.deepEqual(ask.asked, ['domain', 'slug', 'scheme', 'confirm']);
-  assert.deepEqual(answers.parts, ['api']);
+  assert.deepEqual(answers.parts, ['mobile']);
   assert.equal(answers.identity.appId, 'org.x.y');
+});
+
+test('without the mobile app, asks for and writes no scheme or app id', async () => {
+  const ask = recorder({ name: 'Sample App' });
+  const answers = await answer(['--parts', 'api'], ask);
+  assert.deepEqual(ask.asked, ['name', 'slug', 'confirm']);
+  assert.deepEqual(answers.identity, { displayName: 'Sample App', slug: 'sample-app' });
+});
+
+test('without the mobile app, fails on a flag that only it uses', async () => {
+  for (const flag of ['--domain', '--scheme', '--app-id']) {
+    const args = ['--parts', 'api', flag, 'org.sample.app', '--yes'];
+    await assert.rejects(answer(args, withoutPrompts), new RegExp(`${flag} is only for the mobile app`));
+  }
 });
 
 test('takes the defaults without prompts', async () => {
