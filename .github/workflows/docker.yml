@@ -1,0 +1,33 @@
+name: Docker
+
+# Builds the API's production image, without pushing it, only when the files that shape it change,
+# to save Actions minutes. Never make `docker` a required check: it doesn't run on other changes.
+on:
+  pull_request:
+    branches: [main, release]
+    paths: &paths
+      - apps/api/Dockerfile
+      - .dockerignore
+      - docker-compose.yml
+      - .github/workflows/docker.yml
+  push:
+    branches: [main]
+    paths: *paths
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -f apps/api/Dockerfile -t myapp-api .

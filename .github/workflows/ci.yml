@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, release]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # To bump gitleaks: change the version, then replace the hash with the
+  # linux_x64 tarball's SHA-256 from gitleaks_<version>_checksums.txt on
+  # https://github.com/gitleaks/gitleaks/releases. See docs/contributing.md.
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HUSKY: 0
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # Offline, it compares with the versions listed by the installed expo package, so a new
+      # Expo patch release can't fail an unrelated pull request.
+      - name: Check that packages match the Expo SDK
+        run: npx --no -- expo install --check
+        working-directory: apps/mobile
+        env:
+          EXPO_OFFLINE: 1
+      - name: Check that build variant code stays out of the release bundle
+        run: npm run check:release
+      - name: Install gitleaks (pinned version, hardcoded SHA-256)
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$dir/$tarball" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  $dir/$tarball" | sha256sum -c -
+          tar -xzf "$dir/$tarball" -C "$dir" gitleaks
+          echo "GITLEAKS_BIN=$dir/gitleaks" >> "$GITHUB_ENV"
+      # Full history: every commit of every branch and tag. If it gets slow, scan only the pull
+      # request's commits and keep a weekly scheduled full scan.
+      - name: Scan for secrets (full history)
+        run: '"$GITLEAKS_BIN" git --redact --no-banner --config .gitleaks.toml'
