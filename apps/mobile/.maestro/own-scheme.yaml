@@ -1,0 +1,7 @@
+# The e2e build's own scheme starts it. With another app on the same scheme, Android would ask which
+# one to open, and the app would not show.
+appId: com.example.myapp.e2e
+---
+- stopApp
+- openLink: "myapp-e2e://"
+- assertVisible: "E2E"

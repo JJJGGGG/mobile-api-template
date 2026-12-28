@@ -1,5 +1,5 @@
 # The server runs but is not ready: the database is down.
-appId: com.example.myapp
+appId: com.example.myapp.e2e
 ---
 - launchApp
 - tapOn: "State: ready 503"

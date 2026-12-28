@@ -111,7 +111,8 @@ How they work is in `docs/build-variants.md`.
     - Swaps target only `src/config/`, `src/features/*/repository.ts` and `src/components/app/`. (user)
     - Variants import from `src/` only types, plus values from `components/ui/`, `@/theme`, feature models and repository fakes. (user)
     - Lint rejects `__DEV__` and `BUILD_VARIANT` in `src/`, with no exception. (user)
-    - `plugins/with-variant-input.js` makes Gradle bundle again when the variant changes. (user)
+    - `plugins/with-build-variant.js` makes Gradle bundle again when the variant changes. (user)
+    - The same plugin gives an `e2e` build the id suffix `.e2e` and the scheme ending in `-e2e`, so it installs next to the development build and only one app answers each link. (user)
 
 - **Decision:** Every variant allows local `http`, through one shared replacement of `src/config/transport-policy.ts`; a build without a variant requires `https`. (user)
   - **Why:** Local development needs `http`, and a release must never accept it.

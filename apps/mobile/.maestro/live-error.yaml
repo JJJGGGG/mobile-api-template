@@ -1,5 +1,5 @@
 # The live check can't reach the server.
-appId: com.example.myapp
+appId: com.example.myapp.e2e
 ---
 - launchApp
 - assertVisible: "Running"

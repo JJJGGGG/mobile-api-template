@@ -34,7 +34,9 @@ Every variant may reach the API over plain `http`.
   - a swap of a file outside `src/config/`, `src/features/*/repository.ts` or `src/components/app/`;
   - a replacement outside `variants/<name>/` or `variants/shared/`, or a missing file;
   - a file in `variants/` that imports, as a value, a module the variant replaces.
-- `apps/mobile/plugins/with-variant-input.js` tells Gradle that the bundle depends on `BUILD_VARIANT` and on the `.env` files a release loads. Without it, a release build can reuse the bundle of the previous variant.
+- `apps/mobile/plugins/with-build-variant.js` sets up the Android build:
+  - Gradle bundles again when `BUILD_VARIANT` or a `.env` file that a release loads changes. Without this, a release build can reuse the bundle of the previous variant.
+  - An `e2e` build gets the application id suffix `.e2e`, and its release gets the URL schemes ending in `-e2e`, from a second manifest written at prebuild.
 
 ## Replacement files
 
@@ -63,7 +65,7 @@ When there is no module to replace, a small one goes in `src/` first, doing what
 - Build a release with `BUILD_VARIANT` unset, both in the shell and in every `.env*` file of `apps/mobile`. A release built with a variant accepts `http` in the app's own check and ships the variant's code.
 - In `apps/mobile`, `npx expo run:android --variant release` builds it. Don't add `--variant release` to `npm run android`, or `--configuration Release` to `npm run ios`: those scripts select `dev`.
 - `npm run check:release` exports the Android bundle without a variant and fails if a marker is in it. It reads `apps/mobile/.env`, so it also catches a variant set there. It checks its own export, not an APK already built, and nothing on iOS.
-- After pulling a change to a config plugin, run `npx expo prebuild --clean` in `apps/mobile`. An older `android/` folder lacks the Gradle input above.
+- After pulling a change to a config plugin, run `npx expo prebuild --clean` in `apps/mobile`. An older `android/` folder lacks the Android setup above: no new bundle on a variant change, and an `e2e` build that installs over the development build and then fails to open.
 
 ## End-to-end tests
 
@@ -73,6 +75,6 @@ The flows are in `apps/mobile/.maestro/` and run against a release build of `e2e
 2. Connect one phone or emulator.
 3. In `apps/mobile`: `npm run android:e2e`, then `npm run e2e`.
 
-The `e2e` build has the same application id as the development build, so it **replaces** it. `npm run android` puts the development build back. After a JavaScript change, build again.
+The `e2e` build installs next to the development build: its id is `com.example.myapp.e2e` and its scheme `myapp-e2e`, so no link is answered by both. No link from outside is allowed for that scheme (`src/utils/links/incoming-link.ts`), so it only opens Home. After a JavaScript change, build again.
 
 On Home, the chips choose what the fakes answer: ready, ready 503 (the database is down) or live error (the server can't be reached). Tap "Check again" to see it.
