@@ -36,7 +36,7 @@ Every variant may reach the API over plain `http`.
   - a file in `variants/` that imports, as a value, a module the variant replaces.
 - `apps/mobile/plugins/with-build-variant.js` sets up the Android build:
   - Gradle bundles again when `BUILD_VARIANT` or a `.env` file that a release loads changes. Without this, a release build can reuse the bundle of the previous variant.
-  - An `e2e` build gets the application id suffix `.e2e`, and its release gets the URL schemes ending in `-e2e`, from a second manifest written at prebuild.
+  - An `e2e` build gets the application id suffix `.e2e`, and its release gets the URL schemes ending in `-e2e`, from a second manifest, and a name ending in "(E2E)", both written at prebuild.
 
 ## Replacement files
 

@@ -6,7 +6,8 @@
  *   the previous variant. Expo also reads BUILD_VARIANT from the app's .env files, which Gradle's
  *   environment never shows, so their contents are inputs too.
  * - An e2e build installs next to the development build, with its own application id and URL
- *   schemes, so each link is answered by one app.
+ *   schemes, so each link is answered by one app. Its release is named with "(E2E)" after the app's
+ *   name, to tell the two apart on the phone.
  *
  * All of it is decided at build time, from BUILD_VARIANT, so switching needs no prebuild.
  *
@@ -14,11 +15,13 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { AndroidConfig, withAppBuildGradle, withFinalizedMod } = require('expo/config-plugins');
+const { AndroidConfig, XML, withAppBuildGradle, withFinalizedMod } = require('expo/config-plugins');
 
 const E2E_ID_SUFFIX = '.e2e';
 const E2E_SCHEME_SUFFIX = '-e2e';
 const E2E_MANIFEST = 'src/e2e/AndroidManifest.xml';
+const E2E_RES = 'src/e2e/res';
+const E2E_NAME_SUFFIX = ' (E2E)';
 
 const SNIPPET = `
 // Added by plugins/with-build-variant.js: the bundle depends on BUILD_VARIANT and the .env files.
@@ -27,11 +30,16 @@ tasks.matching { it.name.startsWith("createBundle") && it.name.endsWith("JsAndAs
     // The files Expo loads for a bundle; a missing one is fine.
     inputs.files([".env", ".env.local", ".env.production", ".env.production.local"].collect { "$rootDir/../$it" })
 }
-// An e2e build has its own id, and its release has its own URL schemes.
+// An e2e build has its own id, and its release has its own name and URL schemes.
 if (System.getenv("BUILD_VARIANT") == "e2e") {
     android {
         defaultConfig { applicationIdSuffix "${E2E_ID_SUFFIX}" }
-        sourceSets { release { manifest.srcFile "${E2E_MANIFEST}" } }
+        sourceSets {
+            release {
+                manifest.srcFile "${E2E_MANIFEST}"
+                res.srcDirs += "${E2E_RES}"
+            }
+        }
     }
 }
 `;
@@ -74,9 +82,17 @@ async function writeE2eManifest(platformProjectRoot, scheme) {
   await writeAndroidManifestAsync(target, e2eManifest(main, scheme));
 }
 
+/** The app name of an e2e release, which overrides the one of the main resources. */
+async function writeE2eName(platformProjectRoot, name) {
+  const { buildResourceItem } = AndroidConfig.Resources;
+  const item = buildResourceItem({ name: 'app_name', value: `${name}${E2E_NAME_SUFFIX}` });
+  const target = path.join(platformProjectRoot, 'app', E2E_RES, 'values/strings.xml');
+  await XML.writeXMLAsync({ path: target, xml: { resources: { string: [item] } } });
+}
+
 function withBuildVariant(config) {
   if (typeof config.scheme !== 'string') throw new Error('with-build-variant: app.json needs one "scheme".');
-  const { scheme } = config;
+  const { name, scheme } = config;
   const withGradle = withAppBuildGradle(config, (mod) => {
     if (mod.modResults.language !== 'groovy') throw new Error('with-build-variant: build.gradle must be Groovy.');
     mod.modResults.contents = addToBuildGradle(mod.modResults.contents);
@@ -87,6 +103,7 @@ function withBuildVariant(config) {
     'android',
     async (mod) => {
       await writeE2eManifest(mod.modRequest.platformProjectRoot, scheme);
+      await writeE2eName(mod.modRequest.platformProjectRoot, name);
       return mod;
     },
   ]);
@@ -95,6 +112,7 @@ function withBuildVariant(config) {
 module.exports = withBuildVariant;
 module.exports.addToBuildGradle = addToBuildGradle;
 module.exports.writeE2eManifest = writeE2eManifest;
+module.exports.writeE2eName = writeE2eName;
 module.exports.SNIPPET = SNIPPET;
 module.exports.E2E_ID_SUFFIX = E2E_ID_SUFFIX;
 module.exports.E2E_SCHEME_SUFFIX = E2E_SCHEME_SUFFIX;
