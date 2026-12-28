@@ -13,7 +13,7 @@ const ROUTE_MESSAGE = `Navigate with \`router\` or href and a literal app path s
 
 const colorKeys = '/^(color|\\w+Color)$/';
 const styleNumberKeys =
-  '/^(fontSize|lineHeight|letterSpacing|padding\\w*|margin\\w*|gap|rowGap|columnGap|border\\w*(Radius|Width)|(min|max)?(Width|Height)|width|height|top|bottom|left|right|start|end|inset\\w*|elevation|shadowRadius|shadowOpacity|opacity)$/';
+  '/^(fontSize|lineHeight|letterSpacing|padding\\w*|margin\\w*|gap|rowGap|columnGap|border\\w*(Radius|Width)|(min|max)?(Width|Height)|width|height|top|bottom|left|right|start|end|inset\\w*|elevation|shadowRadius|shadowOpacity|opacity|flexBasis|translate[XY])$/';
 const sizeAttributes = '/^(size|\\w+Size|hitSlop|width|height|strokeWidth)$/';
 // A number other than 0, as written in the source.
 const nonZero = "[raw=/^\\.?[0-9]/][raw!='0']";

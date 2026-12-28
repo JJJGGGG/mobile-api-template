@@ -21,6 +21,8 @@ The token roles and what an app adapts: `docs/design-system.md`.
   - **Implications:**
     - A missing value is added as a new role in `src/theme/` first, keeping the scales small.
     - What lint rejects is in `apps/mobile/scripts/lint-bans.js`; it catches accidents, so the rest, such as a value held in a variable, is left to review.
+    - Lint also misses sums (`4 + 4`), sizes written as strings (`'37%'`), `scale` and `rotate`, `flex`, `zIndex`, `aspectRatio`, size keys not in its list (such as `outlineWidth`), named colors (`'red'`) under keys not named like a color, a font or a negative number inside a ternary or fallback, and a negative size prop. (Claude)
+    - Which files each ban covers is in the "Guards" section of `mobile-architecture.md`. (Claude)
 
 - **Decision:** UI reads colors and elevation only through `useTokens()`; there is only a light color set for now. (user)
   - **Why:** Dark mode can then be added with a second color set and no component changes.
