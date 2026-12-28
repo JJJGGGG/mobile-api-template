@@ -37,6 +37,9 @@ const TRACES = {
 // allows any origin as test data.
 const NOT_SEARCHED = ['package-lock.json', '.gitleaks.toml', '.claude/settings.json', 'apps/api/src/config/env.test.ts'];
 
+// Running Expo from the root leaves .expo/ there, so every app keeps ignoring it.
+const KEPT_LINES = ['.gitignore: .expo/'];
+
 function run(cwd, command, args) {
   try {
     execFileSync(command, args, { cwd, stdio: 'pipe', env: { ...process.env, HUSKY: '0' } });
@@ -106,10 +109,12 @@ function checkResult(copy, { identity, dropped }) {
   assert.deepEqual(readJson(copy, 'app-identity.json'), identity);
   for (const part of dropped) {
     assert.equal(existsSync(path.join(copy, 'apps', part)), false, `apps/${part} remains`);
-    assert.deepEqual(filesWith(copy, TRACES[part]), []);
+    assert.deepEqual(filesWith(copy, TRACES[part]).filter((line) => !KEPT_LINES.includes(line)), []);
     assert.deepEqual(staleLockEntries(copy, part), []);
     assert.deepEqual(markedLinesLeft(copy, part), []);
   }
+  // Fails when a leftover .expo/ would show as untracked.
+  run(copy, 'git', ['check-ignore', '--quiet', '.expo/state.json']);
   if (dropped.includes('api')) checkWithoutApi(copy);
   assert.equal(existsSync(path.join(copy, 'scripts')), false, 'an empty scripts/ remains');
   assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);

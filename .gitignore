@@ -10,9 +10,11 @@ apps/*/reports/
 cdk.out/
 *.tsbuildinfo
 
+# local tool state, ignored in every app: a run from the root can leave it
+.expo/
+
 # part:mobile
 # Expo
-.expo/
 expo-env.d.ts
 web-build/
 
