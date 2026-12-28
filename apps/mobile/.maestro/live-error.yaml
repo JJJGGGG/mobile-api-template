@@ -1,0 +1,11 @@
+# The live check can't reach the server.
+appId: com.example.myapp
+---
+- launchApp
+- assertVisible: "Running"
+- tapOn: "State: live error"
+- tapOn:
+    text: "Check again"
+    below: "Server"
+- assertVisible: "Could not reach the server."
+- assertNotVisible: "Running"

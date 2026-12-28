@@ -13,6 +13,8 @@ From the repo root, add `-w @myapp/mobile`, or run them from this folder:
 
 All of these select the `dev` build variant (`docs/build-variants.md`). `npm run start:demo` starts Metro with `demo`: sample data, no API and no `.env`.
 
+End-to-end tests run on a release build of the `e2e` variant, whose fakes are chosen on Home: `npm run android:e2e` installs it, **replacing the development build**, and `npm run e2e` runs the Maestro flows in `.maestro/` with the Maestro CLI, which is installed separately. `npm run start:e2e` serves the same variant to the development build.
+
 The app runs as a development build, **not in Expo Go**. `android/` and `ios/` are generated and gitignored. An existing one is not regenerated, so after a change to `app.json` or to a config plugin, run `npx expo prebuild --clean`, which deletes and rebuilds them.
 
 ## API URL

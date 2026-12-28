@@ -16,6 +16,11 @@ const SWAPS = {
     'src/features/health/repository.ts': 'variants/demo/health-repository.ts',
     'src/components/app/build-label.tsx': 'variants/demo/build-label.tsx',
   },
+  e2e: {
+    'src/config/env.ts': 'variants/shared/env.ts',
+    'src/features/health/repository.ts': 'variants/e2e/health-repository.ts',
+    'src/components/app/build-label.tsx': 'variants/e2e/build-label.tsx',
+  },
 };
 
 module.exports = { SHARED_SWAPS, SWAPS };

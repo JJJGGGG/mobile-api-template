@@ -1,0 +1,27 @@
+# Every check up, also after having been down. Needs the e2e build (docs/build-variants.md).
+appId: com.example.myapp
+---
+- launchApp
+- assertVisible: "Running"
+- tapOn: "State: ready 503"
+- scrollUntilVisible:
+    element:
+      text: "Check again"
+      below: "Readiness"
+- tapOn:
+    text: "Check again"
+    below: "Readiness"
+- assertVisible: "Not ready"
+- scrollUntilVisible:
+    element: "State: ready"
+    direction: UP
+- tapOn: "State: ready"
+- scrollUntilVisible:
+    element:
+      text: "Check again"
+      below: "Readiness"
+- tapOn:
+    text: "Check again"
+    below: "Readiness"
+- assertVisible: "Ready"
+- assertVisible: "Database: connected"

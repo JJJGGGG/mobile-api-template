@@ -1,0 +1,14 @@
+# The server runs but is not ready: the database is down.
+appId: com.example.myapp
+---
+- launchApp
+- tapOn: "State: ready 503"
+- scrollUntilVisible:
+    element:
+      text: "Check again"
+      below: "Readiness"
+- tapOn:
+    text: "Check again"
+    below: "Readiness"
+- assertVisible: "Not ready"
+- assertVisible: "Database: error"
