@@ -21,7 +21,8 @@ const RULES = [
 ];
 
 async function main() {
-  const eslint = new ESLint({ cwd: path.join(__dirname, '..') });
+  // Only these rules are read, so the others are not run.
+  const eslint = new ESLint({ cwd: path.join(__dirname, '..'), ruleFilter: ({ ruleId }) => RULES.includes(ruleId) });
   const snippets = JSON.parse(fs.readFileSync(0, 'utf8'));
   const results = await Promise.all(snippets.map(({ code, filePath }) => eslint.lintText(code, { filePath })));
   const messages = results.map(([result]) =>
