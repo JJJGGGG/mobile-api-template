@@ -5,6 +5,7 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
+    // Skips type-checking declaration files (.d.ts): errors in a dependency's types aren't ours to fix.
     "skipLibCheck": true
   }
 }

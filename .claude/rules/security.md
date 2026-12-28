@@ -97,6 +97,25 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - A new finding, or one in another package, is not covered.
 <!-- end:part -->
 
+- **Decision:** The `npm audit` findings in `minimatch` and `glob`, and in the packages that depend on them, are accepted: moderate. (user)
+  - **Why:** They come from build and test tools only, and a fix needs overrides nobody has tested.
+  - **Implications:**
+    - The advisories are GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (`minimatch`), and GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c (`glob`). (Claude)
+    <!-- part:api+mobile -->
+    - On 2026-12-28 there were 23 such findings. (Claude)
+    <!-- end:part -->
+    <!-- part:api -->
+    - On 2026-12-28 the API's bundle held neither package. (Claude)
+    <!-- end:part -->
+    <!-- part:mobile -->
+    - Expo and Jest bring in most of them, and `npm ls --omit=dev` lists those: `expo` is a runtime dependency, and Jest is an optional peer of `@testing-library/react-native`, itself an optional peer of `expo-router`. (Claude)
+    - The app's code imports none of them; the Android bundle was not searched. (Claude)
+    - An update to Expo or Jest is a reason to recheck too, including one made with `npx expo install --fix`. (user)
+    <!-- end:part -->
+    - They are rechecked when an update to a package that brings them in, such as Stryker, is merged. (user)
+    - Merging or closing a Dependabot pull request is the user's decision. (user)
+    - A new finding, or one in another package, is not covered.
+
 <!-- part:mobile -->
 ## Open items
 
