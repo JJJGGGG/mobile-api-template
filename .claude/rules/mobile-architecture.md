@@ -74,6 +74,7 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - Lint bans `fetch`, `XMLHttpRequest`, `WebSocket` and `expo/fetch` everywhere else in `src/`. (Claude)
     - Images are the exception below.
     - `src/` holds TypeScript files only, because the bans read no other kind. (Claude)
+    - Test files (`*.test.*`) are exempt from the syntax bans of `scripts/lint-bans.js` (network, links, literal values, UI libraries, `Stack`, `__DEV__` and `BUILD_VARIANT`). (user)
 
 - **Decision:** `Image` loads `https` addresses only from the hosts listed in `src/config/image-hosts.ts`, which is validated with zod and empty by default. (user)
   - **Why:** The template opens no network access, and an address from data can't reach a host nobody chose.
@@ -118,7 +119,7 @@ How they work is in `docs/build-variants.md`.
     - `BUILD_VARIANT` makes Metro swap files by their resolved path; replacements live in `apps/mobile/variants/`.
     - Swaps target only `src/config/`, `src/features/*/repository.ts` and `src/components/app/`. (user)
     - Variants import from `src/` only types, plus values from `components/ui/`, `@/theme`, feature models and repository fakes. (user)
-    - Lint rejects `__DEV__` and `BUILD_VARIANT` in `src/`, with no exception. (user)
+    - Lint rejects `__DEV__` and `BUILD_VARIANT` in `src/`, with no exception but test files. (user)
     - `plugins/with-build-variant.js` makes Gradle bundle again when the variant changes. (user)
     - The same plugin gives an `e2e` build the id suffix `.e2e` and the scheme ending in `-e2e`, so it installs next to the development build and only one app answers each link. (user)
 

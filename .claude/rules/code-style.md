@@ -25,3 +25,11 @@ paths:
 - Delete what your change made obsolete in the same edit.
 - If a change would give a function a second job, split it first, then change it.
 - Comments explain why, never what changed.
+
+## Types
+- **Decision:** Code has no non-null assertion (`!`) and no type assertion (`as`); `as const` is allowed. (user)
+  - **Why:** An assertion hides a type error instead of handling it.
+  - **Implications:**
+    - Data is parsed with zod or narrowed with a type guard, and `satisfies` checks a value against a type.
+    - Lint enforces it (`eslint.config.base.mjs`), and also rejects `@ts-ignore`. (Claude)
+    - Test files are exempt: `*.test.*`, `*.spec.*` and the `helpers/` folders under `__tests__/` and `test/`. (user)

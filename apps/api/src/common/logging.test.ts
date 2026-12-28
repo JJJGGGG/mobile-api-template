@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { LogFn } from 'pino';
 import { describe, expect, it, vi } from 'vitest';
 import {
   allowedFields,
@@ -53,7 +54,7 @@ describe('serializers', () => {
 describe('withoutErrorText', () => {
   const error = new Error('hidden');
 
-  it.each([
+  it.each<[string, Parameters<LogFn>]>([
     ['an error on its own', [error]],
     ['an error in the fields', [{ err: error }]],
     ['an error in the fields with no text', [{ err: error }, undefined]],
@@ -65,7 +66,7 @@ describe('withoutErrorText', () => {
     expect(withoutErrorText(args, 50)[1]).toBe('Error');
   });
 
-  it.each([
+  it.each<[string, Parameters<LogFn>]>([
     ['a plain message', [{ context: 'A' }, 'started']],
     ["Nest's own start message", [{ context: 'NestApplication' }, 'started']],
     ['an error with a text of our own', [{ err: error }, 'Request failed']],
