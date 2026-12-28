@@ -1,4 +1,4 @@
-import { healthLiveResponseSchema, healthReadyResponseSchema } from '@myapp/contracts';
+import { healthLiveResponseSchema, healthReadyResponseSchema } from '@app/contracts';
 import { render, screen } from '@testing-library/react-native';
 import { createApiClient } from '@/api';
 import { BuildLabel } from './build-label';

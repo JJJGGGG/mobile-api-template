@@ -20,18 +20,32 @@
 
 GitHub Actions runs the job **`checks`** (`.github/workflows/ci.yml`) on pull requests to `main` and `release`, and on pushes to `main`. Merge a pull request only when it is green. `checks` is the name to require in a ruleset.
 
+<!-- part:api -->
 The job **`docker`** (`.github/workflows/docker.yml`) builds the API image only when `apps/api/Dockerfile`, `.dockerignore`, `docker-compose.yml` or that workflow change. Never require it: it doesn't run on other pull requests, which would then wait for it forever. A change elsewhere can break the image and show only at its next run, for example a new workspace missing from the Dockerfile.
+<!-- end:part -->
 
 To bump gitleaks, change `GITLEAKS_VERSION` in `ci.yml`, and `GITLEAKS_SHA256` to the hash of the `linux_x64` tarball in the release's `gitleaks_<version>_checksums.txt`. Update the version in `docs/security.md` too.
 
+<!-- part:template -->
+In the template only, the job **`init`** (`.github/workflows/template.yml`) runs `npm run test:init` on pull requests to `main` and on pushes to `main`.
+<!-- end:part -->
+
 ## Dependency updates
 
-Dependabot (`.github/dependabot.yml`) opens pull requests weekly: npm (minor and patch together, each major on its own), GitHub Actions, the API's Dockerfile and the images of `docker-compose.yml`. Taking a major version is the repository owner's call.
+Dependabot (`.github/dependabot.yml`) opens pull requests weekly: npm (minor and patch together, each major on its own) and GitHub Actions. Taking a major version is the repository owner's call.
 
-It skips two kinds of version update (security updates still arrive, once turned on in the repository's settings):
+<!-- part:api -->
+It also covers the API's Dockerfile and the images of `docker-compose.yml`.
+<!-- end:part -->
 
+It skips these version updates (security updates still arrive, once turned on in the repository's settings):
+
+<!-- part:mobile -->
 - **Packages of the Expo SDK** (`expo`, `react`, `react-native` and the rest of its `ignore` list): run `npx expo install --fix` in `apps/mobile`, then rebuild the app and check it on a device. `checks` fails if a package that the installed `expo` lists a version for doesn't match it. A new package of the SDK is added to the list.
+<!-- end:part -->
+<!-- part:api -->
 - **Node majors:** change `.nvmrc` and both `FROM` lines of the Dockerfile together.
+<!-- end:part -->
 
 ## Branch rules
 

@@ -4,7 +4,7 @@ The NestJS API: Express, Drizzle and Postgres, bundled by esbuild into one ES mo
 
 ## Commands
 
-From the repo root, add `-w @myapp/api`, or run them from this folder:
+From the repo root, add `-w @app/api`, or run them from this folder:
 
 - `npm run lint`, `npm run typecheck`, `npm test`: Vitest runs the unit tests, the e2e tests in `test/`, and the **bundle smoke test**, which builds the bundle and runs `main.mjs` from a folder with no `node_modules`.
 - `npm run coverage`: the tests with coverage.
@@ -27,8 +27,8 @@ From the repo root, add `-w @myapp/api`, or run them from this folder:
 
 From the repo root:
 
-- `docker build -f apps/api/Dockerfile -t myapp-api .`
-- `docker run --rm -p 127.0.0.1:3000:3000 --env-file apps/api/.env -e NODE_ENV=production myapp-api`. Inside the container `localhost` is the container itself, so `DB_HOST` must name a host it can reach; the API starts either way.
+- `docker build -f apps/api/Dockerfile -t api .`
+- `docker run --rm -p 127.0.0.1:3000:3000 --env-file apps/api/.env -e NODE_ENV=production api`. Inside the container `localhost` is the container itself, so `DB_HOST` must name a host it can reach; the API starts either way.
 
 The final image holds only the bundle, runs as user 10001 and sets `NODE_ENV=production`. A new workspace's `package.json` must be added to the Dockerfile, or `npm ci` fails.
 
@@ -67,7 +67,7 @@ scripts/                 esbuild bundle, build and dev scripts
 - Layers: controller → service → repository → model. The controller is HTTP only, the service holds business rules and gets its dependencies (repository, clock, ids) through `@Inject` constructor parameters, only the repository file touches Drizzle or the db client, and the model is pure.
 - Every constructor parameter of a Nest class needs `@Inject(TOKEN)`; lint rejects the omission. Without it Nest passes `undefined` and fails on first use.
 - Modules reach each other only through `index.ts`, and a dependency between modules must be listed in `eslint.config.mjs`.
-- Request and response shapes come from `@myapp/contracts`; add the schema there first.
+- Request and response shapes come from `@app/contracts`; add the schema there first.
 - Tests use the fake repository, never ORM mocks. A new module copies `src/modules/health`.
 
 ## Logging, request ids and errors

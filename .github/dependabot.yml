@@ -7,6 +7,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # part:mobile
     # The Expo SDK sets these versions: update them with `npx expo install --fix` (CI checks them).
     # Add a new package of the SDK here. Naming update-types keeps security updates coming.
     ignore:
@@ -37,12 +38,14 @@ updates:
         update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
       - dependency-name: react-native-worklets
         update-types: [version-update:semver-major, version-update:semver-minor, version-update:semver-patch]
+    # end:part
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
 
+  # part:api
   - package-ecosystem: docker
     directory: /apps/api
     schedule:
@@ -56,3 +59,4 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # end:part

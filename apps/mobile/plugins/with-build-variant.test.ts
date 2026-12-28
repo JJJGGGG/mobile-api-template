@@ -10,8 +10,8 @@ const mainManifest = `<manifest xmlns:android="http://schemas.android.com/apk/re
     <activity android:name=".MainActivity" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
-        <data android:scheme="myapp"/>
-        <data android:scheme="exp+myapp"/>
+        <data android:scheme="sample"/>
+        <data android:scheme="exp+sample"/>
       </intent-filter>
     </activity>
   </application>
@@ -36,13 +36,13 @@ describe('with-build-variant', () => {
     expect(expo.plugins).toContain('./plugins/with-build-variant');
   });
 
-  it('needs one scheme in app.json', () => {
-    const config = { name: 'MyApp', slug: 'myapp', scheme: ['one', 'two'] };
+  it('needs one scheme', () => {
+    const config = { name: 'Sample', slug: 'sample', scheme: ['one', 'two'] };
     expect(() => withBuildVariant(config)).toThrow('needs one "scheme"');
   });
 
   it('sets up both the Gradle file and the finished project', () => {
-    const { mods } = withBuildVariant({ name: 'MyApp', slug: 'myapp', scheme: 'myapp' }) as { mods?: { android?: object } };
+    const { mods } = withBuildVariant({ name: 'Sample', slug: 'sample', scheme: 'sample' }) as { mods?: { android?: object } };
     expect(Object.keys(mods?.android ?? {}).sort()).toEqual(['appBuildGradle', 'finalized']);
   });
 
@@ -73,9 +73,9 @@ describe('with-build-variant', () => {
 
   it('writes an e2e manifest that replaces the main activity, with -e2e schemes only', async () => {
     const root = androidProject();
-    await writeE2eManifest(root, 'myapp');
+    await writeE2eManifest(root, 'sample');
     const e2e = read(root, 'e2e');
-    expect(schemes(e2e)).toEqual(['myapp-e2e', 'exp+myapp-e2e']);
+    expect(schemes(e2e)).toEqual(['sample-e2e', 'exp+sample-e2e']);
     expect(e2e).toContain('tools:node="replace"');
     expect(e2e).toContain('android:name=".MainActivity"');
     expect(e2e).toContain('android:exported="true"');
@@ -83,7 +83,7 @@ describe('with-build-variant', () => {
 
   it('leaves the main manifest as it was', async () => {
     const root = androidProject();
-    await writeE2eManifest(root, 'myapp');
+    await writeE2eManifest(root, 'sample');
     expect(read(root, 'main')).toBe(mainManifest);
   });
 

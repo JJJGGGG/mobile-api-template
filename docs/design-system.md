@@ -55,7 +55,7 @@ Colors and elevation are read with `useTokens()`; everything else is a plain imp
 | Font | `fontFamily` in `src/theme/tokens.ts`, plus its files and a loading step (`apps/mobile/CLAUDE.md`) |
 | Shape and type scale | `src/theme/tokens.ts` |
 | Icons | `src/theme/icons.ts` |
-| Identity | The direction above, the app icon and splash image in `apps/mobile/assets/images/`, and the name in `app.json` |
+| Identity | The direction above, the app icon and splash image in `apps/mobile/assets/images/`, and the name in `app-identity.json` |
 | Splash color | `backgroundColor` of `expo-splash-screen` in `apps/mobile/app.json`, which no token updates |
 
 ## Bottom sheets

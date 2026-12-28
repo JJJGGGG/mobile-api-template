@@ -1,4 +1,4 @@
-import { healthLiveResponseSchema, healthReadyResponseSchema } from '@myapp/contracts';
+import { healthLiveResponseSchema, healthReadyResponseSchema } from '@app/contracts';
 import { describe, expect, it } from 'vitest';
 import { failedChecks, liveHealth, readyHealth } from './health.model';
 

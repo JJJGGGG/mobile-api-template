@@ -1,4 +1,4 @@
-import { errorResponseSchema } from '@myapp/contracts';
+import { errorResponseSchema } from '@app/contracts';
 import type { z } from 'zod';
 import { ApiContractError, ApiNetworkError, ApiResponseError } from './errors';
 

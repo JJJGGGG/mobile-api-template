@@ -75,6 +75,6 @@ The flows are in `apps/mobile/.maestro/` and run against a release build of `e2e
 2. Connect one phone or emulator.
 3. In `apps/mobile`: `npm run android:e2e`, then `npm run e2e`.
 
-The `e2e` build installs next to the development build: its id is `com.example.myapp.e2e` and its scheme `myapp-e2e`, so no link is answered by both. No link from outside is allowed for that scheme (`src/utils/links/incoming-link.ts`), so it only opens Home. After a JavaScript change, build again.
+The `e2e` build installs next to the development build: its id is the app's `appId` with `.e2e` added, and its scheme the app's `scheme` with `-e2e` added (`app-identity.json`), so no link is answered by both. No link from outside is allowed for that scheme (`src/utils/links/incoming-link.ts`), so it only opens Home. After a JavaScript change, build again.
 
 On Home, the chips choose what the fakes answer: ready, ready 503 (the database is down) or live error (the server can't be reached). Tap "Check again" to see it.

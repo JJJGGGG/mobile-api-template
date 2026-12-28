@@ -1,5 +1,5 @@
 # Build from the repo root:
-#   docker build -f apps/api/Dockerfile -t myapp-api .
+#   docker build -f apps/api/Dockerfile -t api .
 #
 # The image is pinned by digest, so base-image security updates arrive only when the digest is bumped
 # (apps/api/CLAUDE.md). Both FROM lines that name it use the same one.
@@ -11,10 +11,12 @@ WORKDIR /repo
 # npm checks the lockfile against every workspace, so each manifest is needed: add new ones here.
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
+# part:mobile
 COPY apps/mobile/package.json apps/mobile/
+# end:part
 COPY packages/contracts/package.json packages/contracts/
 # No install scripts: the root `prepare` runs husky, which a build has no use for.
-RUN npm ci --ignore-scripts --workspace @myapp/api
+RUN npm ci --ignore-scripts --workspace @app/api
 
 FROM deps AS build
 # packages/contracts exports TypeScript source, so its code goes into the bundle with the API's.

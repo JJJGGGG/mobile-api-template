@@ -1,3 +1,4 @@
+import { readIdentity } from '../../scripts/identity';
 import { messages } from './index';
 
 const entriesOf = (value: object, prefix = ''): [string, string][] =>
@@ -7,6 +8,10 @@ const entriesOf = (value: object, prefix = ''): [string, string][] =>
 const keysOf = (value: object) => entriesOf(value).map(([key]) => key).sort();
 
 describe('messages', () => {
+  it('title Home with the app\'s display name', () => {
+    expect(messages.en.home.title).toBe(readIdentity().displayName);
+  });
+
   it.each(Object.entries(messages))('%s has the same keys as English', (_language, dictionary) => {
     expect(keysOf(dictionary)).toEqual(keysOf(messages.en));
   });

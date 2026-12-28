@@ -1,4 +1,4 @@
-import type { HealthLiveResponse, HealthReadyResponse } from '@myapp/contracts';
+import type { HealthLiveResponse, HealthReadyResponse } from '@app/contracts';
 
 export type CheckStatus = HealthReadyResponse['checks']['database'];
 

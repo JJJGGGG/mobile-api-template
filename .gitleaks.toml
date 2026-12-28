@@ -1,6 +1,6 @@
 # gitleaks config: the default rules and one rule they lack. See docs/security.md.
 
-title = "MyApp gitleaks config"
+title = "Gitleaks config"
 
 [extend]
 useDefault = true

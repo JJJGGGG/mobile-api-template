@@ -1,5 +1,5 @@
 {
-  "name": "@myapp/mobile",
+  "name": "@app/mobile",
   "version": "0.0.0",
   "private": true,
   "main": "expo-router/entry",
@@ -10,8 +10,8 @@
     "android": "BUILD_VARIANT=dev expo run:android",
     "android:arm64": "BUILD_VARIANT=dev ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a expo run:android",
     "ios": "BUILD_VARIANT=dev expo run:ios",
-    "android:e2e": "BUILD_VARIANT=e2e expo run:android --variant release --no-bundler --app-id com.example.myapp.e2e",
-    "e2e": "MAESTRO_CLI_NO_ANALYTICS=1 maestro test .maestro",
+    "android:e2e": "node scripts/e2e.js build",
+    "e2e": "node scripts/e2e.js test",
     "check:release": "bash scripts/check-release-bundle.sh",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -20,8 +20,8 @@
     "mutation": "stryker run"
   },
   "dependencies": {
+    "@app/contracts": "*",
     "@expo/vector-icons": "^15.0.2",
-    "@myapp/contracts": "*",
     "@tanstack/react-query": "^5.108.4",
     "expo": "^58.1.0",
     "expo-constants": "~58.0.16",

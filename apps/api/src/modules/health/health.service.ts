@@ -1,4 +1,4 @@
-import type { HealthLiveResponse, HealthReadyResponse } from '@myapp/contracts';
+import type { HealthLiveResponse, HealthReadyResponse } from '@app/contracts';
 import { Inject, Injectable } from '@nestjs/common';
 import { type CheckStatus, liveHealth, readyHealth } from './health.model';
 import type { HealthRepository } from './health.repository';

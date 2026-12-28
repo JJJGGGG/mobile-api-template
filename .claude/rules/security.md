@@ -14,7 +14,9 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
   - **Implications:**
     - `.gitignore` keeps env files (except `.env.example`), signing keys, credentials files and local databases out of commits.
     - New environment variables go into `.env.example` with non-secret example values or placeholders.
+    <!-- part:mobile -->
     - Nothing secret goes behind the `EXPO_PUBLIC_` prefix, which is inlined into the app bundle.
+    <!-- end:part -->
 
 - **Decision:** `.env` files hold development values only. (user)
   - **Why:** A local file is the easiest place for a secret to be read or copied.
@@ -34,6 +36,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - Never read env files through the shell, even where nothing blocks the command.
     - Restart Claude Code after changing `.claude/settings.json` or `.claude/agents/`, so the change is sure to be loaded.
 
+<!-- part:mobile -->
 - **Decision:** A link from outside the app can only open Home; every other link is blocked unless it is added to an allowlist. (user)
   - **Why:** A web page or another app has no reason to open the app's screens.
   - **Implications:**
@@ -44,7 +47,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - An `adb` link to another route was blocked on an Android phone on 2026-12-27; iOS is not checked.
     - It covers release builds: a development build also has the launcher of `expo-dev-client`, which handles `exp+` links itself and was not checked. (Claude)
     - A blocked link opens Home when it launches the app and does nothing while the app is running. (Claude)
-    - The links name the app's scheme, so an app changes them with the `scheme` in `app.json`.
+    - The links name the app's scheme, so an app changes them with the `scheme` in `app-identity.json`.
 
 - **Decision:** The app allows no Android backup and no device-to-device transfer. (user)
   - **Why:** The app's data then stays on the phone it was created on.
@@ -53,6 +56,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - Both were checked in the generated manifest and rules file, not by transferring between two phones.
     - A native folder generated before this needs `npx expo prebuild --clean`.
     - An app whose users should keep their data on a new phone changes this decision.
+<!-- end:part -->
 
 ## Accepted risks
 
@@ -69,11 +73,13 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - The lint hook doesn't detect hard links to files outside the project.
     - No test fails if `--no` is removed from the lint hook's `npx` call, because the tests force npm offline.
 
+<!-- part:api -->
 - **Decision:** `npm audit` findings in `drizzle-kit` are accepted: moderate, all from GHSA-67mh-4wv8-2f99 in the old `esbuild` it pulls in through `@esbuild-kit`. (user)
   - **Why:** It is a development-only tool that is never in the production image, and the only fix npm offers is a breaking downgrade.
   - **Implications:**
     - The advisory is about `esbuild`'s development server, which `drizzle-kit` doesn't start. (Claude)
     - A new finding, or one in another package, is not covered.
+<!-- end:part -->
 
 - **Decision:** The `npm audit` findings in the `qs` 6.15.1 that Stryker pulls in through `typed-rest-client` are accepted: moderate denial-of-service and limit-bypass advisories. (user)
   - **Why:** It is a development-only tool that is never in the production image or the app.
@@ -82,16 +88,20 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - An npm `overrides` entry did not replace it over the existing lockfile. (Claude)
     - A new finding, or one in another package, is not covered.
 
+<!-- part:mobile -->
 - **Decision:** The `npm audit` findings in `parse5`, and in the `jsdom`, `@types/jsdom` and `jest-environment-jsdom` that depend on it, are accepted: high, all from GHSA-wp8c-jm64-5g84, a denial of service. (user)
   - **Why:** They are test tooling, installed only for development, and never reach the app bundle or the production API image.
   - **Implications:**
     - They come in through `jest-expo`, and `vitest` shares the same `jsdom`. (Claude)
     - On 2026-12-28, `npm ls --omit=dev` listed none of them, and neither the app's Android bundle nor the API's bundle held them. (Claude)
     - A new finding, or one in another package, is not covered.
+<!-- end:part -->
 
+<!-- part:mobile -->
 ## Open items
 
 - The block of outside links is not checked on iOS.
 - It is not checked on iOS that the app rejects a redirect; on Android it was (`mobile-architecture.md`).
 - iOS backup is not covered: iCloud and computer backups may include the app's data.
 - Not checked: recent Android 16 releases may add a `cross-platform-transfer` section to the extraction rules, for moving to iOS, which the plugin doesn't set.
+<!-- end:part -->

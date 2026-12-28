@@ -1,0 +1,99 @@
+// `npm run test:init`: runs init on copies of the repo and checks each result. Slow: every copy
+// installs, lints, type-checks and tests.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { repoFiles } from '../apply.mjs';
+
+const root = path.resolve(import.meta.dirname, '../../..');
+const DEFAULTS = JSON.parse(readFileSync(path.join(root, 'app-identity.json'), 'utf8'));
+
+const CASES = [
+  {
+    name: 'both parts, custom identity',
+    flags: ['--parts', 'mobile,api', '--name', 'Sample App', '--domain', 'org.sample', '--scheme', 'sample'],
+    identity: { displayName: 'Sample App', slug: 'sample-app', scheme: 'sample', appId: 'org.sample.sampleapp' },
+    dropped: [],
+  },
+  { name: 'mobile only', flags: ['--parts', 'mobile'], identity: DEFAULTS, dropped: ['api'] },
+  { name: 'API only', flags: ['--parts', 'api'], identity: DEFAULTS, dropped: ['mobile'] },
+];
+
+// What no file may still say once a part is gone.
+const TRACES = {
+  mobile: /apps\/mobile|@app\/mobile|\bExpo\b|EXPO_|expo prebuild|Maestro|React Native|react-native/,
+  api: /apps\/api|@app\/api|NestJS|Drizzle|drizzle|[Dd]ocker|compose\.yml/,
+};
+// Lockfile entries of other packages, and ignore and deny lists, which are kept whole on purpose.
+const NOT_SEARCHED = ['package-lock.json', '.gitignore', '.gitleaks.toml', '.claude/settings.json'];
+
+function run(cwd, command, args) {
+  try {
+    execFileSync(command, args, { cwd, stdio: 'pipe', env: { ...process.env, HUSKY: '0' } });
+  } catch (error) {
+    const output = `${error.stdout}${error.stderr}`.split('\n').slice(-60).join('\n');
+    assert.fail(`${command} ${args.join(' ')} failed:\n${output}`);
+  }
+}
+
+/** A repo of its own with the files of this one, as a new repo from the template would have. */
+function copyOfRepo() {
+  const copy = mkdtempSync(path.join(tmpdir(), 'init-'));
+  for (const file of repoFiles(root)) {
+    mkdirSync(path.join(copy, path.dirname(file)), { recursive: true });
+    copyFileSync(path.join(root, file), path.join(copy, file));
+  }
+  run(copy, 'git', ['init', '--quiet']);
+  run(copy, 'git', ['add', '--all']);
+  run(copy, 'git', ['-c', 'user.name=init', '-c', 'user.email=init@localhost', 'commit', '--quiet', '-m', 'template']);
+  return copy;
+}
+
+const readJson = (copy, file) => JSON.parse(readFileSync(path.join(copy, file), 'utf8'));
+
+function filesWith(copy, pattern) {
+  return repoFiles(copy)
+    .filter((file) => !NOT_SEARCHED.includes(file))
+    .flatMap((file) => {
+      const lines = readFileSync(path.join(copy, file), 'utf8').split('\n');
+      return lines.filter((line) => pattern.test(line)).map((line) => `${file}: ${line.trim()}`);
+    });
+}
+
+function checkResult(copy, { identity, dropped }) {
+  assert.deepEqual(readJson(copy, 'app-identity.json'), identity);
+  for (const part of dropped) {
+    assert.equal(existsSync(path.join(copy, 'apps', part)), false, `apps/${part} remains`);
+    assert.deepEqual(filesWith(copy, TRACES[part]), []);
+  }
+  assert.equal(existsSync(path.join(copy, 'scripts/init')), false);
+  assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);
+  assert.deepEqual(filesWith(copy, /part:|end:part|test:init|npm run init|@clack/), []);
+  assert.equal(readFileSync(path.join(copy, 'package-lock.json'), 'utf8').includes('@clack'), false);
+}
+
+/** With an ignored file in a dropped part, init must change nothing until --delete-ignored. */
+function initOverIgnoredFiles(copy, { flags, dropped }) {
+  const args = ['scripts/init/init.mjs', ...flags, '--yes'];
+  if (dropped.length === 0) return run(copy, 'node', args);
+  writeFileSync(path.join(copy, 'apps', dropped[0], 'local.db'), '');
+  assert.throws(() => execFileSync('node', args, { cwd: copy, stdio: 'pipe' }), /--delete-ignored/);
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: copy }).toString(), '');
+  run(copy, 'node', [...args, '--delete-ignored']);
+}
+
+for (const scenario of CASES) {
+  test(scenario.name, (context) => {
+    const copy = copyOfRepo();
+    context.after(() => rmSync(copy, { recursive: true, force: true }));
+    run(copy, 'npm', ['ci', '--no-audit', '--no-fund']);
+    initOverIgnoredFiles(copy, scenario);
+    checkResult(copy, scenario);
+    // Fails when the lockfile and the manifests disagree, as CI would.
+    run(copy, 'npm', ['ci', '--dry-run', '--ignore-scripts']);
+    for (const script of ['lint', 'typecheck', 'test']) run(copy, 'npm', ['run', script]);
+  });
+}

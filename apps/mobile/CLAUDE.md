@@ -4,7 +4,7 @@ The Expo (React Native) app: Expo SDK 58, expo-router, react-native-paper, TanSt
 
 ## Commands
 
-From the repo root, add `-w @myapp/mobile`, or run them from this folder:
+From the repo root, add `-w @app/mobile`, or run them from this folder:
 
 - `npm run lint`, `npm run typecheck`, `npm test`.
 - `npm run coverage`: the tests with coverage.
@@ -18,7 +18,13 @@ From the repo root, add `-w @myapp/mobile`, or run them from this folder:
 
 End-to-end tests run on a release build of the `e2e` variant, whose fakes are chosen on Home: `npm run android:e2e` installs it next to the development build, and `npm run e2e` runs the Maestro flows in `.maestro/` with the Maestro CLI, which is installed separately. `npm run start:e2e` serves the same variant to the development build.
 
-The app runs as a development build, **not in Expo Go**. `android/` and `ios/` are generated and gitignored. An existing one is not regenerated, so after a change to `app.json` or to a config plugin, run `npx expo prebuild --clean`, which deletes and rebuilds them.
+The app runs as a development build, **not in Expo Go**. `android/` and `ios/` are generated and gitignored. An existing one is not regenerated, so after a change to `app-identity.json`, `app.json`, `app.config.js` or a config plugin, run `npx expo prebuild --clean`, which deletes and rebuilds them.
+
+## App identity
+
+The name, slug, URL scheme and app id are in `app-identity.json`, in the repo root, and code and config read them from there. `app.config.js` lays them over `app.json`, the app reads its name and scheme through `src/config/app-identity.ts`, and `scripts/identity.js` derives the e2e build's id and scheme.
+
+To rename the app, edit that file, then run `npx expo prebuild --clean`. The app id can't change after the app is published to a store.
 
 ## API URL
 

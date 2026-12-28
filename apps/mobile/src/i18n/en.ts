@@ -1,8 +1,10 @@
 // English UI copy, the source language. Another language is typed as `Messages`, so a missing or
 // extra key fails tsc.
+import { appName } from '@/config/app-identity';
+
 export const en = {
   home: {
-    title: 'MyApp',
+    title: appName,
   },
   health: {
     checking: 'Checking…',
