@@ -111,9 +111,10 @@ function checkResult(copy, { identity, dropped }) {
     assert.deepEqual(markedLinesLeft(copy, part), []);
   }
   if (dropped.includes('api')) checkWithoutApi(copy);
-  assert.equal(existsSync(path.join(copy, 'scripts/setup')), false);
+  assert.equal(existsSync(path.join(copy, 'scripts')), false, 'an empty scripts/ remains');
   assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);
-  assert.deepEqual(filesWith(copy, /part:|end:part|test:setup|npm run setup|@clack/), []);
+  assert.deepEqual(filesWith(copy, /part:|end:part|test:setup|npm run setup|@clack|Template:|these \d+ cards/), []);
+  assert.match(readFileSync(path.join(copy, 'CLAUDE.md'), 'utf8'), /^# /);
   assert.equal(readFileSync(path.join(copy, 'package-lock.json'), 'utf8').includes('@clack'), false);
 }
 

@@ -187,7 +187,7 @@ Every file to adapt ships as a placeholder version, never empty: change its cont
 <!-- end:part -->
 - [ ] Cloud: provider, infrastructure as code, account, regions, budget, throttling and `docs/deploy.md`.
 - [ ] GitHub settings: turn on Dependabot alerts and security updates. A ruleset, secret scanning, push protection and CodeQL need a paid plan on a private repository, so they become a card.
-- [ ] Jira project and these 4 cards:
+- [ ] Jira project and these cards:
   - Ruleset, secret scanning and CodeQL, for when the repository is on a paid plan.
   - App identity.
   - Evals, if the app has an AI agent.

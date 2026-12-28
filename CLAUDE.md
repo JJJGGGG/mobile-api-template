@@ -1,5 +1,7 @@
+<!-- part:template -->
 <!-- Template: adapt the parts marked "adapt" when creating an app. -->
 
+<!-- end:part -->
 # MyApp <!-- adapt -->
 
 <!-- adapt: one or two sentences on what the app does, for whom, and its privacy stance -->
