@@ -4,6 +4,9 @@ node_modules/
 # build and test output
 dist/
 coverage/
+.stryker-tmp/
+# Stryker's reports. Scoped, so a source folder named `reports` stays tracked.
+apps/*/reports/
 cdk.out/
 web-build/
 *.tsbuildinfo

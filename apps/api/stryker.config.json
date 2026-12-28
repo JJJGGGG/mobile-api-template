@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "mutate": ["src/modules/*/*.model.ts", "src/modules/*/*.service.ts"],
+  "ignorePatterns": [
+    "dist", "coverage",
+    ".env*", "*.env", "!.env.example", "/credentials", "credentials.json", "*-credentials.json", "*service-account*.json", ".aws", "*.pem", "*.key", "*.p8", "*.p12", "*.jks", "*.keystore", "*.mobileprovision"
+  ],
+  "reporters": ["clear-text", "progress", "html"],
+  "thresholds": { "break": null },
+  "timeoutMS": 60000
+}

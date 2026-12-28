@@ -75,6 +75,13 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - The advisory is about `esbuild`'s development server, which `drizzle-kit` doesn't start. (Claude)
     - A new finding, or one in another package, is not covered.
 
+- **Decision:** The `npm audit` findings in the `qs` 6.15.1 that Stryker pulls in through `typed-rest-client` are accepted: moderate denial-of-service and limit-bypass advisories. (user)
+  - **Why:** It is a development-only tool that is never in the production image or the app.
+  - **Implications:**
+    - Stryker imports `typed-rest-client` for its dashboard reporter and `stryker init`, and the configs enable neither. (Claude)
+    - An npm `overrides` entry did not replace it over the existing lockfile. (Claude)
+    - A new finding, or one in another package, is not covered.
+
 ## Open items
 
 - The block of outside links is not checked on iOS.

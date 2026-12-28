@@ -9,6 +9,8 @@
 **/node_modules
 **/dist
 **/coverage
+**/.stryker-tmp
+apps/*/reports
 **/.expo
 # The native folders that `expo run` generates.
 apps/*/android
