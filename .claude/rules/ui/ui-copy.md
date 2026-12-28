@@ -15,6 +15,7 @@ paths:
   - **Implications:**
     - `en.ts` is the source; another language is typed as `Messages`, so a missing or extra key fails typecheck.
     - Primitives take their text as props; the text they own, such as a menu's close label, comes from `useT()` too.
+    - Build variants are the exception: their labels, selectors and the showcase, in `apps/mobile/variants/`, are untranslated English. (user)
 
 - **Decision:** The UI uses icons, never emoji.
   - **Why:** Icons follow the design system's colors and sizes, while emoji render differently on each platform.

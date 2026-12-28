@@ -7,7 +7,10 @@ const SHARED_SWAPS = {
 };
 
 const SWAPS = {
-  dev: {},
+  dev: {
+    'src/components/app/build-label.tsx': 'variants/dev/build-label.tsx',
+    'src/components/app/showcase.tsx': 'variants/dev/showcase.tsx',
+  },
 };
 
 module.exports = { SHARED_SWAPS, SWAPS };

@@ -118,7 +118,7 @@ export default defineConfig(
 
   // Screens and components: JSX inflates the base's logic limits
   {
-    files: ['src/app/**/*.tsx', 'src/components/**/*.tsx', 'src/features/*/components/**/*.tsx'],
+    files: ['src/app/**/*.tsx', 'src/components/**/*.tsx', 'src/features/*/components/**/*.tsx', 'variants/**/*.tsx'],
     rules: {
       complexity: ['error', 12],
       'max-lines-per-function': ['error', { max: 100, skipBlankLines: true, skipComments: true }],

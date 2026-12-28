@@ -134,7 +134,7 @@ How they work is in `docs/build-variants.md`.
 - `src/api/`: the API client and its error classes.
 - `src/domain/`: shared kernel, pure and small. Every folder may import it.
 - `src/components/ui/`: the design system's primitives (`ui/ui-components.md`). It reads no data.
-- `src/components/app/`: app infrastructure built on them: `Screen`, `ConfigError` and `ExternalLink`. It imports only `ui/`, the theme, config and `domain/`, and reads no data.
+- `src/components/app/`: app infrastructure built on them: `Screen`, `ConfigError`, `ExternalLink`, and `BuildLabel` and `Showcase`, which build variants replace. It imports only `ui/`, the theme, config and `domain/`, and reads no data.
 - `src/hooks/`: app-wide providers and `queryKeys.ts`.
 - `src/utils/`: platform adapters and their pure helpers.
 - `src/theme/`, `src/i18n/`, `src/config/`: tokens, copy, validated settings.
