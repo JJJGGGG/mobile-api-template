@@ -5,6 +5,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "BUILD_VARIANT=dev expo start --clear",
+    "start:demo": "BUILD_VARIANT=demo expo start --clear",
     "android": "BUILD_VARIANT=dev expo run:android",
     "android:arm64": "BUILD_VARIANT=dev ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a expo run:android",
     "ios": "BUILD_VARIANT=dev expo run:ios",

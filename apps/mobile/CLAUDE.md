@@ -11,7 +11,7 @@ From the repo root, add `-w @myapp/mobile`, or run them from this folder:
 - `npm run ios`: the same on iOS, which needs Xcode. Nothing has been checked on iOS.
 - `npm start`: starts Metro only, for a development build that is already installed.
 
-All of these select the `dev` build variant (`docs/build-variants.md`).
+All of these select the `dev` build variant (`docs/build-variants.md`). `npm run start:demo` starts Metro with `demo`: sample data, no API and no `.env`.
 
 The app runs as a development build, **not in Expo Go**. `android/` and `ios/` are generated and gitignored. An existing one is not regenerated, so after a change to `app.json` or to a config plugin, run `npx expo prebuild --clean`, which deletes and rebuilds them.
 

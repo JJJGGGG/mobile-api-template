@@ -11,6 +11,11 @@ const SWAPS = {
     'src/components/app/build-label.tsx': 'variants/dev/build-label.tsx',
     'src/components/app/showcase.tsx': 'variants/dev/showcase.tsx',
   },
+  demo: {
+    'src/config/env.ts': 'variants/shared/env.ts',
+    'src/features/health/repository.ts': 'variants/demo/health-repository.ts',
+    'src/components/app/build-label.tsx': 'variants/demo/build-label.tsx',
+  },
 };
 
 module.exports = { SHARED_SWAPS, SWAPS };
