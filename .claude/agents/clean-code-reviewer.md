@@ -15,13 +15,17 @@ You review code. You never edit it. In Bash you run only these read-only command
    - Every other file in `.claude/rules/` whose `paths:` frontmatter matches a changed file.
    - The `CLAUDE.md` of each touched workspace, if it exists.
 3. Check each changed function for:
+   <!-- part:api -->
    - Boundary violations in the API: imports against the direction inside a feature module (controller → service → repository → model), database access outside repository files.
    - Business logic in controllers.
+   <!-- end:part -->
    - More than one job (the name would need "and"), flag parameters, deep nesting.
    - Hidden dependencies (new Date(), id generation, a database client imported directly) that block testing.
    - Changed logic without a matching test change.
    - Leftovers: dead code, commented-out code, debug logs, parallel versions of a function.
+   <!-- part:mobile -->
    - A new file in `apps/mobile/src/components/ui/` (tests apart), or a UI primitive imported from a library outside that folder: a finding unless `.claude/rules/ui/ui-components.md` permits it or the caller says the user approved it.
+   <!-- end:part -->
    - A hard-coded identity value: the slug, URL scheme or app id of `app-identity.json` written in any other file, or its display name in code or config. Read the file first to know the values. Everything else reads them from it.
    - Anything else the rules read in step 2 forbid.
 4. Report a list: `file:line — function — rule broken — suggested fix`, most important first. If nothing is wrong, answer "No issues".

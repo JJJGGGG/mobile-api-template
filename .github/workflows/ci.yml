@@ -27,7 +27,9 @@ jobs:
     timeout-minutes: 20
     env:
       HUSKY: 0
+      # part:mobile
       EXPO_NO_TELEMETRY: 1
+      # end:part
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,6 +43,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # part:mobile
       # Offline, it compares with the versions listed by the installed expo package, so a new
       # Expo patch release can't fail an unrelated pull request.
       - name: Check that packages match the Expo SDK
@@ -50,6 +53,7 @@ jobs:
           EXPO_OFFLINE: 1
       - name: Check that build variant code stays out of the release bundle
         run: npm run check:release
+      # end:part
       - name: Install gitleaks (pinned version, hardcoded SHA-256)
         run: |
           set -euo pipefail

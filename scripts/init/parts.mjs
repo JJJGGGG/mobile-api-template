@@ -1,0 +1,61 @@
+// What each part of the template is, for `npm run init` to remove. Blocks inside shared files are
+// marked there (markers.mjs); whole files, JSON keys and words inside a line are listed here.
+// manifest.test.mjs checks that every entry still matches the repo.
+
+/** `replace` entries are [file, text, replacement]; `json` entries are a key to delete in a file. */
+export const PARTS = {
+  mobile: {
+    label: 'Mobile app (Expo)',
+    paths: [
+      'apps/mobile',
+      '.claude/rules/expo.md',
+      '.claude/rules/mobile-architecture.md',
+      '.claude/rules/react-compiler.md',
+      '.claude/rules/ui',
+      'docs/build-variants.md',
+      'docs/design-system.md',
+    ],
+    json: [
+      { file: 'package.json', key: ['scripts', 'check:release'] },
+      { file: '.claude/settings.json', key: ['enabledPlugins'] },
+      { file: '.vscode/extensions.json', key: ['recommendations'], value: 'expo.vscode-expo-tools' },
+    ],
+    replace: [
+      ['.claude/agents/security-reviewer.md', ', app.json and app.config.*;', ';'],
+      ['.claude/rules/project-decisions.md', 'mutation testing, Maestro flows or CodeQL', 'mutation testing or CodeQL'],
+      [
+        'docs/security.md',
+        ' Nothing secret goes behind the `EXPO_PUBLIC_` prefix, because it is inlined into the app bundle.',
+        '',
+      ],
+    ],
+  },
+  api: {
+    label: 'API (NestJS)',
+    paths: [
+      'apps/api',
+      'docker-compose.yml',
+      '.env.example',
+      '.dockerignore',
+      '.github/workflows/docker.yml',
+      '.claude/rules/api-architecture.md',
+    ],
+    json: ['dev:up', 'dev:migrate', 'stack:up', 'dev:down', 'dev:reset', 'dev:logs'].map((script) => ({
+      file: 'package.json',
+      key: ['scripts', script],
+    })),
+    replace: [['.claude/agents/security-reviewer.md', 'Dockerfile*, .dockerignore, docker-compose*, ', '']],
+  },
+};
+
+/** What only the template needs: init itself, which every new app loses. */
+export const TEMPLATE = {
+  paths: ['scripts/init', '.github/workflows/template.yml'],
+  json: [
+    { file: 'package.json', key: ['scripts', 'init'] },
+    { file: 'package.json', key: ['scripts', 'test:init'] },
+    { file: 'package.json', key: ['scripts', 'test:init-logic'] },
+    { file: 'package.json', key: ['devDependencies', '@clack/prompts'] },
+  ],
+  replace: [['package.json', ' && npm run test:init-logic', '']],
+};

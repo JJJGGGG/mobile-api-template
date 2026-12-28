@@ -1,7 +1,9 @@
 ---
 paths:
   - "apps/*/src/**"
+  # part:mobile
   - "apps/mobile/variants/**"
+  # end:part
   - "packages/*/src/**"
   - "infra/**/*.ts"
 ---

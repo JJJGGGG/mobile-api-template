@@ -2,9 +2,16 @@
 
 # MyApp <!-- adapt -->
 
-A mobile app and its API. <!-- adapt: one or two sentences on what the app does, for whom, and its privacy stance -->
+<!-- adapt: one or two sentences on what the app does, for whom, and its privacy stance -->
 
-Stack: npm workspaces monorepo. Expo (React Native) app, NestJS API with Drizzle and Postgres, and zod contracts. Node 24 (`.nvmrc`). <!-- adapt: add the cloud provider, IaC and any AI models -->
+Stack: npm workspaces monorepo with zod contracts, on Node 24 (`.nvmrc`). <!-- adapt: add the cloud provider, IaC and any AI models -->
+
+<!-- part:mobile -->
+- The app: Expo (React Native).
+<!-- end:part -->
+<!-- part:api -->
+- The API: NestJS with Drizzle and Postgres.
+<!-- end:part -->
 
 ## Commands <!-- adapt -->
 
@@ -17,25 +24,41 @@ Run from the root:
 - `npm run test:hooks`: run only the hook tests.
 - `npm run coverage`: test every workspace with coverage, with no threshold.
 - `npm run mutation`: mutation testing of the models and services, on demand (`README.md`).
+<!-- part:mobile -->
 - `npm run check:release`: fail if build variant code is in the mobile release bundle.
+<!-- end:part -->
+<!-- part:template -->
+- `npm run init`: turn the template into an app; run once, in a repo created from it.
+- `npm run test:init`: run init on copies of the repo and check each result. It takes a few minutes.
+<!-- end:part -->
 
 A new workspace has `lint`, `typecheck` and `test` scripts.
 
 ## Repository map <!-- adapt -->
 
+<!-- part:mobile -->
 - `apps/mobile/`: the Expo app, with expo-router.
+<!-- end:part -->
+<!-- part:api -->
 - `apps/api/`: the NestJS API.
-- `packages/contracts/`: zod schemas shared by the app and the API.
-- `docs/`: longer documentation (contributing, security, design system).
+<!-- end:part -->
+- `packages/contracts/`: the zod schemas of requests and responses.
+- `docs/`: longer documentation (contributing, security and the like).
 - `.claude/rules/`: project decisions, code style, testing, security and privacy rules.
 - `.claude/agents/`: the reviewer agents.
 - `.claude/hooks/`: the lint and env-file hooks, with their tests.
 
 ## Architecture <!-- adapt -->
 
+<!-- part:mobile -->
 - Mobile is feature-first: each domain has its own folder under `apps/mobile/src/features/`.
+<!-- end:part -->
+<!-- part:api -->
 - The API has NestJS feature modules, layered controller → service → repository → model.
+<!-- end:part -->
+<!-- part:api+mobile -->
 - The app and the API share their data shapes through `packages/contracts/`.
+<!-- end:part -->
 
 ## Git and GitHub
 
@@ -53,7 +76,13 @@ Not skippable, for every commit:
   - `.github/**`, `.claude/**`, `.husky/**`, `.vscode/**` and every `CLAUDE.md`
   - `.gitignore`, `.gitleaks.toml`, `.gitleaksignore` and every `.env.example`
   - every `package.json` and lockfile, `.nvmrc`, `.npmrc` and `.mcp.json`
-  - `Dockerfile*`, `.dockerignore`, `docker-compose*`, `app-identity.json`, `app.json` and `app.config.*`
+  - `app-identity.json`
+<!-- part:mobile -->
+  - `app.json` and `app.config.*`
+<!-- end:part -->
+<!-- part:api -->
+  - `Dockerfile*`, `.dockerignore` and `docker-compose*`
+<!-- end:part -->
   - root configs: `*.config.*` (such as `eslint.config.*`) and `tsconfig*.json`
 
   Except test files (`*.test.*`, `*.spec.*`, `__tests__/`) under `apps/`, `packages/` and `infra/`; everything in `.claude/` is always reviewed.
@@ -77,7 +106,9 @@ Not skippable, for every commit:
 - If the same check fails 2 times in a row with the same error, stop and report what you tried. Don't loop.
 - An agent never finishes with failing tests unless its summary says which ones fail and why.
 - Never deploy or run any command that creates or deletes cloud resources without my explicit OK in this session; show the planned diff first.
+<!-- part:mobile -->
 - Build UI only from our primitives in `@/components/ui`. Never use a UI primitive that we didn't define (from react-native-paper, React Native or any other library) unless the user permits it. Never add a new primitive unless the user permits it. What is already permitted besides them is in `.claude/rules/ui/ui-components.md`.
+<!-- end:part -->
 - The app's identity is written only in `app-identity.json`; everything else reads it from there. Docs may write the display name.
 - Before finishing: follow "Before finishing any change" above.
 - End with a summary: what you did, deviations from the plan and why, decisions you took (mark them as yours, not mine), and anything left for me to do by hand.

@@ -5,14 +5,14 @@ paths:
 ---
 # Contracts
 
-- **Decision:** Every endpoint's response, and its request if it takes params, query or body, is defined in `packages/contracts` first, then used by the API and the app.
+- **Decision:** Every endpoint's response, and its request if it takes params, query or body, is defined in `packages/contracts` first, then used by both sides of the endpoint.
   - **Why:** One definition of each shape keeps both sides in step, and a schema change fails the type check of every workspace that uses it.
   - **Implications:**
-    - The API and the app import the schemas and their inferred types from the contracts package; they don't redefine request or response shapes.
+    - Both sides import the schemas and their inferred types from the contracts package; they don't redefine request or response shapes.
     - An endpoint that takes no input, such as `GET /health/live`, has no request schema.
 
 - **Decision:** `packages/contracts` is pure TypeScript whose source is exported directly, with no build step, and `zod` is its only runtime dependency.
-  - **Why:** The app (React Native) and the API (Node) both consume it, so it can't depend on either runtime.
+  - **Why:** Both sides of an endpoint consume it, and they run in different places, so it can't depend on either's runtime.
   - **Implications:**
     - Lint allows only `zod` and relative imports, plus `vitest` in tests.
     - Imports have no file extensions, so plain Node can't run the source: the API needs a bundler or a TypeScript loader.

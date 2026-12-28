@@ -11,7 +11,9 @@ WORKDIR /repo
 # npm checks the lockfile against every workspace, so each manifest is needed: add new ones here.
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
+# part:mobile
 COPY apps/mobile/package.json apps/mobile/
+# end:part
 COPY packages/contracts/package.json packages/contracts/
 # No install scripts: the root `prepare` runs husky, which a build has no use for.
 RUN npm ci --ignore-scripts --workspace @app/api

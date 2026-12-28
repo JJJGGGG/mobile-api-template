@@ -12,11 +12,14 @@
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test:hooks && npm run test --workspaces --if-present",
+    "test": "npm run test:hooks && npm run test:init-logic && npm run test --workspaces --if-present",
     "check:release": "npm run check:release -w @app/mobile",
     "mutation": "npm run mutation --workspaces --if-present",
     "coverage": "npm run coverage --workspaces --if-present",
     "test:hooks": "node --test '.claude/hooks/**/*.test.mjs'",
+    "test:init-logic": "node --test 'scripts/init/*.test.mjs'",
+    "test:init": "node --test 'scripts/init/slow/*.test.mjs'",
+    "init": "node scripts/init/init.mjs",
     "dev:up": "docker compose up -d --wait postgres",
     "dev:migrate": "docker compose run --rm --build migrate",
     "stack:up": "docker compose --profile stack up -d --build --wait",
@@ -26,6 +29,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "@clack/prompts": "^1.9.1",
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
     "husky": "^9.1.7",
