@@ -17,12 +17,16 @@ const field = (value: Value | undefined, onChange = jest.fn(), error?: string, d
 );
 
 // A closed menu still runs its closing animation after mounting, which would close one opened at once.
-const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 500)));
+// Fake timers run the animations at once, inside act.
+const settle = () => act(() => jest.advanceTimersByTimeAsync(500));
 
 // The test renderer never applies the menu's fade-in, so its items still count as hidden.
 const item = (name: string) => screen.getByRole('menuitem', { name, includeHiddenElements: true });
 
 describe('Select', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
   // Paper's menu opens only once it has measured a size, which the test renderer never reports.
   beforeAll(() => {
     const native = require('@react-native/jest-preset/jest/MockNativeMethods').default;
@@ -75,7 +79,8 @@ describe('Select', () => {
     await render(field('cl'));
     await settle();
     const anchor = screen.getByRole('button', { name: 'Country, Chile' });
-    await fireEvent(anchor, 'layout', { nativeEvent: { layout: { width: 320 } } });
+    // The View around the button is what measures the field.
+    await fireEvent(anchor.parent!, 'layout', { nativeEvent: { layout: { width: 320 } } });
     await fireEvent.press(anchor);
     await settle();
     expect(screen.getByTestId('select-options', { includeHiddenElements: true })).toHaveStyle({ width: 320 });

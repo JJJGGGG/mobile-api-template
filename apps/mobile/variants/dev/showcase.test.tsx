@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PaperProvider } from 'react-native-paper';
@@ -22,13 +22,22 @@ const showcaseSource = fs
   .map((file) => fs.readFileSync(path.join(__dirname, file), 'utf8'))
   .join('\n');
 
+// The closed menu of the Select runs its closing animation after mounting: finish it inside act.
+async function renderShowcase() {
+  await render(<Showcase />, { wrapper: PaperProvider });
+  await act(() => jest.advanceTimersByTimeAsync(500));
+}
+
 describe('the dev Showcase', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
   it.each(uiFiles.filter((name) => !INTERNAL.includes(name)))('draws the %s primitive', (name) => {
     expect(showcaseSource).toContain(`'@/components/ui/${name}'`);
   });
 
   it('shows every type role, also strong and numeric', async () => {
-    await render(<Showcase />, { wrapper: PaperProvider });
+    await renderShowcase();
     for (const role of Object.keys(type)) {
       expect(screen.getAllByText(role).length).toBeGreaterThan(0);
       expect(screen.getByText(`${role} strong`)).toBeTruthy();
@@ -42,7 +51,7 @@ describe('the dev Showcase', () => {
         typeof value === 'string' ? [[`${prefix}${key}`, value]] : roles(value, `${prefix}${key}.`),
       );
     const expected = roles(colorSchemes.light);
-    await render(<Showcase />, { wrapper: PaperProvider });
+    await renderShowcase();
     for (const [name, value] of expected) {
       expect(screen.getByText(name)).toBeTruthy();
       expect(screen.getByTestId(`swatch-${name}`)).toHaveStyle({ backgroundColor: value });
