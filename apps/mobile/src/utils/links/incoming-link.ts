@@ -1,3 +1,7 @@
+import { appScheme } from '@/config/app-identity';
+
+const OWN_HOME_LINKS = appScheme ? [`${appScheme}://`, `${appScheme}:///`] : [];
+
 /**
  * The only links from outside the app that are followed, each with the screen it opens. Compared
  * whole, so a path, a query or another spelling is blocked. A screen to open from outside gets its
@@ -5,8 +9,7 @@
  */
 const ALLOWED_LINKS = new Map([
   ['/', '/'],
-  ['myapp://', '/'],
-  ['myapp:///', '/'],
+  ...OWN_HOME_LINKS.map((link) => [link, '/'] as const),
 ]);
 
 /**

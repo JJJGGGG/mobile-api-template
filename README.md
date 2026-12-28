@@ -93,18 +93,20 @@ TODO, filled in by later steps:
 
 - Init script (step 10).
 
-## Placeholders
+## App identity
 
-The template uses valid sample values, so everything builds and tests before any renaming. The init script (added in step 10) replaces them.
+`app-identity.json`, in the repo root, is the only place the app's identity is written; everything else reads it from there.
 
-| What | Sample value |
+| Field | What it is |
 |---|---|
-| Display name | `MyApp` |
-| Slug | `myapp` |
-| iOS bundle id and Android package | `com.example.myapp` |
-| URL scheme | `myapp` |
+| `displayName` | The name people see, on the phone and on Home. |
+| `slug` | Expo's short name of the project. |
+| `scheme` | The URL scheme of the app's own links. |
+| `appId` | The Android package and the iOS bundle id. |
 
-Several values share the text `myapp`, but each one has its own rules and must be derived separately. For example, a slug may contain hyphens and an Android package name may not.
+The template ships sample values, so everything builds and tests before any renaming. To rename the app, edit the file, then run `npx expo prebuild --clean` in `apps/mobile`, which regenerates the native folders. The `appId` can't change after the app is published to a store: it would be a different app there.
+
+The e2e build's id and scheme are derived from the file, by adding `.e2e` and `-e2e`.
 
 ## Creating an app
 
@@ -118,7 +120,7 @@ Several values share the text `myapp`, but each one has its own rules and must b
 
 Every file to adapt ships as a placeholder version, never empty: change its content to fit the app.
 
-- [ ] Name and identifiers (see "Placeholders").
+- [ ] Name and identifiers, in `app-identity.json` (see "App identity"). Settle the `appId` before the first release to a store.
 - [ ] README: replace this one. No `LICENSE` file while the repository is private; say "All rights reserved".
 - [ ] `.env.example` values. For paid services, use development keys with a spending cap.
 - [ ] Links that may open the app from outside, in `apps/mobile/src/utils/links/incoming-link.ts`: only Home.

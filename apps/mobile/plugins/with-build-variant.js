@@ -91,7 +91,7 @@ async function writeE2eName(platformProjectRoot, name) {
 }
 
 function withBuildVariant(config) {
-  if (typeof config.scheme !== 'string') throw new Error('with-build-variant: app.json needs one "scheme".');
+  if (typeof config.scheme !== 'string') throw new Error('with-build-variant: app-identity.json needs one "scheme".');
   const { name, scheme } = config;
   const withGradle = withAppBuildGradle(config, (mod) => {
     if (mod.modResults.language !== 'groovy') throw new Error('with-build-variant: build.gradle must be Groovy.');

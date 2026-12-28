@@ -44,7 +44,7 @@ The `security-reviewer` agent checks these rules. How to work with secrets is in
     - An `adb` link to another route was blocked on an Android phone on 2026-12-27; iOS is not checked.
     - It covers release builds: a development build also has the launcher of `expo-dev-client`, which handles `exp+` links itself and was not checked. (Claude)
     - A blocked link opens Home when it launches the app and does nothing while the app is running. (Claude)
-    - The links name the app's scheme, so an app changes them with the `scheme` in `app.json`.
+    - The links name the app's scheme, so an app changes them with the `scheme` in `app-identity.json`.
 
 - **Decision:** The app allows no Android backup and no device-to-device transfer. (user)
   - **Why:** The app's data then stays on the phone it was created on.

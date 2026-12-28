@@ -53,7 +53,7 @@ Not skippable, for every commit:
   - `.github/**`, `.claude/**`, `.husky/**`, `.vscode/**` and every `CLAUDE.md`
   - `.gitignore`, `.gitleaks.toml`, `.gitleaksignore` and every `.env.example`
   - every `package.json` and lockfile, `.nvmrc`, `.npmrc` and `.mcp.json`
-  - `Dockerfile*`, `.dockerignore`, `docker-compose*`, `app.json` and `app.config.*`
+  - `Dockerfile*`, `.dockerignore`, `docker-compose*`, `app-identity.json`, `app.json` and `app.config.*`
   - root configs: `*.config.*` (such as `eslint.config.*`) and `tsconfig*.json`
 
   Except test files (`*.test.*`, `*.spec.*`, `__tests__/`) under `apps/`, `packages/` and `infra/`; everything in `.claude/` is always reviewed.
@@ -78,5 +78,6 @@ Not skippable, for every commit:
 - An agent never finishes with failing tests unless its summary says which ones fail and why.
 - Never deploy or run any command that creates or deletes cloud resources without my explicit OK in this session; show the planned diff first.
 - Build UI only from our primitives in `@/components/ui`. Never use a UI primitive that we didn't define (from react-native-paper, React Native or any other library) unless the user permits it. Never add a new primitive unless the user permits it. What is already permitted besides them is in `.claude/rules/ui/ui-components.md`.
+- The app's identity is written only in `app-identity.json`; everything else reads it from there. Docs may write the display name.
 - Before finishing: follow "Before finishing any change" above.
 - End with a summary: what you did, deviations from the plan and why, decisions you took (mark them as yours, not mine), and anything left for me to do by hand.
