@@ -63,11 +63,20 @@ function filesWith(copy, pattern) {
     });
 }
 
+/** The lockfile entries of a workspace, and any that npm marks as left over. */
+function staleLockEntries(copy, part) {
+  const ofPart = (key) => key === `apps/${part}` || key.startsWith(`apps/${part}/`) || key === `node_modules/@app/${part}`;
+  return Object.entries(readJson(copy, 'package-lock.json').packages)
+    .filter(([key, entry]) => ofPart(key) || entry.extraneous)
+    .map(([key]) => key);
+}
+
 function checkResult(copy, { identity, dropped }) {
   assert.deepEqual(readJson(copy, 'app-identity.json'), identity);
   for (const part of dropped) {
     assert.equal(existsSync(path.join(copy, 'apps', part)), false, `apps/${part} remains`);
     assert.deepEqual(filesWith(copy, TRACES[part]), []);
+    assert.deepEqual(staleLockEntries(copy, part), []);
   }
   assert.equal(existsSync(path.join(copy, 'scripts/setup')), false);
   assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);

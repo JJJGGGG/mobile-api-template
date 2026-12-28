@@ -2,6 +2,14 @@
 // marked there (markers.mjs); whole files, JSON keys and words inside a line are listed here.
 // manifest.test.mjs checks that every entry still matches the repo.
 
+// npm install keeps a removed workspace in the lockfile, as extraneous, unless its entries go first.
+function lockEntries(part) {
+  return [`apps/${part}`, `node_modules/@app/${part}`].map((entry) => ({
+    file: 'package-lock.json',
+    key: ['packages', entry],
+  }));
+}
+
 /** `replace` entries are [file, text, replacement]; `json` entries are a key to delete in a file. */
 export const PARTS = {
   mobile: {
@@ -19,6 +27,7 @@ export const PARTS = {
       { file: 'package.json', key: ['scripts', 'check:release'] },
       { file: '.claude/settings.json', key: ['enabledPlugins'] },
       { file: '.vscode/extensions.json', key: ['recommendations'], value: 'expo.vscode-expo-tools' },
+      ...lockEntries('mobile'),
     ],
     replace: [
       ['.claude/agents/security-reviewer.md', ', app.json and app.config.*;', ';'],
@@ -40,10 +49,13 @@ export const PARTS = {
       '.github/workflows/docker.yml',
       '.claude/rules/api-architecture.md',
     ],
-    json: ['dev:up', 'dev:migrate', 'stack:up', 'dev:down', 'dev:reset', 'dev:logs'].map((script) => ({
-      file: 'package.json',
-      key: ['scripts', script],
-    })),
+    json: [
+      ...['dev:up', 'dev:migrate', 'stack:up', 'dev:down', 'dev:reset', 'dev:logs'].map((script) => ({
+        file: 'package.json',
+        key: ['scripts', script],
+      })),
+      ...lockEntries('api'),
+    ],
     replace: [['.claude/agents/security-reviewer.md', 'Dockerfile*, .dockerignore, docker-compose*, ', '']],
   },
 };
