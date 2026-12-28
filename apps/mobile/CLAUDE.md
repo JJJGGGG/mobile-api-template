@@ -11,18 +11,20 @@ From the repo root, add `-w @myapp/mobile`, or run them from this folder:
 - `npm run ios`: the same on iOS, which needs Xcode. Nothing has been checked on iOS.
 - `npm start`: starts Metro only, for a development build that is already installed.
 
+All of these select the `dev` build variant (`docs/build-variants.md`).
+
 The app runs as a development build, **not in Expo Go**. `android/` and `ios/` are generated and gitignored. An existing one is not regenerated, so after a change to `app.json` or to a config plugin, run `npx expo prebuild --clean`, which deletes and rebuilds them.
 
 ## API URL
 
-Copy `.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL`. `src/config/env.ts` validates it, and the app shows a configuration error if it is missing or invalid. Restart Metro with `npx expo start --clear` after a change, because the value is inlined into the bundle.
+Copy `.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL`. `src/config/env.ts` validates it, and the app shows a configuration error if it is missing or invalid. Restart Metro with `npm start`, which clears its cache, after a change, because the value is inlined into the bundle.
 
 | Where the app runs | `EXPO_PUBLIC_API_URL` |
 |---|---|
 | Phone over USB or wireless adb | `http://localhost:3000`, with `adb reverse tcp:3000 tcp:3000` |
 | Android emulator | `http://10.0.2.2:3000` |
 
-`http:` is accepted only in development builds; a release build needs `https:`. Never put a secret behind `EXPO_PUBLIC_`: it ends up in the app bundle.
+`http:` is accepted only in build variants; a build without one needs `https:`. Never put a secret behind `EXPO_PUBLIC_`: it ends up in the app bundle.
 
 ## Architecture
 

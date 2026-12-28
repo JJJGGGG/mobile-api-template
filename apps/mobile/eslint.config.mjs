@@ -6,7 +6,7 @@ import boundaries from 'eslint-plugin-boundaries';
 import base from '../../eslint.config.base.mjs';
 import lintBans from './scripts/lint-bans.js';
 
-const { EXTERNAL_LINKS_WRAPPER, colorBans, devFlagBans, forwardedHrefBans, hrefBans } = lintBans;
+const { EXTERNAL_LINKS_WRAPPER, VARIANT_VALUE_IMPORTS, buildFlagBans, colorBans, forwardedHrefBans, hrefBans } = lintBans;
 const { linkingBans, networkBans, networkGlobals, routerBans, stackBans, tokenBans, uiBans } = lintBans;
 
 // Which features each feature may import, through their index.ts or model.ts. Keep it one-way:
@@ -250,27 +250,27 @@ export default defineConfig(
     rules: restrict(noApi, noClientHook),
   },
 
-  // Network, links, literal style values, UI libraries and the dev flag. Flat config replaces a
+  // Network, links, literal style values, UI libraries, the dev flag and BUILD_VARIANT. Flat config replaces a
   // rule's options per file block, so every block lists all its selectors.
   // .ts files are checked for colors only: size bans would flag plain numbers in logic
-  { files: ['src/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans, ...uiBans()) },
-  { files: ['src/theme/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...uiBans()) },
+  { files: ['src/**/*.ts'], rules: restrictSyntax(...buildFlagBans, ...linkingBans, ...networkBans, ...colorBans, ...uiBans()) },
+  { files: ['src/theme/**/*.ts'], rules: restrictSyntax(...buildFlagBans, ...linkingBans, ...networkBans, ...uiBans()) },
   // Components never hold literal style values; they live in src/theme/
   {
     files: ['src/**/*.tsx'],
-    rules: restrictSyntax(...devFlagBans, ...linkingBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
+    rules: restrictSyntax(...buildFlagBans, ...linkingBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
   },
   // The primitives are where the UI libraries are imported
-  { files: ['src/components/ui/**/*.ts'], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...networkBans, ...colorBans) },
+  { files: ['src/components/ui/**/*.ts'], rules: restrictSyntax(...buildFlagBans, ...linkingBans, ...networkBans, ...colorBans) },
   {
     files: ['src/components/ui/**/*.tsx'],
-    rules: restrictSyntax(...devFlagBans, ...linkingBans, ...forwardedHrefBans, ...networkBans, ...tokenBans),
+    rules: restrictSyntax(...buildFlagBans, ...linkingBans, ...forwardedHrefBans, ...networkBans, ...tokenBans),
   },
   // The two files outside them that need a UI library, each limited to what it imports
   {
     files: ['src/theme/paper-theme.ts'],
     rules: restrictSyntax(
-      ...devFlagBans,
+      ...buildFlagBans,
       ...linkingBans,
       ...networkBans,
       ...uiBans({ 'react-native-paper': ['configureFonts', 'MD3LightTheme', 'MD3Theme'] }),
@@ -278,12 +278,12 @@ export default defineConfig(
   },
   {
     files: ['src/app/**/_layout.tsx'],
-    rules: restrictSyntaxInLayouts(...devFlagBans, ...linkingBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
+    rules: restrictSyntaxInLayouts(...buildFlagBans, ...linkingBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
   },
   {
     files: ['src/app/_layout.tsx'],
     rules: restrictSyntaxInLayouts(
-      ...devFlagBans,
+      ...buildFlagBans,
       ...linkingBans,
       ...hrefBans,
       ...networkBans,
@@ -294,12 +294,11 @@ export default defineConfig(
   // The wrapper may open links, but its routes are chosen there like anywhere else
   {
     files: [EXTERNAL_LINKS_WRAPPER],
-    rules: restrictSyntax(...devFlagBans, ...routerBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
+    rules: restrictSyntax(...buildFlagBans, ...routerBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
   },
-  { files: ['src/config/build.ts'], rules: restrictSyntax(...linkingBans, ...networkBans, ...colorBans, ...uiBans()) },
-  { files: [CLIENT], rules: restrictSyntax(...devFlagBans, ...linkingBans, ...colorBans, ...uiBans()) },
+  { files: [CLIENT], rules: restrictSyntax(...buildFlagBans, ...linkingBans, ...colorBans, ...uiBans()) },
   { files: ['src/**/*.{ts,tsx}'], ignores: [CLIENT], rules: { 'no-restricted-globals': ['error', ...networkGlobals] } },
-  // Tests state expected values, spy on Linking, stub fetch and may set __DEV__
+  // Tests state expected values, spy on Linking and stub fetch
   {
     files: ['src/**/*.test.{ts,tsx}'],
     rules: { 'no-restricted-syntax': 'off', 'no-restricted-globals': 'off' },
@@ -308,6 +307,45 @@ export default defineConfig(
   {
     files: ['src/**/*.{js,jsx,mjs,cjs}'],
     rules: restrictSyntax({ selector: 'Program', message: 'src/ holds TypeScript files only.' }),
+  },
+
+  // Build variants (docs/build-variants.md): src/ never knows they exist
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'import/no-restricted-paths': [
+        'error',
+        {
+          basePath: import.meta.dirname,
+          zones: [{ target: './src', from: './variants', message: 'src/ never imports a build variant.' }],
+        },
+      ],
+    },
+  },
+  // Replacement files are app code: the same bans as src/, and few values from src/
+  {
+    files: ['variants/**/*.{ts,tsx}'],
+    ignores: tests,
+    rules: {
+      ...restrictSyntax(...buildFlagBans, ...linkingBans, ...hrefBans, ...networkBans, ...tokenBans, ...uiBans()),
+      'no-restricted-globals': ['error', ...networkGlobals],
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: `^(@/|(\\.\\./)+src/)(?!(${VARIANT_VALUE_IMPORTS.join('|')})$)`,
+              allowTypeImports: true,
+              message: 'Variants import from src/ only types, and values listed in VARIANT_VALUE_IMPORTS (scripts/lint-bans.js).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['variants/**/*.{js,jsx,mjs,cjs}'],
+    rules: restrictSyntax({ selector: 'Program', message: 'variants/ holds TypeScript files only.' }),
   },
 
   // Screen-level flow tests render routes; component tests live next to the component.

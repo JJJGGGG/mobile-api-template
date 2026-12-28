@@ -13,7 +13,11 @@ const SIZE = /Use a token from/;
 const FONT = /Use a type role/;
 const LINK = /may open links/;
 const ROUTE = /literal app path/;
-const DEV_FLAG = /reads __DEV__/;
+const DEV_FLAG = /no dev flags/;
+const VARIANT_FLAG = /reads BUILD_VARIANT/;
+const VARIANT_IMPORT = /never imports a build variant/;
+const VARIANT_VALUE = /Variants import from src/;
+const VARIANT_TS_ONLY = /holds TypeScript files only/;
 const PURE = /pure/;
 const API = /Only repository\.ts imports api/;
 const HOOKS_DATA = /through the feature hooks/;
@@ -44,6 +48,7 @@ const branching = (branches: number) =>
   `export function pick(n: number) {\n${'  if (n) return 1;\n'.repeat(branches)}  return 0;\n}`;
 const long = (lines: number) => `export function sum() {\n${'  sum();\n'.repeat(lines)}}`;
 const logic = 'src/features/health/service.ts';
+const variant = 'variants/dev/example.tsx';
 
 type Rejected = [name: string, filePath: string, code: string, message: RegExp];
 type Allowed = [name: string, filePath: string, code: string];
@@ -183,6 +188,15 @@ const rejected: Rejected[] = [
   ['the router Stack destructured from require', feature, "export const { Stack } = require('expo-router');", STACK],
   ['Paper in a nested layout', 'src/app/settings/_layout.tsx', fromPaper('Button'), PRIMITIVES],
   ['a file outside the architecture', 'src/misc/example.ts', 'export const one = 1;', /does not belong to any/],
+  ['BUILD_VARIANT in src/', logic, 'export const variant = process.env.BUILD_VARIANT;', VARIANT_FLAG],
+  ['src/ importing a variant', 'src/config/example.ts', imports('../../variants/shared/transport-policy'), VARIANT_IMPORT],
+  ['a variant importing logic from src/', variant, imports('@/features/health/service'), VARIANT_VALUE],
+  ['a variant importing config by a relative path', variant, imports('../../src/config/env'), VARIANT_VALUE],
+  ['a variant importing app components', variant, imports('@/components/app/screen'), VARIANT_VALUE],
+  ['a literal color in a variant', variant, "export const tint = '#ff0000';", COLOR],
+  ['a UI library in a variant', variant, fromPaper('Button'), PRIMITIVES],
+  ['fetch in a variant', variant, request, NETWORK],
+  ['a JavaScript file in variants/', 'variants/dev/example.js', 'export const one = 1;', VARIANT_TS_ONLY],
   ['two components in a route file', 'src/app/example.tsx', 'const A = () => <View />;\nexport default function B() {\n  return <A />;\n}', /one React component/],
 ];
 
@@ -201,7 +215,14 @@ const allowed: Allowed[] = [
   ['literal values in the theme', 'src/theme/example.ts', styled("fontSize: 14, color: '#000000'")],
   ['Linking in the wrapper', EXTERNAL_LINKS_WRAPPER, linking],
   ['Linking in a test', 'src/components/ui/example.test.tsx', linking],
-  ['__DEV__ in the build config', 'src/config/build.ts', 'export const dev = __DEV__;'],
+  [
+    'a variant importing primitives, the theme and pure feature modules',
+    variant,
+    ['@/components/ui/button', '@/theme', '@/features/health/model', '@/features/health/repository.fake']
+      .map((from, i) => `import { thing as t${i} } from '${from}';\nexport const u${i} = t${i};`)
+      .join('\n'),
+  ],
+  ['a variant importing only a type from src/', variant, "import type * as Real from '@/config/env';\nexport type Used = typeof Real;"],
   ['an app component importing a primitive', 'src/components/app/example.tsx', imports('@/components/ui/button')],
   ['Paper in a primitive', ui, fromPaper('Button')],
   ['React Native Text in a primitive', ui, fromNative('Text')],

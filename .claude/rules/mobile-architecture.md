@@ -99,15 +99,25 @@ Feature-first: each domain lives in `apps/mobile/src/features/<domain>/`. Routes
     - Every new variable is validated there and added to `apps/mobile/.env.example`.
     - Nothing secret goes behind `EXPO_PUBLIC_`, which is inlined into the bundle.
 
-## Dev flag (temporary)
+## Build variants
 
-- **Decision:** `src/config/build.ts` is the only file that reads `__DEV__`, until build variants replace it in step 8 of the template's setup. (user)
-  - **Why:** Release builds require `https`, and local development needs `http` before variants exist.
+How they work is in `docs/build-variants.md`.
+
+- **Decision:** Dev and test behavior is a build variant, never a flag in `src/`. (user)
+  - **Why:** Variant code is then never in a release bundle, and `src/` has no branches for it.
   - **Implications:**
-    - The `http`/`https` choice is in `src/config/transport-policy.ts`.
-    - Lint rejects `__DEV__` elsewhere in `src/`.
-    - Step 8 gives every variant a shared replacement of the transport policy that allows local `http`; only a build with no variant requires `https`. (user)
-    - Step 8 makes `npm start` run the dev variant, and removes the `__DEV__` exception and its lint rule. (user)
+    - `BUILD_VARIANT` makes Metro swap files by their resolved path; replacements live in `apps/mobile/variants/`.
+    - Swaps target only `src/config/`, `src/features/*/repository.ts` and `src/components/app/`. (user)
+    - Variants import from `src/` only types, plus values from `components/ui/`, `theme/`, feature models and repository fakes. (user)
+    - Lint rejects `__DEV__` and `BUILD_VARIANT` in `src/`, with no exception. (user)
+    - `plugins/with-variant-input.js` makes Gradle bundle again when the variant changes. (user)
+
+- **Decision:** Every variant allows local `http`, through one shared replacement of `src/config/transport-policy.ts`; a build without a variant requires `https`. (user)
+  - **Why:** Local development needs `http`, and a release must never accept it.
+  - **Implications:**
+    - The resolver adds it to every variant. (Claude)
+    - `npm start` and the native build scripts select `dev`. (user)
+    - A store build runs with `BUILD_VARIANT` unset, in the shell and in `apps/mobile/.env`: a release built with a variant accepts `http` in the app's own check. (Claude)
 
 ## Inside a feature
 

@@ -1,5 +1,5 @@
-// no-restricted-syntax selectors for the design tokens, the UI primitives, opening links and the
-// __DEV__ flag (.claude/rules/mobile-architecture.md, .claude/rules/ui/ui-components.md). eslint.config.mjs decides which files get which.
+// no-restricted-syntax selectors for the design tokens, the UI primitives, opening links, the
+// __DEV__ flag and BUILD_VARIANT (.claude/rules/mobile-architecture.md, .claude/rules/ui/ui-components.md). eslint.config.mjs decides which files get which.
 // They catch accidents, not deliberate evasion: a value held in a variable passes.
 
 // The one component allowed to open anything outside the app.
@@ -155,16 +155,33 @@ const stackBans = banAll("Only _layout.tsx files use expo-router's Stack; lay ou
   "VariableDeclarator[init.callee.name='require'][init.arguments.0.value='expo-router'] > ObjectPattern > Property[key.name='Stack']",
 ]);
 
-// Temporary: build variants (step 8) remove the one __DEV__ read, and this ban with it.
-const devFlagBans = banAll('Only src/config/build.ts reads __DEV__.', [
-  "Identifier[name='__DEV__']",
-  "Literal[value='__DEV__']",
-]);
+// Dev and test behavior is a build variant (docs/build-variants.md): src/ has no dev flag and never
+// knows that variants exist.
+const buildFlagBans = [
+  ...banAll('src/ has no dev flags; dev behavior is a build variant.', [
+    "Identifier[name='__DEV__']",
+    "Literal[value='__DEV__']",
+  ]),
+  ...banAll('Only metro.config.js reads BUILD_VARIANT.', [
+    "Identifier[name='BUILD_VARIANT']",
+    "Literal[value='BUILD_VARIANT']",
+  ]),
+];
+
+// The values a variant may import from src/: the primitives, the theme and pure feature modules.
+// Anything else is imported with `import type`.
+const VARIANT_VALUE_IMPORTS = [
+  'components/ui/[^/]+',
+  'theme',
+  'features/[^/]+/model',
+  'features/[^/]+/repository\\.fake',
+];
 
 module.exports = {
   EXTERNAL_LINKS_WRAPPER,
+  VARIANT_VALUE_IMPORTS,
+  buildFlagBans,
   colorBans,
-  devFlagBans,
   forwardedHrefBans,
   hrefBans,
   linkingBans,

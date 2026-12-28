@@ -19,6 +19,7 @@
     "plugins": [
       "expo-router",
       "./plugins/with-no-device-transfer",
+      "./plugins/with-variant-input",
       [
         "expo-splash-screen",
         {

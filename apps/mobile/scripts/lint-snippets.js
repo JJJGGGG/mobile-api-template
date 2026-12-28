@@ -11,6 +11,7 @@ const RULES = [
   'no-restricted-globals',
   '@typescript-eslint/no-restricted-imports',
   'boundaries/dependencies',
+  'import/no-restricted-paths',
   'boundaries/no-unknown-files',
   'react/no-multi-comp',
   'complexity',
