@@ -27,7 +27,7 @@ Except test files (`*.test.*`, `*.spec.*`, `__tests__/`) under `apps/`, `package
    - `git diff HEAD` for uncommitted changes.
    - `git status --porcelain --untracked-files=all`, then read every untracked file it lists (`??`), except any `.env*` file other than `.env.example`, and anything under a `cdk.out` folder.
    Review the changed lines and the code paths they sit in. If the caller asks you to focus on part of the change, report findings only on that part.
-2. Read `.claude/rules/project-decisions.md` and `.claude/rules/security.md`.
+2. Read `.claude/rules/project-decisions.md` and `.claude/rules/security.md`, and `.claude/rules/infrastructure.md` when the change touches `infra/**`.
 3. Check the change for:
    - **Secrets:** none in code or committed files; new variables are in `.env.example` with non-secret example values or placeholders.
    <!-- part:mobile -->
@@ -38,6 +38,7 @@ Except test files (`*.test.*`, `*.spec.*`, `__tests__/`) under `apps/`, `package
    <!-- part:api -->
    - **Permissions:** permission checks live in guards, and every new route is covered.
    <!-- end:part -->
+   - **Least privilege:** every new or changed role, grant or token scope (cloud, database or CI workflow) gets only what it uses.
    - **User content:** links in it are rendered as plain text.
    <!-- part:mobile -->
    - **Android backup:** `allowBackup` stays false, and the `with-no-device-transfer` plugin stays on with every storage domain excluded.
