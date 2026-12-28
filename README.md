@@ -17,6 +17,23 @@ Status: the template is being built. Parts marked "added in step N" don't exist 
 
 `npm run lint`, `npm run typecheck` and `npm test`, from the root, run that script in every workspace that has it. `npm test` first runs the Claude Code hook tests. The workspaces are `apps/api`, `apps/mobile` and `packages/contracts`, the zod schemas that the API and the app share.
 
+## Tests
+
+The testing rule is in [.claude/rules/testing.md](.claude/rules/testing.md). Coverage and mutation testing run on demand, to find untested code and redundant tests. Neither has a threshold, and no hook runs them.
+
+### Coverage
+
+`npm run coverage`, from the root, runs the tests of every workspace with coverage, and lists the files that no test imports too. Each workspace writes its report into its own `coverage/` folder, which is gitignored.
+
+### Mutation testing
+
+[StrykerJS](https://stryker-mutator.io/) changes the code of the models and services of the API and the app, and runs the tests against each change (a mutant). A mutant that **survives** is behavior that no test checks: add a test that fails on it, unless the change can't be observed.
+
+- `npm run mutation` runs both apps, and `npm run mutation -w @myapp/api` or `-w @myapp/mobile` one of them. It takes a few minutes at most while there are few models and services, so run it by hand, never in CI on every pull request.
+- The report is in `apps/<app>/reports/mutation/mutation.html`.
+- To look for redundant tests, add `-- --disableBail` to a workspace's command. Without it Stryker stops at the first test that kills a mutant, so the others look useless. A test that kills only mutants that other tests kill is a candidate, not a verdict: it may check something outside models and services.
+- Stryker copies the app into `.stryker-tmp/`, leaving out env, key and credential files (`ignorePatterns` in each `stryker.config.json`; a new kind of secret file is added there too).
+
 ## Local database
 
 `docker-compose.yml` is for local work only, never a deployment.
@@ -53,7 +70,7 @@ It starts without a database, and `GET /health/ready` answers 503 until it can r
 2. `npm run android -w @myapp/mobile` builds and installs the development build and starts Metro. It needs the Android SDK and a device or emulator.
 3. With the API on port 3000, a phone connected over adb reaches it after `adb reverse tcp:3000 tcp:3000`.
 
-The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Commands, architecture and the design system are in [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) and [docs/design-system.md](docs/design-system.md).
+The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Build variants and end-to-end tests are in [docs/build-variants.md](docs/build-variants.md). Commands, architecture and the design system are in [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) and [docs/design-system.md](docs/design-system.md).
 
 ## Git hooks
 
@@ -68,7 +85,6 @@ The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Comman
 
 TODO, filled in by later steps:
 
-- Build variants, end-to-end tests, coverage and mutation tests (step 8).
 - Init script (step 10).
 
 ## Placeholders

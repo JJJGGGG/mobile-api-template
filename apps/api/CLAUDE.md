@@ -7,6 +7,8 @@ The NestJS API: Express, Drizzle and Postgres, bundled by esbuild into one ES mo
 From the repo root, add `-w @myapp/api`, or run them from this folder:
 
 - `npm run lint`, `npm run typecheck`, `npm test`: Vitest runs the unit tests, the e2e tests in `test/`, and the **bundle smoke test**, which builds the bundle and runs `main.mjs` from a folder with no `node_modules`.
+- `npm run coverage`: the tests with coverage.
+- `npm run mutation`: mutation testing of `src/modules/*/*.model.ts` and `*.service.ts` (`README.md`).
 - `npm run build`: bundles `dist/main.mjs`.
 - `npm run db:generate`: writes a migration into `drizzle/` from `src/db/schema.ts`. It connects to nothing, but the `DB_*` variables must be set, because the config validates them.
 - `npm run db:migrate`: applies the migrations to the database the `DB_*` variables name, from the environment or `apps/api/.env`. Both scripts name `drizzle-kit`'s path in the root `node_modules`, to run it with `--env-file-if-exists`.

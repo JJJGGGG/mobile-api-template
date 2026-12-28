@@ -15,6 +15,8 @@ Run from the root:
 - `npm run typecheck`: type-check every workspace that has a `typecheck` script.
 - `npm test`: run the Claude Code hook tests, then the tests of every workspace that has a `test` script.
 - `npm run test:hooks`: run only the hook tests.
+- `npm run coverage`: test every workspace with coverage, with no threshold.
+- `npm run mutation`: mutation testing of the models and services, on demand (`README.md`).
 - `npm run check:release`: fail if build variant code is in the mobile release bundle.
 
 A new workspace has `lint`, `typecheck` and `test` scripts.
@@ -25,7 +27,7 @@ A new workspace has `lint`, `typecheck` and `test` scripts.
 - `apps/api/`: the NestJS API.
 - `packages/contracts/`: zod schemas shared by the app and the API.
 - `docs/`: longer documentation (contributing, security, design system).
-- `.claude/rules/`: project decisions, code style, security and privacy rules.
+- `.claude/rules/`: project decisions, code style, testing, security and privacy rules.
 - `.claude/agents/`: the reviewer agents.
 - `.claude/hooks/`: the lint and env-file hooks, with their tests.
 
