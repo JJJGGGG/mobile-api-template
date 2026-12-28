@@ -32,6 +32,7 @@ export const PARTS = {
     replace: [
       ['.claude/agents/security-reviewer.md', ', app.json and app.config.*;', ';'],
       ['.claude/agents/clean-code-reviewer.md', 'the slug, URL scheme or app id of', 'the slug of'],
+      ['.claude/rules/security.md', 'in the production image or the app.', 'in the production image.'],
       ['.claude/rules/project-decisions.md', 'mutation testing, Maestro flows or CodeQL', 'mutation testing or CodeQL'],
       [
         'docs/security.md',
@@ -57,7 +58,22 @@ export const PARTS = {
       })),
       ...lockEntries('api'),
     ],
-    replace: [['.claude/agents/security-reviewer.md', 'Dockerfile*, .dockerignore, docker-compose*, ', '']],
+    replace: [
+      ['.claude/agents/security-reviewer.md', 'Dockerfile*, .dockerignore, docker-compose*, ', ''],
+      ['.claude/rules/security.md', 'in the production image or the app.', 'in the app.'],
+      ['.claude/rules/security.md', 'reach the app bundle or the production API image.', 'reach the app bundle.'],
+      [
+        '.claude/rules/security.md',
+        "neither the app's Android bundle nor the API's bundle held them.",
+        "the app's Android bundle held none of them.",
+      ],
+      [
+        'apps/mobile/.env.example',
+        '# Phone over USB: keep localhost and run `adb reverse tcp:3000 tcp:3000`.\n# Android emulator: http://10.0.2.2:3000\n',
+        '',
+      ],
+      ['apps/mobile/.env.example', 'EXPO_PUBLIC_API_URL=http://localhost:3000', 'EXPO_PUBLIC_API_URL=https://api.example.com'],
+    ],
   },
 };
 

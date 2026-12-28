@@ -31,7 +31,7 @@ const CASES = [
 // What no file may still say once a part is gone.
 const TRACES = {
   mobile: /apps\/mobile|@app\/mobile|\bExpo\b|\.expo|EXPO_|expo prebuild|Maestro|Metro|React Native|react-native|apps\/\*\/(ios|android)|URL scheme|\bapp id\b|:8081/,
-  api: /apps\/api|@app\/api|NestJS|Drizzle|drizzle|[Dd]ocker|compose\.yml/,
+  api: /apps\/api|@app\/api|NestJS|Drizzle|drizzle|[Dd]ocker|compose\.yml|production (API )?image|API's bundle|API-side/,
 };
 // Lockfile entries of other packages, and deny lists, which are kept whole on purpose. env.test.ts
 // allows any origin as test data.
@@ -92,6 +92,16 @@ function markedLinesLeft(copy, part) {
     });
 }
 
+/** The app keeps its health example, and nothing tells how to reach an API of this repo. */
+function checkWithoutApi(copy) {
+  assert.ok(existsSync(path.join(copy, 'apps/mobile/src/features/health')), 'the health feature is gone');
+  const instructions = ['README.md', 'apps/mobile/CLAUDE.md', 'apps/mobile/.env.example'];
+  const local = filesWith(copy, /:3000|port 3000|adb reverse/).filter((line) => instructions.includes(line.split(':')[0]));
+  assert.deepEqual(local, []);
+  const env = readFileSync(path.join(copy, 'apps/mobile/.env.example'), 'utf8');
+  assert.match(env, /^EXPO_PUBLIC_API_URL=https:\/\/api\.example\.com$/m);
+}
+
 function checkResult(copy, { identity, dropped }) {
   assert.deepEqual(readJson(copy, 'app-identity.json'), identity);
   for (const part of dropped) {
@@ -100,6 +110,7 @@ function checkResult(copy, { identity, dropped }) {
     assert.deepEqual(staleLockEntries(copy, part), []);
     assert.deepEqual(markedLinesLeft(copy, part), []);
   }
+  if (dropped.includes('api')) checkWithoutApi(copy);
   assert.equal(existsSync(path.join(copy, 'scripts/setup')), false);
   assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);
   assert.deepEqual(filesWith(copy, /part:|end:part|test:setup|npm run setup|@clack/), []);

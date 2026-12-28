@@ -27,7 +27,7 @@ This is the README of a template repository. It scaffolds a new app: an Expo mob
 <!-- part:mobile -->
 - `apps/mobile`: the app.
 <!-- end:part -->
-- `packages/contracts`: the zod schemas of the API's requests and responses.
+- `packages/contracts`: the zod schemas of requests and responses.
 
 <!-- part:template -->
 In the template, `npm test` also runs the quick tests of `npm run setup`.
@@ -105,7 +105,13 @@ It starts without a database, and `GET /health/ready` answers 503 until it can r
 
 1. Copy `apps/mobile/.env.example` to `apps/mobile/.env`.
 2. `npm run android -w @app/mobile` builds and installs the development build and starts Metro. It needs the Android SDK and a device or emulator.
+<!-- end:part -->
+<!-- part:api+mobile -->
 3. With an API on port 3000 of your machine, a phone connected over adb reaches it after `adb reverse tcp:3000 tcp:3000`.
+<!-- end:part -->
+<!-- part:mobile -->
+
+The health feature (`apps/mobile/src/features/health`) is the example to replace with the first real feature. Without a backend at `EXPO_PUBLIC_API_URL`, its cards show their error state.
 
 The app doesn't run in Expo Go. iOS needs Xcode and has not been checked. Build variants and end-to-end tests are in [docs/build-variants.md](docs/build-variants.md). Commands, architecture and the design system are in [apps/mobile/CLAUDE.md](apps/mobile/CLAUDE.md) and [docs/design-system.md](docs/design-system.md).
 <!-- end:part -->
