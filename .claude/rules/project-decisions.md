@@ -45,3 +45,11 @@ description: Decisions that apply to the whole project.
 <!-- end:part -->
 - **Decision:** Anything sensitive, such as cryptography, gets its own package in `packages/`, and lint bans its library everywhere else. (user)
   - **Why:** Sensitive code is then reviewed in one place.
+
+<!-- part:template -->
+- **Decision:** The template is licensed under MIT-0, and apps created from it don't inherit the license. (user)
+  - **Why:** Anyone can use the template without keeping a notice, and an app stays all rights reserved.
+  - **Implications:**
+    - `npm run setup` deletes `LICENSE` and writes "All rights reserved" in the README, whatever parts are kept.
+    - A repository created from the template still has `LICENSE` in its first commit. (user)
+<!-- end:part -->

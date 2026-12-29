@@ -105,6 +105,17 @@ function checkWithoutApi(copy) {
   assert.match(env, /^EXPO_PUBLIC_API_URL=https:\/\/api\.example\.com$/m);
 }
 
+/** The template's license stays in the template: an app is all rights reserved. */
+function checkLicense(copy) {
+  assert.equal(existsSync(path.join(copy, 'LICENSE')), false, 'LICENSE remains');
+  // The lockfile names the licenses of the dependencies.
+  const mentions = repoFiles(copy)
+    .filter((file) => file !== 'package-lock.json')
+    .filter((file) => /\bMIT\b/.test(readFileSync(path.join(copy, file), 'utf8')));
+  assert.deepEqual(mentions, []);
+  assert.match(readFileSync(path.join(copy, 'README.md'), 'utf8'), /^## License\n\nAll rights reserved\.$/m);
+}
+
 function checkResult(copy, { identity, dropped }) {
   assert.deepEqual(readJson(copy, 'app-identity.json'), identity);
   for (const part of dropped) {
@@ -116,6 +127,7 @@ function checkResult(copy, { identity, dropped }) {
   // Fails when a leftover .expo/ would show as untracked.
   run(copy, 'git', ['check-ignore', '--quiet', '.expo/state.json']);
   if (dropped.includes('api')) checkWithoutApi(copy);
+  checkLicense(copy);
   assert.equal(existsSync(path.join(copy, 'scripts')), false, 'an empty scripts/ remains');
   assert.equal(existsSync(path.join(copy, '.github/workflows/template.yml')), false);
   assert.deepEqual(filesWith(copy, /part:|end:part|test:setup|npm run setup|@clack|Template:|these \d+ cards/), []);

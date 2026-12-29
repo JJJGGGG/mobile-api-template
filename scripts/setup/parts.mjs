@@ -78,14 +78,17 @@ export const PARTS = {
   },
 };
 
-/** What only the template needs: setup itself, which every new app loses. */
+/** What only the template needs: its license and setup itself, which every new app loses. */
 export const TEMPLATE = {
-  paths: ['scripts/setup', '.github/workflows/template.yml'],
+  paths: ['LICENSE', 'scripts/setup', '.github/workflows/template.yml'],
   json: [
     { file: 'package.json', key: ['scripts', 'setup'] },
     { file: 'package.json', key: ['scripts', 'test:setup'] },
     { file: 'package.json', key: ['scripts', 'test:setup-logic'] },
     { file: 'package.json', key: ['devDependencies', '@clack/prompts'] },
   ],
-  replace: [['package.json', ' && npm run test:setup-logic', '']],
+  replace: [
+    ['package.json', ' && npm run test:setup-logic', ''],
+    ['README.md', 'The template is licensed under [MIT No Attribution](LICENSE) (MIT-0).', 'All rights reserved.'],
+  ],
 };
