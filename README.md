@@ -167,7 +167,7 @@ Planned work is in [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-All rights reserved.
+The template is licensed under [MIT No Attribution](LICENSE) (MIT-0).
 
 ## Adapt per app
 
